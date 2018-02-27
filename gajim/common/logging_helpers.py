@@ -18,7 +18,7 @@
 ## along with Gajim. If not, see <http://www.gnu.org/licenses/>.
 ##
 
-import logging
+import logging.config
 import os
 import sys
 
@@ -134,10 +134,28 @@ class FancyFormatter(logging.Formatter):
         return logging.Formatter.format(self, record)
 
 
-def init():
-    """
-    Iinitialize the logging system
-    """
+def setup_yaml_logging(default_path='logging.yaml', default_level=logging.INFO, env_key='LOG_CFG'):
+    try:
+        import yaml
+    except ImportError as e:
+        print("%s\n\t'pip install pyyaml' to use yaml logging" % e)
+        return False
+    
+    path = os.path.join(os.path.dirname(__file__), default_path)
+    if os.path.exists(path):
+        with open(path, 'rt') as f:
+            try:
+                config = yaml.safe_load(f.read())
+                logging.config.dictConfig(config)
+                return True
+            except Exception as e:
+                print('%s\n\tError loading YAML config, failing back to default' % e)
+                return False
+    else:
+        print("YAML config: %s does not exist, faliling back to default" % path)
+        return False
+
+def defaultLogging():
     use_color = False
     if os.name != 'nt':
         use_color = sys.stderr.isatty()
@@ -150,7 +168,6 @@ def init():
                     use_color
             )
     )
-
     # fake the root logger so we have 'gajim' root name instead of 'root'
     root_log = logging.getLogger('gajim')
     root_log.setLevel(logging.WARNING)
@@ -162,6 +179,17 @@ def init():
     root_log.setLevel(logging.WARNING)
     root_log.addHandler(consoleloghandler)
     root_log.propagate = False
+
+
+
+def init():
+    """
+    Initialize the logging system
+    """
+
+    if not setup_yaml_logging():
+        defaultLogging()
+
 
 def set_loglevels(loglevels_string):
     parseAndSetLogLevels(loglevels_string)
