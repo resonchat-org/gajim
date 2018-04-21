@@ -133,63 +133,58 @@ class FancyFormatter(logging.Formatter):
 
         return logging.Formatter.format(self, record)
 
-
-def setup_yaml_logging(default_path='logging.yaml', default_level=logging.INFO, env_key='LOG_CFG'):
-    try:
-        import yaml
-    except ImportError as e:
-        print("%s\n\t'pip install pyyaml' to use yaml logging" % e)
-        return False
+def load_default_dict_logging():
+    import gajim.common.logging_config
+    return gajim.common.logging_config.LOGGING
     
-    path = os.path.join(os.path.dirname(__file__), default_path)
-    if os.path.exists(path):
-        with open(path, 'rt') as f:
-            try:
-                config = yaml.safe_load(f.read())
-                logging.config.dictConfig(config)
-                return True
-            except Exception as e:
-                print('%s\n\tError loading YAML config, failing back to default' % e)
-                return False
-    else:
-        print("YAML config: %s does not exist, faliling back to default" % path)
-        return False
+def create_log_dir(LOG_PATH):
+    # check_paths won't have run yet so create the logging directory now.
+    from gajim.common.check_paths import create_path
+    if not os.path.exists(LOG_PATH):
+        create_path(LOG_PATH)
+    elif os.path.isfile(LOG_PATH):
+        print(_('%s is a file but it should be a directory') % LOG_PATH)
+        print(_('Gajim will now exit'))
+        sys.exit()
 
-def defaultLogging():
-    use_color = False
-    if os.name != 'nt':
-        use_color = sys.stderr.isatty()
-
-    consoleloghandler = logging.StreamHandler()
-    consoleloghandler.setFormatter(
-            FancyFormatter(
-                    '%(asctime)s %(levelname)s %(name)s %(message)s',
-                    '%x %H:%M:%S',
-                    use_color
-            )
-    )
-    # fake the root logger so we have 'gajim' root name instead of 'root'
-    root_log = logging.getLogger('gajim')
-    root_log.setLevel(logging.WARNING)
-    root_log.addHandler(consoleloghandler)
-    root_log.propagate = False
-
-    # handle nbxmpp logs too
-    root_log = logging.getLogger('nbxmpp')
-    root_log.setLevel(logging.WARNING)
-    root_log.addHandler(consoleloghandler)
-    root_log.propagate = False
-
-
-
-def init():
+def load_logging_dict_from_file(logging_config_file):
+    try:
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("logging_config",logging_config_file)
+        logging_config = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(logging_config)
+        return logging_config.LOGGING
+        
+    except Exception as e:
+        logging.error("%s - using default logging" % e)
+        return load_default_dict_logging()
+    
+def init(custom_logging_config_file=None):
     """
-    Initialize the logging system
+    Initialize the logging system:
+    priority of what logging config is used follows
+        1) --logging-config=somefile.py
+        2) config-path/logging_config.py
+        3) default logging configuration
+        
+    any errors in the config files will default back to the gajim default
     """
+    from gajim.common import configpaths
+    from pathlib import Path
 
-    if not setup_yaml_logging():
-        defaultLogging()
+    log_dict_config = None
+    create_log_dir(configpaths.get('LOG_DIR'))
 
+    user_logging_config_file = Path(configpaths.get('MY_DATA')+"/logging_config.py")
+    
+    if custom_logging_config_file and Path(custom_logging_config_file).is_file(): # --logging-config=...
+        log_dict_config = load_logging_dict_from_file(custom_logging_config_file)
+    elif user_logging_config_file.is_file(): # config-path/logging_config.py 
+        log_dict_config = load_logging_dict_from_file(user_logging_config_file)
+    else: # use default 
+        log_dict_config = load_default_dict_logging()
+
+    logging.config.dictConfig(log_dict_config)
 
 def set_loglevels(loglevels_string):
     parseAndSetLogLevels(loglevels_string)
@@ -201,7 +196,6 @@ def set_verbose():
 def set_quiet():
     parseAndSetLogLevels('gajim=CRITICAL')
     parseAndSetLogLevels('.nbxmpp=CRITICAL')
-
 
 # tests
 if __name__ == '__main__':

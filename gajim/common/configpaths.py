@@ -132,6 +132,7 @@ class ConfigPaths:
         if self.custom_config_root:
             self.cache_root = self.data_root = self.config_root = self.custom_config_root
 
+
         user_dir_paths = [
             ('TMP', tempfile.gettempdir()),
             ('MY_CONFIG', self.config_root),
@@ -152,7 +153,9 @@ class ConfigPaths:
             ('CONFIG_FILE', 'config', PathLocation.CONFIG, PathType.FILE),
             ('PLUGINS_CONFIG_DIR', 'pluginsconfig', PathLocation.CONFIG, PathType.FOLDER),
             ('MY_CERT', 'localcerts', PathLocation.CONFIG, PathType.FOLDER),
+            ('LOG_DIR', 'logs', PathLocation.DATA,PathType.FOLDER),
         ]
+
 
         for path in unique_profile_paths:
             self._add(*path, unique=True)

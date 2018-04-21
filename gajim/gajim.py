@@ -105,6 +105,10 @@ class GajimApplication(Gtk.Application):
         self.add_main_option('start-chat', 0, GLib.OptionFlags.NONE,
                              GLib.OptionArg.NONE,
                              _('Start a new chat'))
+        self.add_main_option('logging-config', 0, GLib.OptionFlags.NONE,
+                             GLib.OptionArg.STRING,
+                             _('Set a custom logging_config.py file'), 'FILE')
+
 
         self.add_main_option_entries(self._get_remaining_entry())
 
@@ -353,8 +357,12 @@ class GajimApplication(Gtk.Application):
             configpaths.set_config_root(path)
 
         configpaths.init()
-        logging_helpers.init()
 
+        if options.contains('logging-config'):
+            logging_helpers.init(options.lookup_value('logging-config').get_string())
+        else:
+            logging_helpers.init()
+            
         if options.contains('quiet'):
             logging_helpers.set_quiet()
         if options.contains('verbose'):
