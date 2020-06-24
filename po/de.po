@@ -12,7 +12,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gajim 0.13\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2020-06-22 02:05+0000\n"
+"POT-Creation-Date: 2020-06-24 19:59+0200\n"
 "PO-Revision-Date: 2016-11-27 12:58+0100\n"
 "Last-Translator: Dominik George <nik@naturalnet.de>\n"
 "Language-Team: German <translators@gajim.org>\n"
@@ -4814,7 +4814,7 @@ msgstr "Von"
 msgid "Both"
 msgstr "Beide"
 
-#: gajim/common/helpers.py:229 gajim/gtk/server_info.py:224
+#: gajim/common/helpers.py:229 gajim/gtk/server_info.py:225
 msgid "Unknown"
 msgstr "Unbekannt"
 
@@ -5859,7 +5859,7 @@ msgstr "XMPP-Ressource"
 #: gajim/data/gui/vcard_information_window.ui:89
 #: gajim/data/gui/preferences_window.ui:1411
 #: gajim/data/gui/preferences_window.ui:1567
-#: gajim/data/gui/preferences_window.ui:1781
+#: gajim/data/gui/preferences_window.ui:1781 gajim/gtk/server_info.py:129
 msgid "Status"
 msgstr "Status"
 
@@ -9656,32 +9656,32 @@ msgstr "Keine Beschreibung vorhanden"
 msgid "?password:Hidden"
 msgstr "Ausgeblendet"
 
-#: gajim/gtk/server_info.py:129
+#: gajim/gtk/server_info.py:130
 msgid "Support"
 msgstr "Hilfe"
 
-#: gajim/gtk/server_info.py:130
+#: gajim/gtk/server_info.py:131
 msgid "Security"
 msgstr "Sicherheit"
 
-#: gajim/gtk/server_info.py:131
+#: gajim/gtk/server_info.py:132
 msgid "Feedback"
 msgstr "Rückmeldungen"
 
-#: gajim/gtk/server_info.py:132
+#: gajim/gtk/server_info.py:133
 msgid "Abuse"
 msgstr "Abuse"
 
-#: gajim/gtk/server_info.py:133
+#: gajim/gtk/server_info.py:134
 msgid "Sales"
 msgstr "Verkauf"
 
-#: gajim/gtk/server_info.py:217
+#: gajim/gtk/server_info.py:218
 #, python-format
 msgid "%(days)s days, %(hours)s hours"
 msgstr "%(days)s Tage, %(hours)s Stunden"
 
-#: gajim/gtk/server_info.py:340
+#: gajim/gtk/server_info.py:341
 msgid ""
 "\n"
 "Disabled in preferences"
