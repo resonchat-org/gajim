@@ -13,15 +13,16 @@ msgstr ""
 "Project-Id-Version: gajim 0.13\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2020-06-24 19:59+0200\n"
-"PO-Revision-Date: 2016-11-27 12:58+0100\n"
-"Last-Translator: Dominik George <nik@naturalnet.de>\n"
-"Language-Team: German <translators@gajim.org>\n"
+"PO-Revision-Date: 2020-06-24 18:13+0000\n"
+"Last-Translator: Daniel Brötzmann <mailtrash@posteo.de>\n"
+"Language-Team: German <https://translate.gajim.org/projects/gajim/master/de/>"
+"\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=2; plural=(n != 1);\n"
-"X-Generator: Poedit 1.8.7.1\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+"X-Generator: Weblate 4.1.1\n"
 
 #: gajim/chat_control_base.py:147 gajim/gtk/start_chat.py:643
 #: gajim/gtk/groupchat_invite.py:318
@@ -9280,7 +9281,7 @@ msgid ""
 "%s messages downloaded"
 msgstr ""
 "Synchronisierung des Unterhaltungsverlaufs abgeschlossen:\n"
-"%s Nachrichten heruntergeladen."
+"%s Nachrichten heruntergeladen"
 
 #: gajim/gtk/history_sync.py:279
 msgid "Gajim is fully synchronised with the archive."
@@ -9999,7 +10000,7 @@ msgstr "Anonyme Anmeldung wird nicht unterstützt"
 
 #: gajim/gtk/account_wizard.py:366
 msgid "This server does not support anonymous"
-msgstr "Dieser Server unterstützt die anonyme Anmeldung nicht."
+msgstr "Dieser Server unterstützt die anonyme Anmeldung nicht"
 
 #: gajim/gtk/account_wizard.py:380 gajim/gtk/account_wizard.py:381
 msgid "Signup not allowed"
@@ -10029,7 +10030,7 @@ msgstr "Konto wird erstellt"
 msgid "The server rejected the registration without an error message"
 msgstr ""
 "Der Server hat den Registrierungsversuch ohne die Angabe eines Grundes "
-"verweigert."
+"verweigert"
 
 #: gajim/gtk/account_wizard.py:521 gajim/gtk/accounts.py:557
 msgid "Add Account"
@@ -10242,7 +10243,7 @@ msgstr "Untätigkeit"
 
 #: gajim/gtk/accounts.py:656
 msgid "Disclose the time of your last activity"
-msgstr "Veröffentlicht die Zeit deiner letzten Aktivität"
+msgstr "Anderen Clients den Zeitpunkt deiner letzten Aktivität mitteilen"
 
 #: gajim/gtk/accounts.py:658
 msgid "Local System Time"
@@ -10250,7 +10251,7 @@ msgstr "Lokale Systemzeit"
 
 #: gajim/gtk/accounts.py:660
 msgid "Disclose the local system time of the device Gajim runs on"
-msgstr "Veröffentlicht die lokale Systemzeit des Geräts auf dem Gajim läuft"
+msgstr "Anderen Clients die lokale Systemzeit des Geräts mitteilen"
 
 #: gajim/gtk/accounts.py:663
 msgid "Client / Operating System"
@@ -10260,7 +10261,8 @@ msgstr "Client / Betriebssystem"
 msgid ""
 "Disclose information about the client and operating system you currently use"
 msgstr ""
-"Veröffentlicht Informationen über deinen Client und dein Betriebssystem"
+"Anderen Clients Informationen über deinen Client und dein Betriebssystem "
+"mitteilen"
 
 #: gajim/gtk/accounts.py:668
 msgid "Ignore Unknown Contacts"
