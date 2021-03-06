@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2021-01-01 17:44+0100\n"
-"PO-Revision-Date: 2021-02-01 22:12+0000\n"
+"PO-Revision-Date: 2021-03-11 18:34+0000\n"
 "Last-Translator: pitchum <pitchum@gramaton.org>\n"
 "Language-Team: French <https://translate.gajim.org/projects/gajim/1-3/fr/>\n"
 "Language: fr\n"
@@ -519,7 +519,7 @@ msgstr "Publier ce que j'écoute"
 
 #: gajim/roster_window.py:4467
 msgid "Publish Location"
-msgstr "Publier l'emplacement"
+msgstr "Publier la géolocalisation"
 
 #: gajim/roster_window.py:4606
 msgid "_Maximize All"
@@ -1077,7 +1077,7 @@ msgstr "Détruire…"
 
 #: gajim/gui_menu_builder.py:585
 msgid "Change Nickname…"
-msgstr "Modifier le pseudonyme…"
+msgstr "Changer de pseudonyme…"
 
 #: gajim/gui_menu_builder.py:586
 msgid "Request Voice"
@@ -1207,11 +1207,11 @@ msgstr "Ouvrir le logiciel de courriel"
 
 #: gajim/gui_menu_builder.py:758
 msgid "Copy Location"
-msgstr "Copier l'emplacement"
+msgstr "Copier la géolocalisation"
 
 #: gajim/gui_menu_builder.py:759 gajim/gtk/preferences.py:291
 msgid "Show Location"
-msgstr "Montrer l'emplacement"
+msgstr "Montrer la géolocalisation"
 
 #: gajim/gui_menu_builder.py:764
 msgid "Copy XMPP Address/Email"
@@ -10029,7 +10029,7 @@ msgstr "Musique :"
 
 #: gajim/data/gui/tooltip_roster_contact.ui:128
 msgid "Location:"
-msgstr "Emplacement :"
+msgstr "Géolocalisation :"
 
 #: gajim/data/gui/tooltip_roster_contact.ui:193
 msgid "Subscription:"
