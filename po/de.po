@@ -13,8 +13,8 @@ msgstr ""
 "Project-Id-Version: gajim 0.13\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2021-01-01 17:44+0100\n"
-"PO-Revision-Date: 2021-02-15 17:22+0000\n"
-"Last-Translator: Daniel Brötzmann <mailtrash@posteo.de>\n"
+"PO-Revision-Date: 2021-03-16 15:18+0000\n"
+"Last-Translator: Max Muster <c@zp1.net>\n"
 "Language-Team: German <https://translate.gajim.org/projects/gajim/1-3/de/>\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
@@ -1213,7 +1213,7 @@ msgstr "Im E-Mail-Programm öffnen"
 
 #: gajim/gui_menu_builder.py:758
 msgid "Copy Location"
-msgstr "Link-Adresse kopieren"
+msgstr "Standort kopieren"
 
 #: gajim/gui_menu_builder.py:759 gajim/gtk/preferences.py:291
 msgid "Show Location"
@@ -1834,15 +1834,15 @@ msgstr "Synchronisieren"
 
 #: gajim/vcard.py:284
 msgid "?Client:Unknown"
-msgstr "Unbekannt"
+msgstr "?Client:Unbekannt"
 
 #: gajim/vcard.py:289
 msgid "?OS:Unknown"
-msgstr "Unbekannt"
+msgstr "?OS:Unbekannt"
 
 #: gajim/vcard.py:319 gajim/vcard.py:322
 msgid "?Time:Unknown"
-msgstr "Unbekannt"
+msgstr "?Time:Unbekannt"
 
 #: gajim/vcard.py:373
 msgid "?Role in Group Chat:<b>Role:</b>"
