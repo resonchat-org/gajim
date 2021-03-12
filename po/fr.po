@@ -3,8 +3,8 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2021-01-01 17:44+0100\n"
-"PO-Revision-Date: 2021-03-11 18:34+0000\n"
-"Last-Translator: pitchum <pitchum@gramaton.org>\n"
+"PO-Revision-Date: 2021-03-18 11:59+0000\n"
+"Last-Translator: Max Muster <c@zp1.net>\n"
 "Language-Team: French <https://translate.gajim.org/projects/gajim/1-3/fr/>\n"
 "Language: fr\n"
 "MIME-Version: 1.0\n"
@@ -101,7 +101,7 @@ msgstr "Vous"
 #: gajim/history_manager.py:539
 #, python-format
 msgid "%(who)s on %(time)s said: %(message)s\n"
-msgstr "%(who)s le %(time)s a dit : %(message)s\n"
+msgstr "%(who)s sur %(time)s a dit : %(message)s\n"
 
 #: gajim/history_manager.py:576 gajim/history_manager.py:615
 #: gajim/gtk/themes.py:362 gajim/gtk/roster_item_exchange.py:75
@@ -519,7 +519,7 @@ msgstr "Publier ce que j'écoute"
 
 #: gajim/roster_window.py:4467
 msgid "Publish Location"
-msgstr "Publier la géolocalisation"
+msgstr "Lieu de publication"
 
 #: gajim/roster_window.py:4606
 msgid "_Maximize All"
@@ -1211,7 +1211,7 @@ msgstr "Copier la géolocalisation"
 
 #: gajim/gui_menu_builder.py:759 gajim/gtk/preferences.py:291
 msgid "Show Location"
-msgstr "Montrer la géolocalisation"
+msgstr "Afficher la géolocalisation"
 
 #: gajim/gui_menu_builder.py:764
 msgid "Copy XMPP Address/Email"
@@ -4908,7 +4908,7 @@ msgstr "Rétablir toutes les discussions à la valeur par défaut actuelle"
 
 #: gajim/gtk/accounts.py:722
 msgid "Send Chatstate in Group Chats"
-msgstr "Émettre le statut dans les salons de discussion"
+msgstr "Envoyer le Chatstate dans les chats de groupe"
 
 #: gajim/gtk/accounts.py:725
 msgid "Default for group chats"
