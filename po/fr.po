@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2021-01-01 17:44+0100\n"
-"PO-Revision-Date: 2021-04-01 06:05+0000\n"
+"PO-Revision-Date: 2021-04-08 06:12+0000\n"
 "Last-Translator: grrgui <baz.14@zaclys.net>\n"
 "Language-Team: French <https://translate.gajim.org/projects/gajim/1-3/fr/>\n"
 "Language: fr\n"
@@ -3325,7 +3325,7 @@ msgstr "Erreur dans les préférences d'archivage"
 
 #: gajim/gtk/mam_preferences.py:110
 msgid "Error received: {}"
-msgstr "Erreur reçus : {}"
+msgstr "Erreur reçue : {}"
 
 #: gajim/gtk/statusicon.py:198
 msgid "_Change Status Message…"
@@ -3834,8 +3834,8 @@ msgid ""
 "has invited you to a group chat.\n"
 "Do you want to join?"
 msgstr ""
-"vous a intivé dans un salon de discussion.\n"
-"Voulez-vous rejoindre ?"
+"vous a invité dans un salon de discussion.\n"
+"Voulez-vous le rejoindre ?"
 
 #: gajim/gtk/groupchat_invitation.py:75 gajim/gtk/discovery.py:1706
 #: gajim/gtk/groupchat_join.py:68 gajim/data/gui/groupchat_control.ui:899
@@ -3948,7 +3948,7 @@ msgstr "Supprimer le compte"
 
 #: gajim/gtk/remove_account.py:180
 msgid "This will remove your account from Gajim."
-msgstr "Cela va supprimer votre compte de Gajim."
+msgstr "Cela supprimera votre compte de Gajim."
 
 #: gajim/gtk/remove_account.py:189
 #, python-format
@@ -5195,7 +5195,7 @@ msgstr "Version de PyGObject : %s"
 #: gajim/gtk/about.py:55
 #, python-format
 msgid "python-nbxmpp Version: %s"
-msgstr "python-nbxmpp Version : %s"
+msgstr "Version de python-nbxmpp : %s"
 
 #: gajim/gtk/about.py:59
 msgid "Current Developers"
@@ -5215,7 +5215,7 @@ msgstr "Enfin et surtout"
 
 #: gajim/gtk/about.py:66
 msgid "we would like to thank all the package maintainers."
-msgstr "nous voulons remercier tous les mainteneurs de paquet."
+msgstr "nous voudrions remercier tous les mainteneurs de paquets."
 
 #: gajim/gtk/about.py:67
 msgid "Thanks"
@@ -5279,14 +5279,14 @@ msgstr "Fonctionnalité indisponible sous Windows"
 
 #: gajim/gtk/features.py:97
 msgid "Automatic Status"
-msgstr "Statut automatique"
+msgstr "État automatique"
 
 #: gajim/gtk/features.py:99
 msgid ""
 "Enables Gajim to measure your computer's idle time in order to set your "
 "Status automatically"
 msgstr ""
-"Autorise Gajim à mesurer le temps d’inactivité, afin de définir un statut "
+"Autorise Gajim à mesurer le temps d’inactivité, afin de définir un état "
 "automatique"
 
 #: gajim/gtk/features.py:101
@@ -5508,7 +5508,7 @@ msgstr "Nom complet"
 #: gajim/gtk/profile.py:29 gajim/gtk/vcard_grid.py:35
 #: gajim/data/gui/vcard_information_window.ui:770
 msgid "Birthday"
-msgstr "Date de Naissance"
+msgstr "Date de naissance"
 
 #: gajim/gtk/profile.py:30 gajim/gtk/vcard_grid.py:36
 msgid "Gender"
@@ -5560,7 +5560,7 @@ msgstr "Choisissez un fichier à envoyer…"
 
 #: gajim/gtk/filechoosers.py:94
 msgid "Choose Avatar…"
-msgstr "Choisissez un Avatar…"
+msgstr "Choisissez un avatar…"
 
 #: gajim/gtk/filechoosers.py:98
 msgid "PNG files"
@@ -5572,7 +5572,7 @@ msgstr "Fichiers JPEG"
 
 #: gajim/gtk/filechoosers.py:100
 msgid "SVG files"
-msgstr "Fichier SVG"
+msgstr "Fichiers SVG"
 
 #: gajim/gtk/filechoosers.py:102
 msgid "Images"
@@ -5580,7 +5580,7 @@ msgstr "Images"
 
 #: gajim/gtk/filechoosers.py:139
 msgid "Choose Archive"
-msgstr "Choisissez une Archive"
+msgstr "Choisissez une archive"
 
 #: gajim/gtk/filechoosers.py:141
 msgid "ZIP files"
@@ -5588,7 +5588,7 @@ msgstr "Fichier ZIP"
 
 #: gajim/gtk/filechoosers.py:146
 msgid "Save File as…"
-msgstr "Enregistrer le Fichier sous…"
+msgstr "Enregistrer le fichier sous…"
 
 #: gajim/gtk/filechoosers.py:180
 msgid "_Open"
