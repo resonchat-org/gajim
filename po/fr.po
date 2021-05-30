@@ -3,8 +3,8 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2021-01-01 17:44+0100\n"
-"PO-Revision-Date: 2021-05-30 13:13+0000\n"
-"Last-Translator: Max Muster <c@zp1.net>\n"
+"PO-Revision-Date: 2021-06-15 18:24+0000\n"
+"Last-Translator: pitchum <pitchum@gramaton.org>\n"
 "Language-Team: French <https://translate.gajim.org/projects/gajim/1-3/fr/>\n"
 "Language: fr\n"
 "MIME-Version: 1.0\n"
@@ -84,7 +84,7 @@ msgid ""
 "Normally, the allocated database size will not be freed, it will just become "
 "reusable. This operation may take a while."
 msgstr ""
-"Ceci est FORTEMENT NON RECOMMANDÉ SI GAJIM EST EN COURS D'EXECUTION.\n"
+"Ceci est FORTEMENT NON RECOMMANDÉ SI GAJIM EST EN COURS D'EXÉCUTION.\n"
 "Normalement, la taille de la base de données allouée ne sera pas libérée, "
 "elle deviendra juste réutilisable. Cette opération peut prendre un certain "
 "temps."
@@ -174,7 +174,7 @@ msgstr "Salons de discussion"
 
 #: gajim/roster_window.py:1901 gajim/chat_control.py:1688
 msgid "Remote contact stopped transfer"
-msgstr "Le contact a interrompu le transfert"
+msgstr "Le contact distant à stoppé le transfert"
 
 #: gajim/roster_window.py:1903 gajim/chat_control.py:1690
 msgid "Error opening file"
@@ -191,12 +191,12 @@ msgstr "Désormais \"%s\" connaîtra votre état."
 
 #: gajim/roster_window.py:1987
 msgid "Subscription request has been sent"
-msgstr "La demande d’inscription a été envoyée"
+msgstr "La requête d’inscription a été envoyée"
 
 #: gajim/roster_window.py:1988
 #, python-format
 msgid "If \"%s\" accepts this request you will know their status."
-msgstr "Si \"%s\" accepte cette demande vous connaîtrez son état."
+msgstr "Si \"%s\" accepte cette requête vous connaîtrez son état."
 
 #: gajim/roster_window.py:2002
 msgid "Authorization removed"
