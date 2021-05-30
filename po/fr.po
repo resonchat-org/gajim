@@ -3,8 +3,8 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2021-01-01 17:44+0100\n"
-"PO-Revision-Date: 2021-05-30 13:12+0000\n"
-"Last-Translator: pitchum <pitchum@gramaton.org>\n"
+"PO-Revision-Date: 2021-05-30 13:13+0000\n"
+"Last-Translator: Max Muster <c@zp1.net>\n"
 "Language-Team: French <https://translate.gajim.org/projects/gajim/1-3/fr/>\n"
 "Language: fr\n"
 "MIME-Version: 1.0\n"
@@ -29,7 +29,7 @@ msgstr "Afficher ce message d'aide et quitter"
 
 #: gajim/history_manager.py:83
 msgid "Choose folder for logfile"
-msgstr "Indiquer un répertoire pour le fichier de log"
+msgstr "Choisir le dossier pour le fichier journal"
 
 #: gajim/history_manager.py:113
 msgid "Cannot find history logs database"
@@ -84,9 +84,9 @@ msgid ""
 "Normally, the allocated database size will not be freed, it will just become "
 "reusable. This operation may take a while."
 msgstr ""
-"Ceci est FORTEMENT DÉCONSEILLÉ SI GAJIM EST EN TRAIN DE FONCTIONNER.\n"
-"Normalement la taille allouée à la base de donnée ne sera pas libérée, elle "
-"sera simplement ré-utilisable. Cette action pourrait prendre un certain "
+"Ceci est FORTEMENT NON RECOMMANDÉ SI GAJIM EST EN COURS D'EXECUTION.\n"
+"Normalement, la taille de la base de données allouée ne sera pas libérée, "
+"elle deviendra juste réutilisable. Cette opération peut prendre un certain "
 "temps."
 
 #: gajim/history_manager.py:262
