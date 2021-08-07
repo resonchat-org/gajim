@@ -11,7 +11,7 @@ msgstr ""
 "Project-Id-Version: Gajim\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2021-01-01 17:44+0100\n"
-"PO-Revision-Date: 2021-08-06 14:50+0000\n"
+"PO-Revision-Date: 2021-08-07 21:52+0000\n"
 "Last-Translator: Eric <spice2wolf@gmail.com>\n"
 "Language-Team: Chinese (Simplified) <https://translate.gajim.org/projects/"
 "gajim/1-3/zh_Hans/>\n"
@@ -5108,9 +5108,8 @@ msgid "Use Unencrypted Connection"
 msgstr "不安全的连接"
 
 #: gajim/gtk/accounts.py:806 gajim/common/config.py:273
-#, fuzzy
 msgid "Use an unencrypted connection to the server"
-msgstr "尚未连接到服务器"
+msgstr "使用未加密连接来连接到服务器"
 
 #: gajim/gtk/accounts.py:808
 #, fuzzy
@@ -6667,14 +6666,12 @@ msgid ""
 msgstr "默认设置：在群聊中显示每一条加入或离开的状态信息。"
 
 #: gajim/common/config.py:184
-#, fuzzy
 msgid ""
 "Default Setting: Show a status message for all status changes (away, dnd, "
 "etc.) of users in a group chat."
-msgstr "无法加入聊天室"
+msgstr "默认设置：显示群组聊天中用户所有状态更改 (离开、免打扰等 )的状态消息。"
 
 #: gajim/common/config.py:191
-#, fuzzy
 msgid ""
 "Controls the window where new messages are placed.\n"
 "'always' - All messages are sent to a single window.\n"
@@ -6685,13 +6682,12 @@ msgid ""
 "'pertype' - Each message type (e.g. chats vs. group chats) is sent to a "
 "specific window."
 msgstr ""
-"控制新消息被放置的窗口。\n"
+"控制放置新消息的窗口。\n"
 "'always' - 所有消息都发送到一个窗口。\n"
-"'always_with_roster' - 与 'always' 类似但所有消息在一个单独的窗口中, 这个窗口"
-"独立于联系人列表窗口。\n"
+"'always_with_roster' - 与 'always' 类似，但消息和联系人列表在一个窗口中。\n"
 "'never' - 所有消息都打开单独的窗口。\n"
 "'peracct' - 每个账户的消息发送到一个单独的窗口。\n"
-"'pertype' - 每种类型的消息 (例如, 聊天 及 聊天室) 发送到一个单独的窗口。"
+"'pertype' - 每种类型的消息 (例如，聊天 vs 群聊) 发送到一个单独的窗口。"
 
 #: gajim/common/config.py:192
 msgid ""
@@ -6702,23 +6698,18 @@ msgid ""
 msgstr ""
 
 #: gajim/common/config.py:207
-#, fuzzy
 msgid ""
 "Valid URI schemes. Only schemes in this list will be accepted as 'real' URI "
 "(mailto and xmpp are handled separately)."
-msgstr ""
-"合法的 URI Scheme。只有这个列表中的 Scheme 会被接受为\"真正的\" URI。(mailto "
-"和 xmpp 被分开处理)"
+msgstr "有效的 URI Scheme。只有这个列表中的 Scheme 会被接受为\"真正的\" URI。(mailto 和 xmpp 被分开处理)。"
 
 #: gajim/common/config.py:212
-#, fuzzy
 msgid "Optionally fix Jingle output video framerate. Example: 10/1 or 25/2."
-msgstr "可选地修正 jingle 视频输出的帧速率。比如: 10/1 或 25/2"
+msgstr "可选地修正 Jingle 视频输出的帧速率。比如: 10/1 或 25/2。"
 
 #: gajim/common/config.py:213
-#, fuzzy
 msgid "Optionally resize Jingle output video. Example: 320x240."
-msgstr "可选地缩放 jingle 视频输出尺寸。比如: 320x240"
+msgstr "可选地调整 Jingle 视频输出尺寸。比如: 320x240。"
 
 #: gajim/common/config.py:214
 msgid "If enabled, you will see your webcam's video stream as well."
@@ -6731,17 +6722,15 @@ msgid ""
 msgstr ""
 
 #: gajim/common/config.py:222
-#, fuzzy
 msgid ""
 "If enabled, Gajim will display an icon to show that sent messages have been "
 "received by your contact."
-msgstr "如果选中, Gajim 在您发送的消息被您的联系人接收后不会显示图标"
+msgstr "如启用，Gajim 将显示一个图标，显示发送的消息已被您的联系人接收。"
 
 #: gajim/common/config.py:223
-#, fuzzy
 msgid ""
 "If enabled, Gajim will use the System's Keyring to store account passwords."
-msgstr "如果为真, Gajim 会使用 Gnome Keyring (如果可用) 存储账户的密码。"
+msgstr "如启用，Gajim 将使用系统的 Keyring 存储帐户密码。"
 
 #: gajim/common/config.py:225
 msgid "2: System, 1: Enabled, 0: Disabled"
@@ -6766,39 +6755,34 @@ msgid ""
 msgstr ""
 
 #: gajim/common/config.py:229
-#, fuzzy
 msgid ""
 "If enabled, the contact row is colored according to the current chat state "
 "of the contact."
-msgstr "如果选定, Gajim 会允许他人侦测到您所使用的操作系统"
+msgstr "如果启用，将根据联系人的当前聊天状态对联系人行着色。"
 
 #: gajim/common/config.py:230
-#, fuzzy
 msgid ""
 "If enabled, the tab is colored according to the current chat state of the "
 "contact."
-msgstr "如果选定, Gajim 会允许他人侦测到您所使用的操作系统"
+msgstr "如启用，将根据联系人的当前聊天状态对选项卡着色。"
 
 #: gajim/common/config.py:231
-#, fuzzy
 msgid ""
 "Shows a text in the banner that describes the current chat state of the "
 "contact."
-msgstr "如果选定, Gajim 会允许他人侦测到您所使用的操作系统"
+msgstr "在横幅中显示描述联系人当前聊天状态的文本。"
 
 #: gajim/common/config.py:232
-#, fuzzy
 msgid ""
 "Chat state notifications that are sent to contacts. Possible values: all, "
 "composing_only, disabled"
-msgstr "发送聊天状态通知。可以是全部, 仅正在编辑, 禁用中的一个。"
+msgstr "发送给联系人的聊天状态通知。可能的值：all、composing_only、disabled"
 
 #: gajim/common/config.py:233
-#, fuzzy
 msgid ""
 "Chat state notifications that are sent to the group chat. Possible values: "
 "'all', 'composing_only', 'disabled'"
-msgstr "发送聊天状态通知。可以是全部, 仅正在编辑, 禁用中的一个。"
+msgstr "发送到群聊的聊天状态通知。可能的值：'all'、 'composing_only'、 'disabled'"
 
 #: gajim/common/config.py:240
 msgid "Shows an info bar with helpful hints in the Start / Join Chat dialog"
@@ -6809,29 +6793,25 @@ msgid "Date of the last update check"
 msgstr ""
 
 #: gajim/common/config.py:260
-#, fuzzy
 msgid ""
 "Priority will change automatically according to your status. Priorities are "
 "defined in 'autopriority_*' options."
-msgstr "优先级将根据您的状态自动改变。优先级在 autopriority_* 选项中定义。"
+msgstr "优先级将根据您的状态自动改变。优先级由  'autopriority_*' 选项定义。"
 
 #: gajim/common/config.py:267
-#, fuzzy
 msgid "If enabled, the last status will be restored."
-msgstr "如果启用, 则恢复上次使用的状态。"
+msgstr "如启用, 则恢复上次的状态。"
 
 #: gajim/common/config.py:268
-#, fuzzy
 msgid ""
 "If enabled, contacts requesting authorization will be accepted automatically."
-msgstr "如果为真, 联系人的认证请求将被自动接受。"
+msgstr "如启用，请求授权的联系人将被自动接受。"
 
 #: gajim/common/config.py:269
-#, fuzzy
 msgid ""
 "If disabled, this account will be disabled and will not appear in the "
 "contact list window."
-msgstr "如果为假, 这个账户将被禁用且不会出现在联系人列表窗口中。"
+msgstr "如禁用，该帐户将被禁用，且不会出现在联系人列表窗口。"
 
 #: gajim/common/config.py:278
 msgid "ConnectionType: START TLS, DIRECT TLS or PLAIN"
@@ -6845,13 +6825,10 @@ msgid ""
 msgstr ""
 
 #: gajim/common/config.py:285
-#, fuzzy
 msgid ""
 "If enabled, Gajim will use your IP and proxies defined in "
 "'file_transfer_proxies' option for file transfers."
-msgstr ""
-"如果选中, Gajim 会使用您在 file_transfer_proxies 选项中定义的 IP 和代理进行文"
-"件传输。"
+msgstr "如启用，Gajim 会使用您在 file_transfer_proxies 选项中定义的 IP 和代理进行文件传输。"
 
 #: gajim/common/config.py:286
 msgid ""
@@ -6860,33 +6837,27 @@ msgid ""
 msgstr ""
 
 #: gajim/common/config.py:298
-#, fuzzy
 msgid "If enabled, Gajim will answer to message receipt requests."
-msgstr "如果选中, Gajim 在您发送的消息被您的联系人接收后不会显示图标"
+msgstr "如启用，Gajim 将回答消息接收请求。"
 
 #: gajim/common/config.py:303
-#, fuzzy
 msgid ""
 "Allow Gajim to send information about the operating system you are running."
-msgstr "如果选定, Gajim 会允许他人侦测到您所使用的操作系统"
+msgstr "允许 Gajim 发送关于您正运行的操作系统的信息。"
 
 #: gajim/common/config.py:304
 msgid "Allow Gajim to send your local time."
 msgstr "允许Gajim发送您的本地时间。"
 
 #: gajim/common/config.py:307
-#, fuzzy
 msgid "Message that is sent to contacts you want to add."
-msgstr "向您希望添加的联系人发送的消息"
+msgstr "发送到要添加的联系人的消息。"
 
 #: gajim/common/config.py:308
-#, fuzzy
 msgid ""
 "If enabled, Gajim will send your local IP so your contact can connect to "
 "your machine for file transfers."
-msgstr ""
-"如果选中, Gajim 会使用您在 file_transfer_proxies 选项中定义的 IP 和代理进行文"
-"件传输。"
+msgstr "如启用，Gajim 将发送您的本地 IP，以便您的联系人可以连接到您的机器进行文件传输。"
 
 #: gajim/common/config.py:309
 msgid ""
@@ -6901,21 +6872,18 @@ msgid ""
 msgstr ""
 
 #: gajim/common/config.py:312
-#, fuzzy
 msgid "Allow certificate verification with POSH."
-msgstr "%s 的SSL证书验证"
+msgstr "允许用 POSH 进行证书验证。"
 
 #: gajim/common/config.py:336
-#, fuzzy
 msgid ""
 "Chat state notifications that are sent to contacts. Possible values: 'all', "
 "'composing_only', 'disabled'"
-msgstr "发送聊天状态通知。可以是全部, 仅正在编辑, 禁用中的一个。"
+msgstr "发送给联系人的聊天状态通知。可能的值：'all'、 'composing_only'、 'disabled'"
 
 #: gajim/common/config.py:339
-#, fuzzy
 msgid "The currently active encryption for that contact."
-msgstr "为这个账户启用 ESession 加密。"
+msgstr "那个联系人的当前活跃加密。"
 
 #: gajim/common/config.py:343
 msgid ""
@@ -6923,16 +6891,14 @@ msgid ""
 msgstr ""
 
 #: gajim/common/config.py:344
-#, fuzzy
 msgid ""
 "Show a status message for all status changes (away, dnd, etc.) of users in a "
 "group chat."
-msgstr "无法加入聊天室"
+msgstr "显示群聊中所有用户状态更改 (离开、免打扰等) 的状态消息。"
 
 #: gajim/common/config.py:345
-#, fuzzy
 msgid "Show a status message for every join or leave in a group chat."
-msgstr "无法加入聊天室"
+msgstr "显示群聊中每一个加入或离开的状态信息。"
 
 #: gajim/common/config.py:346
 msgid ""
@@ -6947,26 +6913,21 @@ msgid ""
 msgstr ""
 
 #: gajim/common/config.py:348
-#, fuzzy
 msgid ""
 "Chat state notifications that are sent to the group chat. Possible values: "
 "'all', 'composing_only' or 'disabled'."
-msgstr "发送聊天状态通知。可以是全部, 仅正在编辑, 禁用中的一个。"
+msgstr "发送到群聊的聊天状态通知。可能的值： 'all'、 'composing_only' 或 'disabled'。"
 
 #: gajim/common/config.py:351
-#, fuzzy
 msgid ""
 "If enabled, plugins will be activated on startup (this is saved when exiting "
 "Gajim). This option SHOULD NOT be used to (de)activate plugins. Use the "
 "plugin window instead."
-msgstr ""
-"表述在退出时是否激活插件(在 Gajim 退出时这会被保存)。这个选项不应该用于激活或"
-"禁用插件。使用图形界面代替。"
+msgstr "如启用，插件将在启动时被激活 (这是在退出 Gajim 时保存的)。这个选项不应该被用来(取消)激活插件，请使用插件窗口进行此类操作。"
 
 #: gajim/common/config.py:358
-#, fuzzy
 msgid "I'm eating."
-msgstr "我正在工作。"
+msgstr "我在吃饭。"
 
 #: gajim/common/config.py:359
 msgid "I'm watching a movie."
@@ -6989,22 +6950,18 @@ msgid "I'm out enjoying life."
 msgstr "我正在享受户外生活。"
 
 #: gajim/common/config.py:373
-#, fuzzy
 msgid ""
 "Sound to play when a group chat message contains one of the words in "
 "'muc_highlight_words' or your nickname is mentioned."
-msgstr ""
-"当收到的聊天室的消息包含muc_highlight_words内的词或您的昵称时播放的声音。"
+msgstr "当群聊消息包含 'muc_highlight_words' 中的一个单词或你的昵称被提到时播放的声音。"
 
 #: gajim/common/config.py:374
-#, fuzzy
 msgid "Sound to play when any group chat message arrives."
-msgstr "收到任意MUC消息时播放的声音。"
+msgstr "当任何群聊消息到达时播放的声音。"
 
 #: gajim/common/config.py:378
-#, fuzzy
 msgid "Tor"
-msgstr "To"
+msgstr "Tor"
 
 #: gajim/common/exceptions.py:45
 #, python-format
@@ -7065,23 +7022,20 @@ msgid "%(nick)s Changed Status"
 msgstr "%(nick)s 改变了状态"
 
 #: gajim/common/const.py:287
-#, fuzzy
 msgid "?Group chat name:Team"
-msgstr "无"
+msgstr "?群聊名称：团队"
 
 #: gajim/common/const.py:288
 msgid "?Group chat description:Project discussion"
 msgstr ""
 
 #: gajim/common/const.py:289
-#, fuzzy
 msgid "?Group chat address:team"
-msgstr "聊天室支持"
+msgstr "?群聊地址：团队"
 
 #: gajim/common/const.py:290
-#, fuzzy
 msgid "?Group chat name:Family"
-msgstr "聊天室突出显示："
+msgstr "?群聊名称：家庭"
 
 #: gajim/common/const.py:291
 msgid "?Group chat description:Spring gathering"
@@ -7092,52 +7046,44 @@ msgid "?Group chat address:family"
 msgstr ""
 
 #: gajim/common/const.py:293
-#, fuzzy
 msgid "?Group chat name:Vacation"
-msgstr "聊天室邀请"
+msgstr "?群聊名称：度假"
 
 #: gajim/common/const.py:294
 msgid "?Group chat description:Trip planning"
 msgstr ""
 
 #: gajim/common/const.py:295
-#, fuzzy
 msgid "?Group chat address:vacation"
-msgstr "聊天室邀请"
+msgstr "?群聊地址：度假"
 
 #: gajim/common/const.py:296
-#, fuzzy
 msgid "?Group chat name:Repairs"
-msgstr "多人聊天(_G)"
+msgstr "?群聊名称：修理"
 
 #: gajim/common/const.py:297
 msgid "?Group chat description:Local help group"
 msgstr ""
 
 #: gajim/common/const.py:298
-#, fuzzy
 msgid "?Group chat address:repairs"
-msgstr "聊天室支持"
+msgstr "?群聊地址：修理"
 
 #: gajim/common/const.py:299
-#, fuzzy
 msgid "?Group chat name:News"
-msgstr "无"
+msgstr "?群聊名称：新闻"
 
 #: gajim/common/const.py:300
-#, fuzzy
 msgid "?Group chat description:Local news and reports"
-msgstr "聊天室创建是受限的。"
+msgstr "?群聊描述：本地新闻和报告"
 
 #: gajim/common/const.py:301
-#, fuzzy
 msgid "?Group chat address:news"
-msgstr "新聊天室"
+msgstr "?群聊地址：新闻"
 
 #: gajim/common/const.py:306
-#, fuzzy
 msgid "Remote server not found"
-msgstr "找不到该服务"
+msgstr "未找到远程服务器"
 
 #: gajim/common/const.py:307
 msgid "Remote server timeout"
@@ -7147,22 +7093,19 @@ msgstr ""
 #: gajim/common/const.py:310
 #, fuzzy
 msgid "Address does not belong to a group chat server"
-msgstr "%s 不是一个聊天室服务器"
+msgstr "地址不属于群聊服务器"
 
 #: gajim/common/const.py:311
-#, fuzzy
 msgid "Group chat already exists"
-msgstr "帐户本地已存在。"
+msgstr "群聊已经存在"
 
 #: gajim/common/const.py:312
-#, fuzzy
 msgid "Group chat does not exist"
-msgstr "聊天室 <b>%s</b> 不存在。"
+msgstr "群聊不存在"
 
 #: gajim/common/const.py:313
-#, fuzzy
 msgid "Group chat is closed"
-msgstr "多人聊天历史"
+msgstr "群聊关闭"
 
 #: gajim/common/const.py:319
 msgid "This message was encrypted with OTR and could not be decrypted."
@@ -7822,23 +7765,20 @@ msgid "accuracy"
 msgstr ""
 
 #: gajim/common/const.py:515
-#, fuzzy
 msgid "alt"
-msgstr "默认"
+msgstr "alt"
 
 #: gajim/common/const.py:516
 msgid "area"
 msgstr ""
 
 #: gajim/common/const.py:517
-#, fuzzy
 msgid "bearing"
-msgstr "海洋"
+msgstr ""
 
 #: gajim/common/const.py:518
-#, fuzzy
 msgid "building"
-msgstr "藏起来"
+msgstr "建立中"
 
 #: gajim/common/const.py:519
 #, fuzzy
