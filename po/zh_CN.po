@@ -11,7 +11,7 @@ msgstr ""
 "Project-Id-Version: Gajim\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2021-01-01 17:44+0100\n"
-"PO-Revision-Date: 2021-08-17 22:32+0000\n"
+"PO-Revision-Date: 2021-09-07 21:54+0000\n"
 "Last-Translator: Eric <spice2wolf@gmail.com>\n"
 "Language-Team: Chinese (Simplified) <https://translate.gajim.org/projects/"
 "gajim/1-3/zh_Hans/>\n"
@@ -456,7 +456,7 @@ msgstr "创建(_C)"
 
 #: gajim/roster_window.py:3889
 msgid "Invalid file URI:"
-msgstr "无效的文件地址: "
+msgstr "无效的文件 URI："
 
 #: gajim/roster_window.py:3901
 #, python-format
@@ -756,7 +756,7 @@ msgstr "认证请求"
 #: gajim/gui_interface.py:454
 #, python-format
 msgid "Enter the certificate passphrase for account %s"
-msgstr "输入账户 %s 的证书密码。"
+msgstr "输入账户 %s 的证书口令短语"
 
 #: gajim/gui_interface.py:463
 #, python-format
@@ -1037,7 +1037,7 @@ msgstr "更改主题…"
 
 #: gajim/gui_menu_builder.py:581
 msgid "Upload Avatar…"
-msgstr "上传头像"
+msgstr "上传头像…"
 
 #: gajim/gui_menu_builder.py:582
 msgid "Configure…"
@@ -1045,11 +1045,11 @@ msgstr "配置…"
 
 #: gajim/gui_menu_builder.py:583
 msgid "Destroy…"
-msgstr "解散聊天室"
+msgstr "解散聊天室…"
 
 #: gajim/gui_menu_builder.py:585
 msgid "Change Nickname…"
-msgstr "更改昵称"
+msgstr "更改昵称…"
 
 #: gajim/gui_menu_builder.py:586
 msgid "Request Voice"
@@ -1057,7 +1057,7 @@ msgstr "语音聊天"
 
 #: gajim/gui_menu_builder.py:587 gajim/gui_menu_builder.py:825
 msgid "Execute Command…"
-msgstr "执行命令"
+msgstr "执行命令…"
 
 #: gajim/gui_menu_builder.py:589
 msgid "Leave"
@@ -1065,7 +1065,7 @@ msgstr "退出聊天室"
 
 #: gajim/gui_menu_builder.py:631
 msgid "Add Contact…"
-msgstr "添加联系人"
+msgstr "添加联系人…"
 
 #: gajim/gui_menu_builder.py:632 gajim/gtk/accounts.py:861
 #: gajim/gtk/accounts.py:899 gajim/gtk/profile.py:53
@@ -1078,7 +1078,7 @@ msgstr "发送单条消息…"
 
 #: gajim/gui_menu_builder.py:634
 msgid "Discover Services…"
-msgstr "搜索服务器"
+msgstr "发现服务…"
 
 #: gajim/gui_menu_builder.py:635 gajim/gtk/server_info.py:47
 msgid "Server Info"
@@ -1107,7 +1107,7 @@ msgstr "PEP配置"
 
 #: gajim/gui_menu_builder.py:641
 msgid "Synchronise History…"
-msgstr "同步聊天记录"
+msgstr "同步聊天记录…"
 
 #: gajim/gui_menu_builder.py:643 gajim/gtk/server_info.py:141
 #: gajim/data/gui/groupchat_config.ui:36
@@ -1132,7 +1132,7 @@ msgstr "删除 MOTD…"
 
 #: gajim/gui_menu_builder.py:684
 msgid "_Add Account…"
-msgstr "添加联系人(_A)"
+msgstr "添加账户(_A)…"
 
 #: gajim/gui_menu_builder.py:690
 msgid "_Modify Accounts…"
@@ -1682,7 +1682,7 @@ msgstr ""
 
 #: gajim/gajim_remote.py:335
 msgid "Arguments:"
-msgstr "参数: "
+msgstr "参数:"
 
 #: gajim/gajim_remote.py:339
 #, python-format
@@ -1765,7 +1765,7 @@ msgstr "这个账户已经连接到服务器"
 
 #: gajim/dialogs.py:263
 msgid "You cannot synchronize with an account unless it is connected."
-msgstr "这个账户连接后您才可以与之同步"
+msgstr "这个账户连接后您才可以与之同步。"
 
 #: gajim/dialogs.py:292
 msgid "Synchronise"
@@ -1819,7 +1819,7 @@ msgstr "等待联系人回应您的认证请求"
 
 #: gajim/vcard.py:398
 msgid "There is no pending subscription request."
-msgstr "没有未处理的认证请求"
+msgstr "没有未处理的认证请求。"
 
 #: gajim/vcard.py:403 gajim/vcard.py:453 gajim/vcard.py:549
 msgid " resource with priority "
@@ -1921,7 +1921,7 @@ msgstr "?Message state:已阅"
 #: gajim/groupchat_control.py:352
 #, python-format
 msgid "Send File (max. %s MiB)…"
-msgstr "发送文件 (最大 %s MiB)"
+msgstr "发送文件 (最大 %s MiB)…"
 
 #: gajim/groupchat_control.py:497
 #, python-format
@@ -2211,7 +2211,7 @@ msgstr "无可用连接"
 
 #: gajim/dialog_messages.py:54
 msgid "Your message can not be sent until you are connected."
-msgstr "连接之后您的消息才能发送"
+msgstr "连接之后才能发送您的消息。"
 
 #: gajim/dialog_messages.py:58
 msgid "XMPP Address Already in List"
@@ -3235,7 +3235,7 @@ msgstr "收到错误：{}"
 
 #: gajim/gtk/statusicon.py:198
 msgid "_Change Status Message…"
-msgstr "更改状态信息…(_C)"
+msgstr "更改状态信息 (_C)…"
 
 #: gajim/gtk/statusicon.py:250
 #, python-format
@@ -3403,7 +3403,7 @@ msgstr "传入昵称颜色"
 
 #: gajim/gtk/themes.py:117
 msgid "Outgoing Nickname Color"
-msgstr "传出昵称颜色。"
+msgstr "传出昵称颜色"
 
 #: gajim/gtk/themes.py:121
 msgid "Incoming Message Text Color"
@@ -3415,7 +3415,7 @@ msgstr "传入消息文本字体"
 
 #: gajim/gtk/themes.py:129
 msgid "Outgoing Message Text Color"
-msgstr "发出消息文本颜色。"
+msgstr "发出消息文本颜色"
 
 #: gajim/gtk/themes.py:133
 msgid "Outgoing Message Text Font"
@@ -3502,9 +3502,8 @@ msgid "Remove Setting"
 msgstr "移除设置"
 
 #: gajim/gtk/filetransfer_progress.py:62
-#, fuzzy
 msgid "Upload Failed"
-msgstr "上传文件…"
+msgstr "上传失败"
 
 #: gajim/gtk/filetransfer_progress.py:113
 #, python-format
@@ -3569,7 +3568,7 @@ msgstr "此联系人已经在您的联系人列表中。"
 
 #: gajim/gtk/add_contact.py:381 gajim/gtk/add_contact.py:419
 msgid "User ID:"
-msgstr "用户 ID: "
+msgstr "用户 ID:"
 
 #: gajim/gtk/add_contact.py:486
 msgid "Error while adding transport contact"
@@ -3775,7 +3774,7 @@ msgstr "?名词：上传"
 #: gajim/gtk/tooltips.py:540 gajim/gtk/filetransfer.py:240
 #: gajim/gtk/filetransfer.py:749
 msgid "Recipient: "
-msgstr "接收者："
+msgstr "接收者： "
 
 #: gajim/gtk/tooltips.py:546
 msgid "?transfer type:Type: "
@@ -4269,7 +4268,7 @@ msgstr "必填"
 
 #: gajim/gtk/dataform.py:315
 msgid "Yes"
-msgstr "Yes"
+msgstr "是"
 
 #: gajim/gtk/dataform.py:315
 msgid "No"
@@ -5350,22 +5349,21 @@ msgstr "全名"
 #: gajim/gtk/profile.py:29 gajim/gtk/vcard_grid.py:35
 #: gajim/data/gui/vcard_information_window.ui:770
 msgid "Birthday"
-msgstr "生日:"
+msgstr "生日"
 
 #: gajim/gtk/profile.py:30 gajim/gtk/vcard_grid.py:36
 msgid "Gender"
 msgstr "性别"
 
 #: gajim/gtk/profile.py:31 gajim/data/gui/groupchat_info_scrolled.ui:16
-#, fuzzy
 msgid "Address"
-msgstr "地址(_A):"
+msgstr "地址"
 
 #: gajim/gtk/profile.py:34 gajim/gtk/vcard_grid.py:38
 #: gajim/data/gui/vcard_information_window.ui:720
 #: gajim/data/gui/vcard_information_window.ui:1396
 msgid "Phone No."
-msgstr "电话号码"
+msgstr "电话号码."
 
 #: gajim/gtk/profile.py:35
 msgid "?profile:Organisation"
@@ -5384,9 +5382,8 @@ msgid "URL"
 msgstr ""
 
 #: gajim/gtk/profile.py:39 gajim/gtk/vcard_grid.py:46
-#, fuzzy
 msgid "?profile:Key"
-msgstr "配置"
+msgstr ""
 
 #: gajim/gtk/profile.py:299 gajim/gtk/profile.py:301
 #: gajim/data/gui/profile.ui:98 gajim/data/gui/profile.ui:110
@@ -5506,7 +5503,7 @@ msgstr "州"
 #: gajim/gtk/vcard_grid.py:64 gajim/data/gui/vcard_information_window.ui:595
 #: gajim/data/gui/vcard_information_window.ui:1244
 msgid "Postal Code"
-msgstr "邮政编码:"
+msgstr "邮政编码"
 
 #: gajim/gtk/vcard_grid.py:65 gajim/data/gui/vcard_information_window.ui:611
 #: gajim/data/gui/vcard_information_window.ui:1260
@@ -5795,7 +5792,7 @@ msgstr "IEC 标准规定 1 KiB = 1024 bytes(字节), 1 KB = 1000 bytes。"
 
 #: gajim/common/setting_values.py:421 gajim/common/config.py:161
 msgid "Notify of events in the notification area."
-msgstr "在通知区域中提示事件"
+msgstr "在通知区域中提示事件。"
 
 #: gajim/common/setting_values.py:422 gajim/common/config.py:166
 msgid "Show tab when only one conversation?"
@@ -5803,7 +5800,7 @@ msgstr "只有一个对话时显示标签?"
 
 #: gajim/common/setting_values.py:423 gajim/common/config.py:167
 msgid "Show tabbed notebook border in chat windows?"
-msgstr "在聊天窗口中显示标签组的边框。"
+msgstr "是否在聊天窗口中显示标签式样的边框？"
 
 #: gajim/common/setting_values.py:424 gajim/common/config.py:168
 msgid "Show close button in tab?"
@@ -5832,7 +5829,7 @@ msgstr "定义头像在联系人列表中的位置。可以是“左”或“右
 
 #: gajim/common/setting_values.py:433 gajim/common/config.py:186
 msgid "Don't show contact list window in the system taskbar."
-msgstr "在系统任务栏中不显示联系人列表窗口。"
+msgstr "不要在系统任务栏显示联系人列表窗口。"
 
 #: gajim/common/setting_values.py:434 gajim/common/config.py:187
 msgid ""
@@ -5901,7 +5898,7 @@ msgstr "如启用，Gajim 将同时在账户行和群组行中显示在线联系
 msgid ""
 "If enabled, Gajim will scroll and select the contact who sent you the last "
 "message, if the chat window is not already opened."
-msgstr "启用后，如果聊天窗口还没有打开，Gajim 将滚动并选择给你发送了上条消息的联系人，"
+msgstr "启用后，如果聊天窗口还没有打开，Gajim 将滚动并选择给你发送了上条消息的联系人。"
 
 #: gajim/common/setting_values.py:448 gajim/common/config.py:205
 msgid "Time of inactivity needed before the change status window closes down."
@@ -6078,11 +6075,11 @@ msgstr "To"
 
 #: gajim/common/helpers.py:220 gajim/data/gui/groups_post_window.ui:33
 msgid "From"
-msgstr "From"
+msgstr "从"
 
 #: gajim/common/helpers.py:222
 msgid "Both"
-msgstr "Both"
+msgstr "两者"
 
 #: gajim/common/helpers.py:230
 msgid "?Ask (for Subscription):None"
@@ -6193,11 +6190,11 @@ msgstr[0] "%d 个未处理事件"
 
 #: gajim/common/helpers.py:828 gajim/data/gui/add_new_contact_window.ui:20
 msgid "I would like to add you to my contact list."
-msgstr "我想添加您到我的联系人列表"
+msgstr "我想添加您到我的联系人列表。"
 
 #: gajim/common/helpers.py:830
 msgid "Hello, I am $name."
-msgstr "您好, 我是$name"
+msgstr "您好, 我是 $name。"
 
 #: gajim/common/config.py:71
 msgid "Play sound even when being busy."
@@ -6563,7 +6560,7 @@ msgstr "打电话"
 
 #: gajim/common/config.py:361
 msgid "I'm on the phone."
-msgstr "我正在打电话"
+msgstr "我正在打电话。"
 
 #: gajim/common/config.py:362
 msgid "I'm out enjoying life."
@@ -7765,7 +7762,7 @@ msgstr "离线 - 未连接"
 
 #: gajim/common/modules/adhoc_commands.py:131
 msgid "Presence description:"
-msgstr "状态描述: "
+msgstr "状态描述:"
 
 #: gajim/common/modules/adhoc_commands.py:170
 msgid "The status has been changed."
@@ -7782,7 +7779,7 @@ msgstr "已发送联系人：\"%(jid)s\" (%(name)s)"
 
 #: gajim/common/modules/roster_item_exchange.py:107
 msgid "Sent contacts:"
-msgstr "已发送联系人: "
+msgstr "已发送联系人:"
 
 #: gajim/common/modules/httpupload.py:99
 msgid "File is empty"
@@ -7922,7 +7919,6 @@ msgid "Choose encryption"
 msgstr "选择加密"
 
 #: gajim/data/gui/groupchat_control.ui:429 gajim/data/gui/chat_control.ui:667
-#, fuzzy
 msgid "Show a list of emojis (Alt+M)"
 msgstr "显示表情列表(Alt+M)"
 
@@ -8129,7 +8125,7 @@ msgstr ""
 
 #: gajim/data/gui/add_new_contact_window.ui:404
 msgid "_Register"
-msgstr "注册(_G): "
+msgstr "注册(_R)"
 
 #: gajim/data/gui/add_new_contact_window.ui:433
 msgid ""
@@ -8149,7 +8145,7 @@ msgstr "端口(_P)"
 
 #: gajim/data/gui/account_wizard.ui:46
 msgid "_Hostname"
-msgstr "主机名(_H):"
+msgstr "主机名(_H)"
 
 #: gajim/data/gui/account_wizard.ui:62 gajim/data/gui/account_wizard.ui:689
 #: gajim/data/gui/manage_proxies.ui:223
@@ -8158,7 +8154,7 @@ msgstr ""
 
 #: gajim/data/gui/account_wizard.ui:75
 msgid "Prox_y"
-msgstr "代理服务器(_Y):"
+msgstr "代理服务器(_Y)"
 
 #: gajim/data/gui/account_wizard.ui:110
 msgid "Manage Proxies..."
@@ -8290,19 +8286,16 @@ msgid "Note: Anonymous accounts are not possible on all servers"
 msgstr ""
 
 #: gajim/data/gui/application_menu.ui:8
-#, fuzzy
 msgid "_Start / Join Chat…"
-msgstr "开始聊天"
+msgstr "开始(_S)/加入聊天…"
 
 #: gajim/data/gui/application_menu.ui:13
-#, fuzzy
 msgid "Create _Group Chat…"
-msgstr "离开聊天室"
+msgstr "创建群聊 (_G)…"
 
 #: gajim/data/gui/application_menu.ui:18
-#, fuzzy
 msgid "_History Manager"
-msgstr "历史记录管理器"
+msgstr "历史记录管理器(_H)"
 
 #: gajim/data/gui/application_menu.ui:22
 msgid "Pl_ugins"
@@ -8310,73 +8303,60 @@ msgstr "插件(_u)"
 
 #: gajim/data/gui/application_menu.ui:26
 #: gajim/data/gui/systray_context_menu.ui:68
-#, fuzzy
 msgid "_Preferences"
-msgstr "参数"
+msgstr "参数(_P)"
 
 #: gajim/data/gui/application_menu.ui:36
-#, fuzzy
 msgid "_Accounts"
-msgstr "账户"
+msgstr "账户(_A)"
 
 #: gajim/data/gui/application_menu.ui:39
-#, fuzzy
 msgid "_View"
 msgstr "视图(_V)"
 
 #: gajim/data/gui/application_menu.ui:46
-#, fuzzy
 msgid "Show _Offline Contacts"
-msgstr "显示离线联系人"
+msgstr "显示离线联系人(_O)"
 
 #: gajim/data/gui/application_menu.ui:50
-#, fuzzy
 msgid "Show _Active Contacts"
-msgstr "只显示活动的联系人(_A)"
+msgstr "显示活跃联系人(_A)"
 
 #: gajim/data/gui/application_menu.ui:54
-#, fuzzy
 msgid "Show _Transports"
-msgstr "显示代理(_P)"
+msgstr "显示传输(_T)"
 
 #: gajim/data/gui/application_menu.ui:60
-#, fuzzy
 msgid "_XML Console"
-msgstr "XML 控制台"
+msgstr "XML 控制台 (_X)"
 
 #: gajim/data/gui/application_menu.ui:64
-#, fuzzy
 msgid "_File Transfer"
-msgstr "文件传输"
+msgstr "文件传输(_F)"
 
 #: gajim/data/gui/application_menu.ui:74
-#, fuzzy
 msgid "_Help"
 msgstr "帮助(_H)"
 
 #: gajim/data/gui/application_menu.ui:77
-#, fuzzy
 msgid "_Wiki (Online)"
-msgstr "在线"
+msgstr "在线维基(_W)"
 
 #: gajim/data/gui/application_menu.ui:81
-#, fuzzy
 msgid "FA_Q (Online)"
-msgstr "在线"
+msgstr "在线常见问题 (_Q)"
 
 #: gajim/data/gui/application_menu.ui:85
 msgid "_Keyboard Shortcuts"
 msgstr ""
 
 #: gajim/data/gui/application_menu.ui:89
-#, fuzzy
 msgid "_Features"
-msgstr "特性"
+msgstr "特性(_F)"
 
 #: gajim/data/gui/application_menu.ui:93
-#, fuzzy
 msgid "_About"
-msgstr "关于"
+msgstr "关于(_A)"
 
 #: gajim/data/gui/filetransfer_progress.ui:125
 msgid "Speed"
@@ -8387,9 +8367,8 @@ msgid "Time remaining"
 msgstr ""
 
 #: gajim/data/gui/roster_item_exchange_window.ui:144
-#, fuzzy
 msgid "OK"
-msgstr "确定(_O)"
+msgstr "确定"
 
 #: gajim/data/gui/plugins_window.ui:55
 msgid "Install Plugin from ZIP-File"
@@ -8470,9 +8449,8 @@ msgid "_Name"
 msgstr "名称(_N)"
 
 #: gajim/data/gui/groupchat_creation.ui:122
-#, fuzzy
 msgid "_Description"
-msgstr "描述"
+msgstr "描述(_D)"
 
 #: gajim/data/gui/groupchat_creation.ui:164
 msgid "_Public"
@@ -8484,19 +8462,16 @@ msgid "_Address"
 msgstr "地址(_A)"
 
 #: gajim/data/gui/groupchat_creation.ui:278
-#, fuzzy
 msgid "_Account"
 msgstr "帐户(_A)"
 
 #: gajim/data/gui/profile.ui:33
-#, fuzzy
 msgid "Contact Infos"
 msgstr "联系人信息"
 
 #: gajim/data/gui/profile.ui:45
-#, fuzzy
 msgid "Picture and Name"
-msgstr "要使用的图片"
+msgstr "图片和名称"
 
 #: gajim/data/gui/profile.ui:57
 msgid "Make your profile visible for everyone or just for your contacts."
@@ -8507,9 +8482,8 @@ msgid "Remove your profile picture"
 msgstr ""
 
 #: gajim/data/gui/profile.ui:198
-#, fuzzy
 msgid "Change your profile picture"
-msgstr "更改您的昵称(Ctrl+N)"
+msgstr "更改您的个人资料图片"
 
 #: gajim/data/gui/profile.ui:229
 msgid ""
@@ -8517,14 +8491,12 @@ msgid ""
 msgstr ""
 
 #: gajim/data/gui/profile.ui:298
-#, fuzzy
 msgid "Add Entry"
-msgstr "Entry:"
+msgstr "添加条目"
 
 #: gajim/data/gui/profile.ui:410
-#, fuzzy
 msgid "Update"
-msgstr "更新 MOTD..."
+msgstr "更新"
 
 #: gajim/data/gui/manage_proxies.ui:12
 msgctxt "proxy configuration"
@@ -8562,16 +8534,16 @@ msgstr "主机名(_H)"
 
 #: gajim/data/gui/zeroconf_information_window.ui:54
 msgid "Local jid:"
-msgstr "本地 JID: "
+msgstr "本地 JID:"
 
 #: gajim/data/gui/zeroconf_information_window.ui:67
 #: gajim/data/gui/tooltip_roster_contact.ui:18
 msgid "Resource:"
-msgstr "资源: "
+msgstr "资源:"
 
 #: gajim/data/gui/zeroconf_information_window.ui:80
 msgid "Status:"
-msgstr "状态: "
+msgstr "状态:"
 
 #: gajim/data/gui/zeroconf_information_window.ui:89
 msgid "_Store conversation history"
@@ -8585,11 +8557,11 @@ msgstr "联系人"
 
 #: gajim/data/gui/zeroconf_information_window.ui:233
 msgid "First Name:"
-msgstr "名: "
+msgstr "名字:"
 
 #: gajim/data/gui/zeroconf_information_window.ui:246
 msgid "Last Name:"
-msgstr "姓: "
+msgstr "姓氏:"
 
 #: gajim/data/gui/zeroconf_information_window.ui:259
 msgid "XMPP Address:"
@@ -8597,7 +8569,7 @@ msgstr "XMPP 地址："
 
 #: gajim/data/gui/zeroconf_information_window.ui:272
 msgid "E-Mail:"
-msgstr "E-Mail : "
+msgstr "电子邮箱:"
 
 #: gajim/data/gui/zeroconf_information_window.ui:353
 msgid "Personal"
@@ -8679,7 +8651,7 @@ msgstr "状态(_T)"
 
 #: gajim/data/gui/systray_context_menu.ui:20
 msgid "_Start Chat..."
-msgstr "开始聊天(_S)"
+msgstr "开始聊天(_S)…"
 
 #: gajim/data/gui/systray_context_menu.ui:29
 #: gajim/data/gui/contact_context_menu.ui:20
@@ -8699,12 +8671,10 @@ msgid "Contact List"
 msgstr "联系人列表"
 
 #: gajim/data/gui/shortcuts_window.ui:24
-#, fuzzy
 msgid "Create new group chat"
-msgstr "离开聊天室"
+msgstr "创建新群聊"
 
 #: gajim/data/gui/shortcuts_window.ui:45
-#, fuzzy
 msgid "File transfers"
 msgstr "文件传输"
 
@@ -8713,105 +8683,88 @@ msgid "Set the status message"
 msgstr "设置状态信息"
 
 #: gajim/data/gui/shortcuts_window.ui:59
-#, fuzzy
 msgid "Show XML console"
-msgstr "显示 XML 控制台(_X)"
+msgstr "显示 XML 控制台"
 
 #: gajim/data/gui/shortcuts_window.ui:74
 msgid "Appearance"
 msgstr "聊天窗口外观"
 
 #: gajim/data/gui/shortcuts_window.ui:79
-#, fuzzy
 msgid "Show offline contacts"
 msgstr "显示离线联系人"
 
 #: gajim/data/gui/shortcuts_window.ui:86
-#, fuzzy
 msgid "Show only active contacts"
-msgstr "只显示活动的联系人(_A)"
+msgstr "只显示活动的联系人"
 
 #: gajim/data/gui/shortcuts_window.ui:93
 msgid "Enable contact list filtering"
 msgstr ""
 
 #: gajim/data/gui/shortcuts_window.ui:100
-#, fuzzy
 msgid "Show / hide contact list"
-msgstr "只显示活动的联系人(_A)"
+msgstr "显示/隐藏联系人列表"
 
 #: gajim/data/gui/shortcuts_window.ui:113
-#, fuzzy
 msgid "Contact information"
 msgstr "联系人信息"
 
 #: gajim/data/gui/shortcuts_window.ui:120
-#, fuzzy
 msgid "Rename contact"
 msgstr "重命名联系人"
 
 #: gajim/data/gui/shortcuts_window.ui:127
-#, fuzzy
 msgid "Delete contact"
-msgstr "已发送联系人: "
+msgstr "删除联系人"
 
 #: gajim/data/gui/shortcuts_window.ui:138 gajim/data/gui/history_window.ui:303
-#, fuzzy
 msgid "Chat"
 msgstr "聊天"
 
 #: gajim/data/gui/shortcuts_window.ui:142
-#, fuzzy
 msgid "Message composition"
-msgstr "消息内容"
+msgstr "消息编撰"
 
 #: gajim/data/gui/shortcuts_window.ui:147
-#, fuzzy
 msgid "Send the message"
 msgstr "发送消息"
 
 #: gajim/data/gui/shortcuts_window.ui:154
-#, fuzzy
 msgid "Add new line"
-msgstr "创建新消息"
+msgstr "添加新行"
 
 #: gajim/data/gui/shortcuts_window.ui:161
 msgid "Select an emoji"
 msgstr ""
 
 #: gajim/data/gui/shortcuts_window.ui:168
-#, fuzzy
 msgid "Complete a command or a nickname"
-msgstr "请选择一个昵称"
+msgstr "完成一条命令或一个昵称"
 
 #: gajim/data/gui/shortcuts_window.ui:175
-#, fuzzy
 msgid "Previously sent message"
-msgstr "预设的消息: "
+msgstr "先前发送的消息"
 
 #: gajim/data/gui/shortcuts_window.ui:182
-#, fuzzy
 msgid "Next sent messages"
-msgstr "预设的消息: "
+msgstr "下条发送的消息"
 
 #: gajim/data/gui/shortcuts_window.ui:189
 msgid "Quote previous message"
 msgstr "引用上一个状态信息"
 
 #: gajim/data/gui/shortcuts_window.ui:196
-#, fuzzy
 msgid "Quote next message"
-msgstr "发送消息"
+msgstr "引用下条消息"
 
 #: gajim/data/gui/shortcuts_window.ui:203
-#, fuzzy
 msgid "Clear message entry"
-msgstr "消息已发送"
+msgstr "清除消息条目"
 
 #: gajim/data/gui/shortcuts_window.ui:211
-#, fuzzy
 msgid "Recent history"
-msgstr "最近: "
+msgstr "最近历史"
 
 #: gajim/data/gui/shortcuts_window.ui:216
 msgid "Scroll up"
@@ -8822,14 +8775,12 @@ msgid "Scroll down"
 msgstr ""
 
 #: gajim/data/gui/shortcuts_window.ui:230
-#, fuzzy
 msgid "Clear chat window"
-msgstr "隐藏该窗口"
+msgstr "清除聊天窗口"
 
 #: gajim/data/gui/shortcuts_window.ui:237
-#, fuzzy
 msgid "Show chat history"
-msgstr "最近: "
+msgstr "显示聊天历史"
 
 #: gajim/data/gui/shortcuts_window.ui:245
 msgid "Tabs"
@@ -8868,7 +8819,6 @@ msgid "Close chat"
 msgstr ""
 
 #: gajim/data/gui/shortcuts_window.ui:312
-#, fuzzy
 msgid "Change Nickname"
 msgstr "更改昵称"
 
@@ -8962,7 +8912,7 @@ msgstr "管理联系人（_a)"
 
 #: gajim/data/gui/contact_context_menu.ui:77
 msgid "_Rename..."
-msgstr "重命名(_R)"
+msgstr "重命名(_R)…"
 
 #: gajim/data/gui/contact_context_menu.ui:84
 msgid "Edit _Groups..."
@@ -8970,7 +8920,7 @@ msgstr "编辑群组(_G)..."
 
 #: gajim/data/gui/contact_context_menu.ui:92
 msgid "Add Special _Notification..."
-msgstr "添加特殊提示(_N)"
+msgstr "添加特殊提示(_N)…"
 
 #: gajim/data/gui/contact_context_menu.ui:106
 msgid "_Subscription"
@@ -9001,14 +8951,12 @@ msgid "_Add to Contact List..."
 msgstr "添加至联系人列表(_A)..."
 
 #: gajim/data/gui/single_message_window.ui:42
-#, fuzzy
 msgid "_To"
-msgstr "To"
+msgstr ""
 
 #: gajim/data/gui/single_message_window.ui:71
-#, fuzzy
 msgid "Su_bject"
-msgstr "主题"
+msgstr "主题(_B)"
 
 #: gajim/data/gui/single_message_window.ui:88
 msgid "Type the subject here..."
@@ -9019,14 +8967,12 @@ msgid "_Message"
 msgstr "_Message"
 
 #: gajim/data/gui/single_message_window.ui:144
-#, fuzzy
 msgid "Characters typed: 0"
-msgstr "不允许的字符"
+msgstr "已输入字符数：0"
 
 #: gajim/data/gui/single_message_window.ui:189
-#, fuzzy
 msgid "_From"
-msgstr "From"
+msgstr "来自 (_F)"
 
 #: gajim/data/gui/single_message_window.ui:309
 msgid "Sen_d"
@@ -9081,7 +9027,7 @@ msgstr "Subscription"
 #: gajim/data/gui/vcard_information_window.ui:579
 #: gajim/data/gui/vcard_information_window.ui:1227
 msgid "Extra Address"
-msgstr "附加地址:"
+msgstr "附加地址"
 
 #: gajim/data/gui/vcard_information_window.ui:671
 #: gajim/data/gui/vcard_information_window.ui:1363
@@ -9120,7 +9066,7 @@ msgstr ""
 #. Suffix in Name
 #: gajim/data/gui/vcard_information_window.ui:912
 msgid "Suffix"
-msgstr "后缀:"
+msgstr "后缀"
 
 #: gajim/data/gui/vcard_information_window.ui:958
 msgid "<b>Name Details</b>"
@@ -9143,7 +9089,7 @@ msgstr "公司"
 
 #: gajim/data/gui/vcard_information_window.ui:1073
 msgid "Department"
-msgstr "部门: "
+msgstr "部门"
 
 #: gajim/data/gui/vcard_information_window.ui:1104
 msgid "Position"
@@ -9192,7 +9138,6 @@ msgid "Remove Theme"
 msgstr "删除主题"
 
 #: gajim/data/gui/bookmarks.ui:120
-#, fuzzy
 msgid "Autojoin"
 msgstr "自动加入"
 
@@ -9205,12 +9150,10 @@ msgid "Behaviour of Windows & Tabs"
 msgstr ""
 
 #: gajim/data/gui/preferences.ui:68
-#, fuzzy
 msgid "Contact List Appearance"
-msgstr "联系人列表项交换"
+msgstr "联系人列表外观"
 
 #: gajim/data/gui/preferences.ui:127 gajim/data/gui/preferences.ui:183
-#, fuzzy
 msgid "Chats"
 msgstr "聊天"
 
@@ -9219,17 +9162,14 @@ msgid "Visual Notifications"
 msgstr "可视化提示"
 
 #: gajim/data/gui/preferences.ui:243
-#, fuzzy
 msgid "Sounds"
-msgstr "Wav声音"
+msgstr "声音"
 
 #: gajim/data/gui/preferences.ui:303
-#, fuzzy
 msgid "Ask For Status Message on…"
-msgstr "询问状态信息, 当我: "
+msgstr "询问状态信息，当我…"
 
 #: gajim/data/gui/preferences.ui:331
-#, fuzzy
 msgid "Automatic Status Change"
 msgstr "自动调整状态"
 
@@ -9238,35 +9178,30 @@ msgid "Emoji"
 msgstr ""
 
 #: gajim/data/gui/preferences.ui:447
-#, fuzzy
 msgid "Status Icon"
-msgstr "状态图标集(_I): "
+msgstr "状态图标"
 
 #: gajim/data/gui/preferences.ui:472
 msgid "Style"
 msgstr "风格"
 
 #: gajim/data/gui/preferences.ui:511
-#, fuzzy
 msgid "Show _Features"
-msgstr "特性"
+msgstr "显示特性(_F)"
 
 #: gajim/data/gui/preferences.ui:547
 msgid "Missing dependencies for Audio/Video"
 msgstr ""
 
 #: gajim/data/gui/preferences.ui:632
-#, fuzzy
 msgid "Audio"
-msgstr "音频测试"
+msgstr "音频"
 
 #: gajim/data/gui/preferences.ui:660
-#, fuzzy
 msgid "Video"
-msgstr "视频测试"
+msgstr "视频"
 
 #: gajim/data/gui/preferences.ui:698
-#, fuzzy
 msgid "Audio/Video"
 msgstr "音频/视频"
 
@@ -9283,9 +9218,8 @@ msgid "This will reset all introduction hints"
 msgstr ""
 
 #: gajim/data/gui/preferences.ui:821
-#, fuzzy
 msgid "Advanced Configuration Editor… "
-msgstr "高级设置编辑器"
+msgstr "高级配置编辑器… "
 
 #: gajim/data/gui/preferences.ui:825
 msgid "Please use these settings with caution!"
@@ -9387,12 +9321,11 @@ msgid "Invite Friends!"
 msgstr "邀请朋友!"
 
 #: gajim/data/gui/chat_to_muc_window.ui:39
-#, fuzzy
 msgid ""
 "You are now entering a group chat.\n"
 "Select the contacts you want to invite"
 msgstr ""
-"您正在进入聊天室。\n"
+"您正在进入群聊。\n"
 "选择您想要邀请的联系人"
 
 #: gajim/data/gui/chat_to_muc_window.ui:67
@@ -9401,14 +9334,12 @@ msgid "column"
 msgstr ""
 
 #: gajim/data/gui/chat_to_muc_window.ui:112
-#, fuzzy
 msgid "Please select a group chat server."
-msgstr "请选择一个多人聊天服务器。"
+msgstr "请选择一个群聊服务器。"
 
 #: gajim/data/gui/chat_to_muc_window.ui:141
-#, fuzzy
 msgid "Group chat server"
-msgstr "聊天室支持"
+msgstr "群聊服务器"
 
 #: gajim/data/gui/chat_to_muc_window.ui:176
 msgid "In_vite"
@@ -9423,16 +9354,14 @@ msgid "Archive"
 msgstr "存档"
 
 #: gajim/data/gui/history_manager.ui:11
-#, fuzzy
 msgid "_Export"
-msgstr "导出"
+msgstr "导出(_E)"
 
 #: gajim/data/gui/history_manager.ui:29 gajim/data/gui/history_manager.ui:87
 msgid "Gajim History Logs Manager"
 msgstr "Gajim 历史记录管理器"
 
 #: gajim/data/gui/history_manager.ui:104
-#, fuzzy
 msgid ""
 "This history manager is not intended for viewing chat history. If you are "
 "looking for such functionality, please use the history window instead.\n"
@@ -9440,10 +9369,9 @@ msgid ""
 "You can use this program to delete or export history. Either select logs "
 "from the left or search the database."
 msgstr ""
-"这个历史记录管理器并非为了浏览历史记录而设计。如果您需要浏览历史记录, 请使用"
-"历史窗口。\n"
+"这个历史记录管理器并非为了查看聊天历史而设计。如果您需要这样的功能，请使用历史窗口。\n"
 "\n"
-"使用这个程序来删除或导出历史记录。您可以在左侧进行选择且/或在下方进行搜索。"
+"您可以使用此程序删除或导出历史记录。从左侧选择日志或搜索数据库。"
 
 #: gajim/data/gui/history_manager.ui:120
 msgid ""
@@ -9456,14 +9384,12 @@ msgstr ""
 "天, 请不要删除与他的聊天记录。"
 
 #: gajim/data/gui/history_manager.ui:211
-#, fuzzy
 msgid "Search database..."
-msgstr "搜索数据库(_S)"
+msgstr "搜索数据库…"
 
 #: gajim/data/gui/history_manager.ui:226
-#, fuzzy
 msgid "Search in database"
-msgstr "搜索数据库(_S)"
+msgstr "搜索数据库"
 
 #: gajim/data/gui/groupchat_invite.ui:42
 msgid ""
@@ -9472,19 +9398,16 @@ msgid ""
 msgstr ""
 
 #: gajim/data/gui/groupchat_invite.ui:69
-#, fuzzy
 msgid "Invitees"
-msgstr "邀请(_V)"
+msgstr "被邀请人"
 
 #: gajim/data/gui/groupchat_invite.ui:153
-#, fuzzy
 msgid "Search contacts..."
-msgstr "搜索数据库(_S)"
+msgstr "搜索联系人…"
 
 #: gajim/data/gui/groupchat_invite.ui:223
-#, fuzzy
 msgid "Click on contacts you would like to invite to this group chat."
-msgstr "%(jid)s 已经被邀请加入该聊天室"
+msgstr "点击你想要邀请到这个群聊里的联系人。"
 
 #: gajim/data/gui/service_discovery_window.ui:148
 msgid "Go"
@@ -9531,26 +9454,22 @@ msgid "Topic"
 msgstr ""
 
 #: gajim/data/gui/groupchat_info_scrolled.ui:64
-#, fuzzy
 msgid "Author"
-msgstr "作者: "
+msgstr "作者"
 
 #: gajim/data/gui/groupchat_info_scrolled.ui:137
 msgid "Discussion Logs"
 msgstr ""
 
 #: gajim/data/gui/groupchat_info_scrolled.ui:199
-#, fuzzy
 msgid "Group Chat Language"
-msgstr "聊天室邀请"
+msgstr "群聊语言"
 
 #: gajim/data/gui/groupchat_info_scrolled.ui:303
-#, fuzzy
 msgid "Copy Address"
-msgstr "复制 XMPP 地址"
+msgstr "复制地址"
 
 #: gajim/data/gui/emoji_chooser.ui:98
-#, fuzzy
 msgid "No Results Found"
 msgstr "无结果"
 
@@ -9559,23 +9478,20 @@ msgid "XML Console"
 msgstr "XML 控制台"
 
 #: gajim/data/gui/xml_console.ui:131
-#, fuzzy
 msgid "Start Search..."
-msgstr "开始聊天(_S)"
+msgstr "开始搜索…"
 
 #: gajim/data/gui/xml_console.ui:260
-#, fuzzy
 msgid "Clear"
-msgstr "清洁"
+msgstr "清除"
 
 #: gajim/data/gui/xml_console.ui:302
 msgid "Paste Last Input"
 msgstr ""
 
 #: gajim/data/gui/xml_console.ui:316
-#, fuzzy
 msgid "Presets"
-msgstr "_Presence"
+msgstr "预设"
 
 #: gajim/data/gui/synchronise_select_contacts_dialog.ui:8
 msgid "Synchronise : select contacts"
@@ -9630,29 +9546,24 @@ msgid "_Deny"
 msgstr "拒绝(_D)"
 
 #: gajim/data/gui/subscription_request_window.ui:34
-#, fuzzy
 msgid "_Block User"
-msgstr "屏蔽(_B)"
+msgstr "屏蔽用户(_B)"
 
 #: gajim/data/gui/subscription_request_window.ui:49
-#, fuzzy
 msgid "_Report as Spam"
-msgstr "报告错误(_R)"
+msgstr "报告垃圾信息(_R)"
 
 #: gajim/data/gui/subscription_request_window.ui:212
-#, fuzzy
 msgid "_Deny…"
-msgstr "拒绝(_D)"
+msgstr "拒绝(_D)…"
 
 #: gajim/data/gui/subscription_request_window.ui:225
-#, fuzzy
 msgid "Ac_cept"
-msgstr "帐户(_A)"
+msgstr "接受(_C)"
 
 #: gajim/data/gui/subscription_request_window.ui:230
-#, fuzzy
 msgid "Allows the contact to see your online status"
-msgstr "允许此联系人看到我的状态(_L)"
+msgstr "允许此联系人看到你的在线状态"
 
 #: gajim/data/gui/exception_dialog.ui:46
 msgid "Sorry, that should not have happened"
@@ -9665,7 +9576,6 @@ msgid ""
 msgstr ""
 
 #: gajim/data/gui/exception_dialog.ui:115
-#, fuzzy
 msgid "_Report Bug"
 msgstr "报告错误(_R)"
 
@@ -9711,11 +9621,11 @@ msgstr "空闲开始时间："
 
 #: gajim/data/gui/tooltip_roster_contact.ui:88
 msgid "Mood:"
-msgstr "心情: "
+msgstr "心情:"
 
 #: gajim/data/gui/tooltip_roster_contact.ui:101
 msgid "Activity:"
-msgstr "活动: "
+msgstr "活动:"
 
 #: gajim/data/gui/tooltip_roster_contact.ui:115
 msgid "Tune:"
@@ -9746,37 +9656,32 @@ msgid "Resets value to default"
 msgstr "重设为默认值"
 
 #: gajim/data/gui/history_window.ui:27
-#, fuzzy
 msgid "Display status changes"
-msgstr "记录联系人状态变化(_L)"
+msgstr "显示状态变化"
 
 #: gajim/data/gui/history_window.ui:57
 msgid "History Manager"
 msgstr "历史记录管理器"
 
 #: gajim/data/gui/history_window.ui:233
-#, fuzzy
 msgid "Mode"
-msgstr "主持人"
+msgstr "模式"
 
 #: gajim/data/gui/history_window.ui:246
-#, fuzzy
 msgid "Search complete history"
-msgstr "最近: "
+msgstr "搜索完整历史"
 
 #: gajim/data/gui/history_window.ui:263
 msgid "Search selected day only"
 msgstr ""
 
 #: gajim/data/gui/history_window.ui:317
-#, fuzzy
 msgid "Store history for this chat"
-msgstr "忽略这个证书的这个错误。"
+msgstr "储存这个聊天的历史"
 
 #: gajim/data/gui/history_window.ui:332
-#, fuzzy
 msgid "Store History"
-msgstr "最近: "
+msgstr "储存历史"
 
 #: gajim/data/gui/ssl_error_dialog.ui:46
 msgid "Identified Error"
@@ -9799,9 +9704,8 @@ msgid "_Connect"
 msgstr "连接(_C)"
 
 #: data/org.gajim.Gajim.desktop.in:5
-#, fuzzy
 msgid "XMPP Chat Client"
-msgstr "Jabber 即时消息客户端"
+msgstr "XMPP 聊天客户端"
 
 #: data/org.gajim.Gajim.desktop.in:6 data/org.gajim.Gajim.appdata.xml.in:8
 msgid "A fully-featured XMPP chat client"
@@ -9812,9 +9716,8 @@ msgid "chat;messaging;im;xmpp;bonjour;voip;"
 msgstr ""
 
 #: data/org.gajim.Gajim.desktop.in:27
-#, fuzzy
 msgid "Show next pending event"
-msgstr "显示所有未处理事件(_E)"
+msgstr "显示下条未处理事件"
 
 #: data/org.gajim.Gajim.appdata.xml.in:10
 msgid ""
@@ -9834,9 +9737,8 @@ msgid ""
 msgstr ""
 
 #: data/org.gajim.Gajim.appdata.xml.in:17
-#, fuzzy
 msgid "Features:"
-msgstr "特性"
+msgstr "特性："
 
 #: data/org.gajim.Gajim.appdata.xml.in:19
 msgid "Never miss a message, keep all your chat clients synchronized"
@@ -9867,9 +9769,8 @@ msgid "Organize your chats with tabs"
 msgstr ""
 
 #: data/org.gajim.Gajim.appdata.xml.in:26
-#, fuzzy
 msgid "Automatic spell-checking for your messages"
-msgstr "对正在编辑的消息进行拼写检查。"
+msgstr "自动对你的消息进行拼写检查"
 
 #: data/org.gajim.Gajim.appdata.xml.in:27
 msgid "Connect to other Messengers via Transports (Facebook, IRC, ...)"
@@ -9911,9 +9812,8 @@ msgid "Even more features via plugins"
 msgstr ""
 
 #: data/org.gajim.Gajim.appdata.xml.in:41
-#, fuzzy
 msgid "Contact list"
-msgstr "联系人"
+msgstr "联系人列表"
 
 #: data/org.gajim.Gajim.appdata.xml.in:45
 msgid "Tabbed chat window"
@@ -9924,19 +9824,16 @@ msgid "Group chat support"
 msgstr "聊天室支持"
 
 #: data/org.gajim.Gajim.appdata.xml.in:53
-#, fuzzy
 msgid "Chat history"
-msgstr "最近: "
+msgstr "聊天历史"
 
 #: data/org.gajim.Gajim.appdata.xml.in:57
-#, fuzzy
 msgid "Plugin manager"
-msgstr "注册失败"
+msgstr "插件管理器"
 
 #: data/org.gajim.Gajim.appdata.xml.in:61
-#, fuzzy
 msgid "Gajim Team"
-msgstr "Gajim 主题"
+msgstr "Gajim 团队"
 
 #~ msgid "Chat Settings"
 #~ msgstr "聊天设置"
