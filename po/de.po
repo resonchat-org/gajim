@@ -13,8 +13,8 @@ msgstr ""
 "Project-Id-Version: gajim 0.13\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2021-01-01 17:44+0100\n"
-"PO-Revision-Date: 2021-04-01 06:04+0000\n"
-"Last-Translator: Daniel Brötzmann <mailtrash@posteo.de>\n"
+"PO-Revision-Date: 2021-09-07 21:54+0000\n"
+"Last-Translator: Max Muster <c@zp1.net>\n"
 "Language-Team: German <https://translate.gajim.org/projects/gajim/1-3/de/>\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
@@ -1213,7 +1213,7 @@ msgstr "Im E-Mail-Programm öffnen"
 
 #: gajim/gui_menu_builder.py:758
 msgid "Copy Location"
-msgstr "Standort kopieren"
+msgstr "kopiere Standort"
 
 #: gajim/gui_menu_builder.py:759 gajim/gtk/preferences.py:291
 msgid "Show Location"
