@@ -11,7 +11,7 @@ msgstr ""
 "Project-Id-Version: Gajim\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2021-01-01 17:44+0100\n"
-"PO-Revision-Date: 2021-09-07 21:54+0000\n"
+"PO-Revision-Date: 2021-09-27 12:23+0000\n"
 "Last-Translator: Eric <spice2wolf@gmail.com>\n"
 "Language-Team: Chinese (Simplified) <https://translate.gajim.org/projects/"
 "gajim/1-3/zh_Hans/>\n"
@@ -5843,7 +5843,7 @@ msgstr "如启用，按 Esc 将关闭标签页/窗口。"
 
 #: gajim/common/setting_values.py:437 gajim/common/config.py:194
 msgid "Hides the banner in a group chat window."
-msgstr "在群组聊天窗口隐藏横幅。"
+msgstr "在群聊窗口隐藏横幅。"
 
 #: gajim/common/setting_values.py:438 gajim/common/config.py:195
 msgid "Hides the banner in a 1:1 chat window."
