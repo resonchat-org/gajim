@@ -11,7 +11,7 @@ msgstr ""
 "Project-Id-Version: Gajim\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2021-01-01 17:44+0100\n"
-"PO-Revision-Date: 2021-09-27 12:23+0000\n"
+"PO-Revision-Date: 2021-10-13 13:00+0000\n"
 "Last-Translator: Eric <spice2wolf@gmail.com>\n"
 "Language-Team: Chinese (Simplified) <https://translate.gajim.org/projects/"
 "gajim/1-3/zh_Hans/>\n"
@@ -1103,7 +1103,7 @@ msgstr "书签"
 
 #: gajim/gui_menu_builder.py:640
 msgid "PEP Configuration"
-msgstr "PEP配置"
+msgstr "PEP 配置"
 
 #: gajim/gui_menu_builder.py:641
 msgid "Synchronise History…"
