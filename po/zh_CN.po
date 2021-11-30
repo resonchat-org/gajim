@@ -11,7 +11,7 @@ msgstr ""
 "Project-Id-Version: Gajim\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2021-01-01 17:44+0100\n"
-"PO-Revision-Date: 2021-10-13 13:00+0000\n"
+"PO-Revision-Date: 2021-12-10 13:49+0000\n"
 "Last-Translator: Eric <spice2wolf@gmail.com>\n"
 "Language-Team: Chinese (Simplified) <https://translate.gajim.org/projects/"
 "gajim/1-3/zh_Hans/>\n"
@@ -9022,7 +9022,7 @@ msgstr ""
 #. Family Name
 #: gajim/data/gui/vcard_information_window.ui:304
 msgid "Subscription"
-msgstr "Subscription"
+msgstr "订阅"
 
 #: gajim/data/gui/vcard_information_window.ui:579
 #: gajim/data/gui/vcard_information_window.ui:1227
