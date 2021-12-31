@@ -84,9 +84,9 @@ msgid ""
 "Normally, the allocated database size will not be freed, it will just become "
 "reusable. This operation may take a while."
 msgstr ""
-"Ceci est FORTEMENT NON RECOMMANDÉ SI GAJIM EST EN COURS D'EXÉCUTION.\n"
-"Normalement, la taille de la base de données allouée ne sera pas libérée, "
-"elle deviendra juste réutilisable. Cette opération peut prendre un certain "
+"Ceci est FORTEMENT DÉCONSEILLÉ SI GAJIM EST EN TRAIN DE FONCTIONNER.\n"
+"Normalement la taille allouée à la base de donnée ne sera pas libérée, elle "
+"sera simplement ré-utilisable. Cette action pourrait prendre un certain "
 "temps."
 
 #: gajim/history_manager.py:262
@@ -174,7 +174,7 @@ msgstr "Salons de discussion"
 
 #: gajim/roster_window.py:1901 gajim/chat_control.py:1688
 msgid "Remote contact stopped transfer"
-msgstr "Le contact distant à stoppé le transfert"
+msgstr "Le contact a interrompu le transfert"
 
 #: gajim/roster_window.py:1903 gajim/chat_control.py:1690
 msgid "Error opening file"
@@ -191,12 +191,12 @@ msgstr "Désormais \"%s\" connaîtra votre état."
 
 #: gajim/roster_window.py:1987
 msgid "Subscription request has been sent"
-msgstr "La requête d’inscription a été envoyée"
+msgstr "La demande d’inscription a été envoyée"
 
 #: gajim/roster_window.py:1988
 #, python-format
 msgid "If \"%s\" accepts this request you will know their status."
-msgstr "Si \"%s\" accepte cette requête vous connaîtrez son état."
+msgstr "Si \"%s\" accepte cette demande vous connaîtrez son état."
 
 #: gajim/roster_window.py:2002
 msgid "Authorization removed"
@@ -242,7 +242,7 @@ msgid ""
 "If you quit now, the file(s) being transferred will be lost.\n"
 "Do you still want to quit?"
 msgstr ""
-"Si vous quittez maintenant, le transfert de fichier(s) en cours sera "
+"Si vous quittez maintenant, le transfert de fichiers en cours sera "
 "interrompu.\n"
 "Voulez-vous toujours quitter ?"
 
@@ -1004,7 +1004,7 @@ msgstr "Envoyer les accusés de lecture"
 
 #: gajim/gui_menu_builder.py:521 gajim/gtk/accounts.py:710
 msgid "Send Chatstate"
-msgstr "Envoyer le statut"
+msgstr "Envoyer l'état"
 
 #: gajim/gui_menu_builder.py:522 gajim/data/gui/groupchat_control.ui:307
 msgid "Invite Contacts…"
@@ -1876,7 +1876,7 @@ msgstr "Il n’y a aucune demande d’inscription en attente."
 
 #: gajim/vcard.py:403 gajim/vcard.py:453 gajim/vcard.py:549
 msgid " resource with priority "
-msgstr " ressource avec la priorité "
+msgstr " ressource prioritaire "
 
 #: gajim/conversation_textview.py:65
 msgid "Untrusted"
@@ -3434,7 +3434,7 @@ msgstr "État \"absent\""
 
 #: gajim/gtk/themes.py:49
 msgid "Chatstate Paused"
-msgstr "Statut \"en pause\""
+msgstr "État \"en pause\""
 
 #: gajim/gtk/themes.py:53
 msgid "Group Chat Tab New Directed Message"
@@ -3612,7 +3612,7 @@ msgstr "%(progress)s sur %(total)s"
 #: gajim/gtk/filetransfer_progress.py:130
 #, python-format
 msgid "%(minutes)s min %(seconds)s sec"
-msgstr "%(minutes)s min %(seconds)s sec"
+msgstr "%(minutes)s mn %(seconds)s sec"
 
 #: gajim/gtk/add_contact.py:32
 msgid "GG Number"
@@ -6076,8 +6076,8 @@ msgid ""
 "Ctrl+Tab switches to the next composing tab when there are no tabs with "
 "messages pending."
 msgstr ""
-"Ctrl+Tab bascule au prochain onglet en train de composer lorsqu'il n'y en a "
-"pas d'autres avec des messages non lus."
+"Ctrl+Tab bascule au prochain onglet en train d'écrire lorsqu'il n'y en a pas "
+"d'autres avec des messages non lus."
 
 #: gajim/common/setting_values.py:443 gajim/common/config.py:200
 msgid ""
@@ -6111,8 +6111,9 @@ msgid ""
 "If enabled, Gajim will show both the number of online and total contacts in "
 "account rows as well as in group rows."
 msgstr ""
-"Si cette case est cochée, Gajim montrera le nombre de contacts en ligne et "
-"totaux sur les lignes de compte ainsi que de groupe."
+"Si cette option est activée, Gajim affichera à la fois le nombre de contacts "
+"en ligne et le nombre total de contacts dans les lignes de compte ainsi que "
+"dans les lignes de groupe."
 
 #: gajim/common/setting_values.py:447 gajim/common/config.py:204
 msgid ""
@@ -6662,8 +6663,7 @@ msgstr "Si activé, la ligne des contacts est colorée selon l’état du contac
 msgid ""
 "If enabled, the tab is colored according to the current chat state of the "
 "contact."
-msgstr ""
-"Si cette case est cochée, l’onglet est coloré selon le statut du contact."
+msgstr "Si activé, l’onglet est coloré selon l’état du contact."
 
 #: gajim/common/config.py:231
 msgid ""

@@ -1213,7 +1213,7 @@ msgstr "Im E-Mail-Programm öffnen"
 
 #: gajim/gui_menu_builder.py:758
 msgid "Copy Location"
-msgstr "kopiere Standort"
+msgstr "Standort kopieren"
 
 #: gajim/gui_menu_builder.py:759 gajim/gtk/preferences.py:291
 msgid "Show Location"

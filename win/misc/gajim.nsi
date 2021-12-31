@@ -2,6 +2,7 @@
 
 Unicode true
 !include "MUI2.nsh"
+!include "LogicLib.nsh"
 
 Name "Gajim"
 OutFile "Gajim.exe"
@@ -13,6 +14,7 @@ SetCompressorDictSize 32
 InstallDir "$PROGRAMFILES\Gajim"
 InstallDirRegKey HKCU "Software\Gajim" ""
 RequestExecutionLevel admin
+BrandingText "Gajim Setup"
 
 Var StartMenuFolder
 
@@ -210,6 +212,9 @@ Section $(NAME_SecURI) SecURI
 SectionEnd
 
 Section "Uninstall"
+
+	ExecWait "TaskKill /IM gdbus.exe /F"
+
 	RMDir /r "$INSTDIR"
 
 	!insertmacro MUI_STARTMENU_GETFOLDER Application $StartMenuFolder
