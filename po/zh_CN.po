@@ -11,8 +11,8 @@ msgstr ""
 "Project-Id-Version: Gajim\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2021-01-01 17:44+0100\n"
-"PO-Revision-Date: 2021-12-10 13:49+0000\n"
-"Last-Translator: Eric <spice2wolf@gmail.com>\n"
+"PO-Revision-Date: 2022-01-18 22:48+0000\n"
+"Last-Translator: Deleted User <noreply+39@weblate.org>\n"
 "Language-Team: Chinese (Simplified) <https://translate.gajim.org/projects/"
 "gajim/1-3/zh_Hans/>\n"
 "Language: zh_CN\n"
@@ -24,11 +24,11 @@ msgstr ""
 
 #: gajim/history_manager.py:78
 msgid "Usage:"
-msgstr "用法:"
+msgstr "用法："
 
 #: gajim/history_manager.py:80
 msgid "Options:"
-msgstr "选项:"
+msgstr "选项："
 
 #: gajim/history_manager.py:82
 msgid "Show this help message and exit"
@@ -91,8 +91,8 @@ msgid ""
 "Normally, the allocated database size will not be freed, it will just become "
 "reusable. This operation may take a while."
 msgstr ""
-"如果 GAJIM 正在运行，则强烈不建议这样做。\n"
-"通常，分配的数据库大小不会被释放，它只会变得可重用。 此操作可能需要一段时间。"
+"Gajim 运行时强烈不推荐这么做。\n"
+"通常，分配的数据库大小不会被释放，只是变得可重用。这个操作可能需要一段时间。"
 
 #: gajim/history_manager.py:262
 msgid "_Cleanup"
@@ -101,12 +101,12 @@ msgstr "清除(_C)"
 #: gajim/history_manager.py:527 gajim/gtk/filetransfer.py:238
 #: gajim/gtk/filetransfer.py:248
 msgid "You"
-msgstr "您"
+msgstr "你"
 
 #: gajim/history_manager.py:539
 #, python-format
 msgid "%(who)s on %(time)s said: %(message)s\n"
-msgstr "%(who)s 在 %(time)s 时说: %(message)s\n"
+msgstr "%(who)s 在 %(time)s 时说： %(message)s\n"
 
 #: gajim/history_manager.py:576 gajim/history_manager.py:615
 #: gajim/gtk/themes.py:362 gajim/gtk/roster_item_exchange.py:75
@@ -123,7 +123,7 @@ msgstr[0] "删除对话"
 #, python-format
 msgid "Do you want to permanently delete this conversation with <b>%s</b>?"
 msgid_plural "Do you want to permanently delete these conversations?"
-msgstr[0] "你想永久删除这些对话吗?"
+msgstr[0] "你确定要删除所选定的对话？"
 
 #: gajim/history_manager.py:616
 msgid "Delete Message"
@@ -133,7 +133,7 @@ msgstr[0] "删除消息"
 #: gajim/history_manager.py:617
 msgid "Do you want to permanently delete this message?"
 msgid_plural "Do you want to permanently delete these messages?"
-msgstr[0] "您要永久删除这些消息吗？"
+msgstr[0] "你确定要永久删除这些消息？"
 
 #: gajim/roster_window.py:268 gajim/roster_window.py:991
 msgid "Merged accounts"
@@ -151,7 +151,7 @@ msgstr "已合并的帐户"
 #: gajim/common/contacts.py:243 gajim/common/contacts.py:382
 #: gajim/common/contacts.py:493
 msgid "Not in contact list"
-msgstr "不在联系人列表内"
+msgstr "不在联系人列表中"
 
 #: gajim/roster_window.py:823 gajim/roster_window.py:1579
 #: gajim/roster_window.py:1612 gajim/roster_window.py:1663
@@ -212,11 +212,11 @@ msgstr "退出 Gajim"
 
 #: gajim/roster_window.py:2199
 msgid "You are about to quit Gajim"
-msgstr "您即将退出 Gajim"
+msgstr "你即将退出 Gajim"
 
 #: gajim/roster_window.py:2200
 msgid "Are you sure you want to quit Gajim?"
-msgstr "您确定您要退出 Gajim 吗?"
+msgstr "你确定你要退出 Gajim 吗？"
 
 #: gajim/roster_window.py:2201
 msgid "_Always quit when closing Gajim"
@@ -233,30 +233,32 @@ msgid "Stop File Transfers"
 msgstr "停止文件传输"
 
 #: gajim/roster_window.py:2293
+#, fuzzy
 msgid "You still have running file transfers"
-msgstr "您仍在运行文件传输"
+msgstr "你有正在传输的文件"
 
 #: gajim/roster_window.py:2294
+#, fuzzy
 msgid ""
 "If you quit now, the file(s) being transferred will be lost.\n"
 "Do you still want to quit?"
-msgstr ""
-"如果您现在退出，正在传输的文件将会丢失。\n"
-"你还想退出吗？"
+msgstr "如果现在退出， 正在传输的文件会停止传输。你仍然要退出吗？"
 
 #: gajim/roster_window.py:2333
 msgid "Unread Messages"
 msgstr "未读消息"
 
 #: gajim/roster_window.py:2334
+#, fuzzy
 msgid "You still have unread messages"
-msgstr "您仍有未读消息"
+msgstr "你有未读消息"
 
 #: gajim/roster_window.py:2335
+#, fuzzy
 msgid ""
 "Messages will only be available for reading them later if storing chat "
 "history is enabled and if the contact is in your contact list."
-msgstr "除非您启用了历史记录而且向您发送消息的联系人在您的联系人列表中，您才能在以后读到这些消息。"
+msgstr "除非你启用了历史记录而且向你发送消息的联系人在你的联系人列表中，你才能在以后读到这些消息。"
 
 #: gajim/roster_window.py:2590
 msgid "You have unread messages"
@@ -272,10 +274,11 @@ msgid "Transport '%s' will be removed"
 msgstr "代理\"%s\"将被移除"
 
 #: gajim/roster_window.py:2595
+#, fuzzy
 msgid ""
 "You will no longer be able to send and receive messages from and to contacts "
 "using this transport."
-msgstr "您将无法向使用此代理的联系人发送消息，也无法接收来自此联系人的消息。"
+msgstr "你将无法再和使用这个代理的联系人收发消息。"
 
 #: gajim/roster_window.py:2598
 msgid "Transports will be removed"
@@ -300,8 +303,9 @@ msgid "Block Contact"
 msgstr "被屏蔽的联系人"
 
 #: gajim/roster_window.py:2663 gajim/chat_control.py:429
+#, fuzzy
 msgid "Really block this contact?"
-msgstr "真要封禁此联系人？"
+msgstr "是否为此联系人使用 OpenPGP？"
 
 #: gajim/roster_window.py:2664 gajim/chat_control.py:430
 msgid ""
@@ -392,9 +396,9 @@ msgid "Remove contact from contact list"
 msgstr "从联系人列表删除联系人"
 
 #: gajim/roster_window.py:3084
-#, python-format
+#, fuzzy, python-format
 msgid "You are about to remove %(name)s (%(jid)s) from your contact list.\n"
-msgstr "您将从您的联系人列表中将 %(name)s (%(jid)s) 移除。\n"
+msgstr "你将从你的联系人列表中将 \"%(name)s\" (%(jid)s) 移除。\n"
 
 #: gajim/roster_window.py:3093 gajim/roster_window.py:3113
 msgid ""
@@ -582,7 +586,7 @@ msgstr "旁观者能看见您的状态，但您不能看见他们的"
 #: gajim/privatechat_control.py:105 gajim/groupchat_control.py:1225
 #, python-format
 msgid "You are now known as %s"
-msgstr "您的昵称为 %s"
+msgstr "你的昵称为 %s"
 
 #: gajim/privatechat_control.py:107 gajim/groupchat_control.py:1227
 #, python-brace-format
@@ -592,7 +596,7 @@ msgstr "{nick} 现在改名为{new_nick}"
 #: gajim/privatechat_control.py:138 gajim/groupchat_control.py:1254
 #, python-brace-format
 msgid "You are now {show}{status}"
-msgstr "您现在状态是 {show}{status}"
+msgstr "你现在状态是 {show}{status}"
 
 #: gajim/privatechat_control.py:142 gajim/groupchat_control.py:1258
 #, python-brace-format
@@ -660,16 +664,16 @@ msgstr "数据库错误"
 #: gajim/gui_interface.py:168
 #, python-format
 msgid "HTTP (%(method)s) Authorization for %(url)s (ID: %(id)s)"
-msgstr "%(url)s 的 HTTP (%(method)s) 认证 (ID: %(id)s)"
+msgstr "%(url)s  的 HTTP (%(method)s) 认证 (ID: %(id)s)"
 
 #: gajim/gui_interface.py:173
 msgid "Do you accept this request?"
-msgstr "是否接受这个请求?"
+msgstr "是否接受这个请求？"
 
 #: gajim/gui_interface.py:175
 #, python-format
 msgid "Do you accept this request (account: %s)?"
-msgstr "你接受这个请求吗 (账户：%s）？"
+msgstr "是否接受这一请求 (account: %s)？"
 
 #: gajim/gui_interface.py:181
 msgid "Authorization Request"
@@ -677,7 +681,7 @@ msgstr "授权请求"
 
 #: gajim/gui_interface.py:182
 msgid "HTTP Authorization Request"
-msgstr "HTTP 认证请求"
+msgstr "HTTP 授权请求"
 
 #: gajim/gui_interface.py:185 gajim/gui_interface.py:376
 #: gajim/gui_interface.py:2002 gajim/gtk/filetransfer.py:339
@@ -741,13 +745,14 @@ msgstr "%(jid)s 已接受邀请"
 #: gajim/gui_interface.py:431 gajim/chat_control.py:1606
 #: gajim/gtk/notification.py:188 gajim/gtk/notification.py:214
 #: gajim/gtk/notification.py:286 gajim/gtk/groupchat_invitation.py:33
+#, fuzzy
 msgid "Group Chat Invitation"
 msgstr "群聊邀请"
 
 #: gajim/gui_interface.py:432
-#, python-format
+#, fuzzy, python-format
 msgid "%(contact)s invited you to %(chat)s"
-msgstr "%(contact)s 邀请您加入 %(chat)s"
+msgstr "$Contact 邀请你参加群聊 %(room_jid)s"
 
 #: gajim/gui_interface.py:453
 msgid "Certificate Passphrase Required"
@@ -851,7 +856,7 @@ msgstr "用户名冲突"
 
 #: gajim/gui_interface.py:921
 msgid "Please enter a new username for your local account"
-msgstr "请为您的本地账户填写新用户名"
+msgstr "请输入你本地账户的新用户名"
 
 #: gajim/gui_interface.py:925 gajim/gtk/dialogs.py:51
 #: gajim/data/gui/passphrase_dialog.ui:44
@@ -879,7 +884,8 @@ msgid ""
 "insecure connection method. This means conversations will not be encrypted. "
 "Connecting PLAIN is strongly discouraged."
 msgstr ""
-"您将通过一个不安全的方式连接到帐户 %(account)s (%(server)s)。这意味着您的所有对话都不会被加密。强烈建议您不要以未加密方式连接。"
+"你将通过一种不安全的连接方式连接到帐户 %(account)s (%(server)s)。这意味着你的所有对话都不会被加密。强烈不建议使用 PLAIN "
+"方式连接。"
 
 #: gajim/gui_interface.py:1080 gajim/data/gui/groupchat_control.ui:595
 msgid "_Abort"
@@ -887,7 +893,7 @@ msgstr "中止 (_A)"
 
 #: gajim/gui_interface.py:1083
 msgid "_Connect Anyway"
-msgstr "仍然连接 (_C)"
+msgstr "仍要连接(_C)"
 
 #: gajim/gui_interface.py:1921
 msgid "Gajim: IPython Console"
@@ -936,7 +942,7 @@ msgstr "立刻更新 (_U)"
 
 #: gajim/gui_menu_builder.py:358
 msgid "I would like to add you to my contact list"
-msgstr "我想添加您到我的联系人列表"
+msgstr "我想把你添加到我的联系人列表"
 
 #: gajim/gui_menu_builder.py:435
 msgid "Send Single _Message…"
@@ -944,7 +950,7 @@ msgstr "发送单条(_M)…"
 
 #: gajim/gui_menu_builder.py:450
 msgid "E_xecute Command…"
-msgstr "执行命令(_E)…"
+msgstr "执行命令(_X)…"
 
 #: gajim/gui_menu_builder.py:458
 msgid "_Manage Transport"
@@ -1013,7 +1019,7 @@ msgstr "禁用"
 #: gajim/gui_menu_builder.py:534 gajim/gtk/groupchat_settings.py:37
 #: gajim/gtk/accounts.py:681
 msgid "Composing Only"
-msgstr "仅编辑"
+msgstr "仅正在编辑"
 
 #: gajim/gui_menu_builder.py:535 gajim/gtk/groupchat_settings.py:38
 msgid "All Chat States"
@@ -1045,7 +1051,7 @@ msgstr "配置…"
 
 #: gajim/gui_menu_builder.py:583
 msgid "Destroy…"
-msgstr "解散聊天室…"
+msgstr "解散群聊"
 
 #: gajim/gui_menu_builder.py:585
 msgid "Change Nickname…"
@@ -1112,7 +1118,7 @@ msgstr "同步聊天记录…"
 #: gajim/gui_menu_builder.py:643 gajim/gtk/server_info.py:141
 #: gajim/data/gui/groupchat_config.ui:36
 msgid "Admin"
-msgstr "管理"
+msgstr "管理员"
 
 #: gajim/gui_menu_builder.py:644
 msgid "Send Server Message…"
@@ -1120,7 +1126,7 @@ msgstr "发送服务器消息…"
 
 #: gajim/gui_menu_builder.py:645
 msgid "Set MOTD…"
-msgstr "设置 MOTD…"
+msgstr "设定 MOTD…"
 
 #: gajim/gui_menu_builder.py:646
 msgid "Update MOTD…"
@@ -1136,12 +1142,12 @@ msgstr "添加账户(_A)…"
 
 #: gajim/gui_menu_builder.py:690
 msgid "_Modify Accounts…"
-msgstr "修改账户(_M)…"
+msgstr "修改账户信息(_M)…"
 
 #: gajim/gui_menu_builder.py:700 gajim/data/gui/account_context_menu.ui:79
 #: gajim/data/gui/zeroconf_context_menu.ui:26
 msgid "_Modify Account…"
-msgstr "修改账户 (_M)…"
+msgstr "修改账户(_M)…"
 
 #: gajim/gui_menu_builder.py:704 gajim/gtk/accounts.py:51
 msgid "Accounts"
@@ -1153,7 +1159,7 @@ msgstr "复制 XMPP 地址"
 
 #: gajim/gui_menu_builder.py:735 gajim/gui_menu_builder.py:767
 msgid "Join Groupchat"
-msgstr "加入聊天室"
+msgstr "加入群聊"
 
 #: gajim/gui_menu_builder.py:740 gajim/gui_menu_builder.py:766
 #: gajim/gtk/start_chat.py:636
@@ -1247,12 +1253,12 @@ msgstr "这个联系人不支持 HTML"
 
 #: gajim/chat_control.py:684
 msgid "Ping?"
-msgstr "Ping?"
+msgstr "Ping？"
 
 #: gajim/chat_control.py:687
-#, python-format
+#, fuzzy, python-format
 msgid "Pong! (%s seconds)"
-msgstr "Pong! (%s 秒)"
+msgstr "Pong！ (%s s.)"
 
 #: gajim/chat_control.py:758
 msgid "Calling…"
@@ -1298,7 +1304,7 @@ msgid ""
 "You just received a new message from %s.\n"
 "Do you want to close this tab?"
 msgstr ""
-"您刚刚收到一条来自 \"%s\" 的消息。\n"
+"你刚刚收到一条来自 \"%s\" 的消息。\n"
 "确认关闭会话？"
 
 #: gajim/chat_control.py:1266 gajim/gtk/remove_account.py:43
@@ -1390,7 +1396,7 @@ msgstr "无法与对方建立连接。"
 #: gajim/gtk/groupchat_invite.py:318
 #, python-format
 msgid "Account: %s"
-msgstr "账户: %s"
+msgstr "账户： %s"
 
 #: gajim/chat_control_base.py:592
 msgid "and authenticated"
@@ -1423,7 +1429,7 @@ msgstr "粘贴图像"
 
 #: gajim/chat_control_base.py:768
 msgid "You are trying to paste an image"
-msgstr "您将要粘贴一张图片"
+msgstr "你将要粘贴一张图片"
 
 #: gajim/chat_control_base.py:769
 msgid ""
@@ -1471,7 +1477,7 @@ msgstr "为命令显示帮助"
 
 #: gajim/gajim_remote.py:85
 msgid "Lists all contacts in the contact list, one for each line"
-msgstr "列出联系人列表中的所有联系人，每行一个"
+msgstr "列出联系人列表中所有联系人。每个联系人一行"
 
 #: gajim/gajim_remote.py:87 gajim/gajim_remote.py:102 gajim/gajim_remote.py:112
 #: gajim/gajim_remote.py:122 gajim/gajim_remote.py:133
@@ -1479,7 +1485,7 @@ msgstr "列出联系人列表中的所有联系人，每行一个"
 #: gajim/gajim_remote.py:171 gajim/gajim_remote.py:180
 #: gajim/gajim_remote.py:187
 msgid "?CLI:account"
-msgstr "?CLI:账户"
+msgstr "？CLI：account"
 
 #: gajim/gajim_remote.py:87
 msgid "show only contacts of the given account"
@@ -1491,22 +1497,23 @@ msgstr "打印注册的账户"
 
 #: gajim/gajim_remote.py:97
 msgid "Changes the status of account(s)"
-msgstr "更改账户状态"
+msgstr "改变一个或多个账户状态"
 
 #: gajim/gajim_remote.py:100
 msgid "?CLI:status"
-msgstr "?CLI:状态"
+msgstr "？CLI：status"
 
 #: gajim/gajim_remote.py:100
 msgid ""
 "one of: offline, online, chat, away, xa, dnd. If not set, use account's "
 "previous status"
-msgstr "下列之一: offline, online, chat, away, xa, dnd。如果没有设置, 使用账户先前的状态"
+msgstr ""
+"下列状态之一： offline， online， chat， away， xa， dnd， invisible。如果没有设置，则使用账户先前的状态"
 
 #: gajim/gajim_remote.py:101 gajim/gajim_remote.py:121
 #: gajim/gajim_remote.py:132 gajim/gajim_remote.py:141
 msgid "?CLI:message"
-msgstr "?CLI:消息"
+msgstr "？CLI：message"
 
 #: gajim/gajim_remote.py:101
 msgid "status message"
@@ -1516,32 +1523,30 @@ msgstr "状态信息"
 msgid ""
 "change status of account \"account\". If not specified, try to change status "
 "of all accounts that have \"sync with global status\" option set"
-msgstr "改变账户的状态。如果不指明, 将改变设置\"与全局同步\"选项的账户"
+msgstr "改变账户的状态。如果不指明， 将改变设置\"与全局同步\"选项的账户"
 
 #: gajim/gajim_remote.py:108
 msgid "Changes the priority of account(s)"
-msgstr "改变账户的优先级"
+msgstr "改变一个或多个账户的优先级"
 
 #: gajim/gajim_remote.py:110
 msgid "?CLI:priority"
-msgstr "?CLI:优先级"
+msgstr "？CLI：priority"
 
 #: gajim/gajim_remote.py:110
 msgid "priority you want to give to the account"
-msgstr "您想要给予这个账户的优先级"
+msgstr "你想要给予这个账户的优先级"
 
 #: gajim/gajim_remote.py:112
 msgid ""
 "change the priority of the given account. If not specified, change status of "
 "all accounts that have \"sync with global status\" option set"
-msgstr ""
-"改变指定账户的优先级。如果不指明, 将改变所有设置了\"与全局状态同步\"选项的账"
-"户"
+msgstr "改变指定账户的优先级。如果不指明， 将改变所有设置了\"与全局状态同步\"选项的账户"
 
 #: gajim/gajim_remote.py:118
 msgid ""
 "Sends new chat message to a contact in the contact list. Account is optional."
-msgstr "给列表中的一个联系人发送新消息。账户自选。"
+msgstr "向联系人列表中的联系人发送新的聊天消息。账户是可选的。"
 
 #: gajim/gajim_remote.py:120 gajim/gajim_remote.py:130
 msgid "XMPP Address of the contact that will receive the message"
@@ -1555,12 +1560,12 @@ msgstr "消息内容"
 #: gajim/gajim_remote.py:122 gajim/gajim_remote.py:133
 #: gajim/gajim_remote.py:142
 msgid "if specified, the message will be sent using this account"
-msgstr "如指定, 消息将被用此账户发送"
+msgstr "如指定， 消息将被用此账户发送"
 
 #: gajim/gajim_remote.py:127
 msgid ""
 "Sends a chat message to someone on your contact list. Account is optional."
-msgstr "向您的联系人列表中的某个人发送聊天消息。 账户是可选的。"
+msgstr "向你的联系人列表中的某人发送聊天消息。账户是可选的。"
 
 #: gajim/gajim_remote.py:131
 msgid "subject"
@@ -1572,11 +1577,11 @@ msgstr "消息主题"
 
 #: gajim/gajim_remote.py:138
 msgid "Sends new message to a group chat you've joined."
-msgstr "向您加入的群聊发送新消息。"
+msgstr "向一个你已加入的群聊发送新消息。"
 
 #: gajim/gajim_remote.py:140
 msgid "XMPP Address of the group chat that will receive the message"
-msgstr "将接收消息的群聊的 XMPP 地址"
+msgstr "将收到这条消息的群聊的 XMPP 地址"
 
 #: gajim/gajim_remote.py:147
 msgid "Gets detailed info on a contact"
@@ -1609,7 +1614,7 @@ msgstr "文件路径"
 
 #: gajim/gajim_remote.py:163
 msgid "if specified, file will be sent using this account"
-msgstr "如指定, 文件将被用此账户发送"
+msgstr "如指定， 文件将被用此账户发送"
 
 #: gajim/gajim_remote.py:168
 msgid "Removes contact from contact list"
@@ -1617,7 +1622,7 @@ msgstr "从联系人列表删除联系人"
 
 #: gajim/gajim_remote.py:171
 msgid "if specified, contact is taken from the contact list of this account"
-msgstr "如指定, 将从此帐户列表下移出联系人"
+msgstr "如指定， 将从此帐户列表下移出联系人"
 
 #: gajim/gajim_remote.py:178
 msgid "Returns current status (the global one unless account is specified)"
@@ -1644,7 +1649,7 @@ msgstr "发送 XML"
 msgid ""
 "Account to which the XML will be sent; if not specified, XML will be sent to "
 "all accounts"
-msgstr "XML 将被发送到的账户； 如果未指定，XML 将发送到所有账户"
+msgstr "XML 将被发送的账户; 如果不指定， XML 将被发送至所有账户"
 
 #: gajim/gajim_remote.py:207
 msgid "Check if Gajim is running"
@@ -1660,8 +1665,8 @@ msgid ""
 "'%s' is not in your contact list.\n"
 "Please specify account for sending the message."
 msgstr ""
-"\"%s\" 不在您的联系人列表中。\n"
-"请指定发送消息的账户。"
+"\"%s\" 不在你的联系人列表中。\n"
+"请指定发送此消息的账户。"
 
 #: gajim/gajim_remote.py:256
 msgid "You have no active account"
@@ -1669,7 +1674,7 @@ msgstr "没有活动的账户"
 
 #: gajim/gajim_remote.py:304
 msgid "It seems Gajim is not running. So you can't use gajim-remote."
-msgstr "似乎 Gajim 不在运行。因此您无法使用 gajim-remote。"
+msgstr "似乎 Gajim 不在运行。因此你无法使用 gajim-remote。"
 
 #: gajim/gajim_remote.py:331
 #, python-format
@@ -1677,12 +1682,12 @@ msgid ""
 "Usage: %(basename)s %(command)s %(arguments)s \n"
 "\t %(help)s"
 msgstr ""
-"用法: %(basename)s %(command)s %(arguments)s \n"
+"用法： %(basename)s %(command)s %(arguments)s \n"
 "\t %(help)s"
 
 #: gajim/gajim_remote.py:335
 msgid "Arguments:"
-msgstr "参数:"
+msgstr "参数： "
 
 #: gajim/gajim_remote.py:339
 #, python-format
@@ -1697,10 +1702,10 @@ msgid ""
 "\n"
 "Command is one of:\n"
 msgstr ""
-"用法:\n"
+"用法：\n"
 "  %s 命令 [参数]\n"
 "\n"
-"命令是下列之一: \n"
+"命令是下列之一： \n"
 
 #: gajim/gajim_remote.py:415
 #, python-format
@@ -1765,7 +1770,7 @@ msgstr "这个账户已经连接到服务器"
 
 #: gajim/dialogs.py:263
 msgid "You cannot synchronize with an account unless it is connected."
-msgstr "这个账户连接后您才可以与之同步。"
+msgstr "这个账户连接后你才可以与之同步"
 
 #: gajim/dialogs.py:292
 msgid "Synchronise"
@@ -1924,9 +1929,9 @@ msgid "Send File (max. %s MiB)…"
 msgstr "发送文件 (最大 %s MiB)…"
 
 #: gajim/groupchat_control.py:497
-#, python-format
+#, fuzzy, python-format
 msgid "%s has been invited to this group chat"
-msgstr "%s 已被邀请加入该群组聊天"
+msgstr "%(jid)s 已经被邀请加入该群聊"
 
 #: gajim/groupchat_control.py:512 gajim/dialog_messages.py:31
 #: gajim/dialog_messages.py:36 gajim/gtk/single_message.py:238
@@ -1979,12 +1984,14 @@ msgid "%(nick)s has set the subject to %(subject)s"
 msgstr "%(nick)s 将主题设置为 %(subject)s"
 
 #: gajim/groupchat_control.py:1023
+#, fuzzy
 msgid "Group chat now shows unavailable members"
-msgstr "群聊现在显示不可用的成员"
+msgstr "群聊现在显示了不可用的成员"
 
 #: gajim/groupchat_control.py:1026
+#, fuzzy
 msgid "Group chat now does not show unavailable members"
-msgstr "群聊现在不显示不可用的成员"
+msgstr "群聊现在不显示禁止的成员"
 
 #: gajim/groupchat_control.py:1030
 msgid "A setting not related to privacy has been changed"
@@ -1999,47 +2006,52 @@ msgid "Conversations are not stored on the server"
 msgstr "会话不会在服务器上被存档"
 
 #: gajim/groupchat_control.py:1043
+#, fuzzy
 msgid "Group chat is now non-anonymous"
 msgstr "群聊现在是非匿名的"
 
 #: gajim/groupchat_control.py:1047
+#, fuzzy
 msgid "Group chat is now semi-anonymous"
 msgstr "群聊现在是半匿名的"
 
 #: gajim/groupchat_control.py:1051
+#, fuzzy
 msgid "Group chat is now fully anonymous"
 msgstr "群聊现在是完全匿名的"
 
 #: gajim/groupchat_control.py:1101
 #, python-format
 msgid "Ping? (%s)"
-msgstr "Ping? (%s)"
+msgstr "Ping？ (%s)"
 
 #: gajim/groupchat_control.py:1104
 #, python-format
 msgid "Pong! (%(nick)s %(delay)s s.)"
-msgstr "Pong! (%(nick)s %(delay)s s.)"
+msgstr "Pong！ (%(nick)s %(delay)s s.)"
 
 #: gajim/groupchat_control.py:1188
 #, python-format
 msgid "You (%s) joined the group chat"
-msgstr "您 (%s) 已加入聊天室"
+msgstr "你 (%s) 已加入群聊"
 
 #: gajim/groupchat_control.py:1193
 msgid "Any participant is allowed to see your full XMPP Address"
-msgstr "所有成员可以看到您的完整 XMPP 地址"
+msgstr "所有成员可以看到你的完整 XMPP 地址"
 
 #: gajim/groupchat_control.py:1201
+#, fuzzy
 msgid "The server has assigned or modified your nickname in this group chat"
-msgstr "服务器已在此群聊中分配或修改了您的昵称"
+msgstr "服务器指定或修改了你的群聊昵称"
 
 #: gajim/groupchat_control.py:1211
+#, fuzzy
 msgid "A new group chat has been created"
-msgstr "已创建新群聊"
+msgstr "一个新的群聊被创建"
 
 #: gajim/groupchat_control.py:1215
 msgid "Failed to Configure Group Chat"
-msgstr "配置聊天室失败"
+msgstr "配置群聊失败"
 
 #: gajim/groupchat_control.py:1274 gajim/groupchat_control.py:1304
 #: gajim/groupchat_control.py:1332 gajim/groupchat_control.py:1391
@@ -2068,37 +2080,38 @@ msgid "** Role of {nick} has been set to {role}{actor}{reason}"
 msgstr "** 角色 {nick} 被 设置为{role}{actor}{reason}"
 
 #: gajim/groupchat_control.py:1335
-#, python-brace-format
+#, fuzzy, python-brace-format
 msgid "You have been removed from the group chat{actor}{reason}"
-msgstr "你已从群聊 {actor} 中被删除 {reason}"
+msgstr "你已经被从群聊移除{actor}{reason}"
 
 #: gajim/groupchat_control.py:1340
 #, python-brace-format
 msgid "You have left due to an error{reason}"
-msgstr "一个错误已导致您离开{reason}"
+msgstr "一个错误已导致你离开{reason}"
 
 #: gajim/groupchat_control.py:1346
 #, python-brace-format
 msgid "You have been kicked{actor}{reason}"
-msgstr "您已被踢除{actor}{reason}"
+msgstr "你已被踢除{actor}{reason}"
 
 #: gajim/groupchat_control.py:1353
 #, python-brace-format
 msgid "You have been banned{actor}{reason}"
-msgstr "您已被封禁{actor}{reason}"
+msgstr "你已被封禁{actor}{reason}"
 
 #: gajim/groupchat_control.py:1360 gajim/groupchat_control.py:1423
 msgid ": Affiliation changed"
 msgstr "：隶属关系已更改"
 
 #: gajim/groupchat_control.py:1366 gajim/groupchat_control.py:1428
+#, fuzzy
 msgid ": Group chat configuration changed to members-only"
-msgstr "：群聊配置变为\"仅成员\""
+msgstr "群聊配置变为\"仅成员\""
 
 #: gajim/groupchat_control.py:1394
-#, python-brace-format
+#, fuzzy, python-brace-format
 msgid "{nick} has been removed from the group chat{by}{reason}"
-msgstr "{nick} 已从群聊中被移除 {by}{reason}"
+msgstr "{nick} 已从群聊移除{by}{reason}"
 
 #: gajim/groupchat_control.py:1402
 #, python-brace-format
@@ -2126,34 +2139,37 @@ msgid "%s has joined the group chat"
 msgstr "%s 加入聊天室"
 
 #: gajim/groupchat_control.py:1463
+#, fuzzy
 msgid "Failed to Join Group Chat"
-msgstr "加入群聊失败"
+msgstr "无法加入群聊"
 
 #: gajim/groupchat_control.py:1469
 msgid "Failed to Create Group Chat"
-msgstr "创建聊天室失败"
+msgstr "创建群聊失败"
 
 #: gajim/groupchat_control.py:1485
 msgid "Group chat has been destroyed"
-msgstr "聊天室已被解散"
+msgstr "群聊已被解散"
 
 #: gajim/groupchat_control.py:1490
 #, python-format
 msgid "You can join this group chat instead: xmpp:%s?join"
-msgstr "作为替代, 您可以加入这个聊天室: %s?join"
+msgstr "作为替代， 你可以加入这个群聊： %s？join"
 
 #: gajim/groupchat_control.py:1672
+#, fuzzy
 msgid "Leave Group Chat"
 msgstr "离开群聊"
 
 #: gajim/groupchat_control.py:1673
+#, fuzzy
 msgid "Are you sure you want to leave this group chat?"
-msgstr "您确定要离开此群聊吗？"
+msgstr "你确定要离开群聊\"%s\"吗？"
 
 #: gajim/groupchat_control.py:1674
 #, python-format
 msgid "If you close this window, you will leave '%s'."
-msgstr "如果关闭此窗口, 您将离开聊天室 \"%s\" 。"
+msgstr "如果关闭此窗口， 你将离开群聊 \"%s\" 。"
 
 #: gajim/message_window.py:365
 msgid "Close Tabs"
@@ -2172,6 +2188,7 @@ msgid "?Noun:Chats"
 msgstr "?Noun:聊天"
 
 #: gajim/message_window.py:530 gajim/data/gui/preferences.ui:155
+#, fuzzy
 msgid "Group Chats"
 msgstr "群聊"
 
@@ -2187,7 +2204,7 @@ msgstr "消息"
 #, python-format
 msgid ""
 "It is not possible to send a message to %s. This XMPP Address is not valid."
-msgstr "不能向 %s 发送消息。此 XMPP 地址无效。"
+msgstr "无法向 %s 发送消息。此 XMPP 地址无效。"
 
 #: gajim/dialog_messages.py:42
 msgid "Unread Events"
@@ -2195,7 +2212,7 @@ msgstr "未读取的事件"
 
 #: gajim/dialog_messages.py:43
 msgid "Read or acknowledge all pending events before removing this account."
-msgstr "在删除此账户之前阅读或确认所有未决事件。"
+msgstr "移除账户前请阅读或确认所有未处理事件。"
 
 #: gajim/dialog_messages.py:48
 msgid "Invalid Form"
@@ -2207,11 +2224,11 @@ msgstr "表格未正确填写。"
 
 #: gajim/dialog_messages.py:53
 msgid "No Connection Available"
-msgstr "无可用连接"
+msgstr "连接不可用"
 
 #: gajim/dialog_messages.py:54
 msgid "Your message can not be sent until you are connected."
-msgstr "连接之后才能发送您的消息。"
+msgstr "连接之后你的消息才能发送"
 
 #: gajim/dialog_messages.py:58
 msgid "XMPP Address Already in List"
@@ -2221,25 +2238,25 @@ msgstr "XMPP 地址已在列表中"
 msgid ""
 "The XMPP Address you entered is already in the list. Please choose another "
 "one."
-msgstr "您输入的 XMPP 地址已经在列表中了。请选择另外一个。"
+msgstr "你输入的 XMPP 地址已经在列表中了。请选择另外一个。"
 
 #: gajim/dialog_messages.py:64
 msgid "Invalid Answer"
-msgstr "无效答案"
+msgstr "无效的答案"
 
 #: gajim/dialog_messages.py:65
 #, python-format
 msgid "Transport %(name)s answered wrongly to register request: %(error)s"
-msgstr "服务代理 %(name)s 对注册请求的响应有误: %(error)s"
+msgstr "服务代理 %(name)s 对注册请求的响应有误： %(error)s"
 
 #: gajim/dialog_messages.py:70
 msgid "Wrong Custom Hostname"
-msgstr "自定义主机名错误"
+msgstr "错误的自定义主机名"
 
 #: gajim/dialog_messages.py:71
 #, python-format
 msgid "Custom hostname \"%s\" is wrong. It will be ignored."
-msgstr "自定义主机名 \"%s\" 错误。他将被忽略。"
+msgstr "自定义主机名 \"%s\" 错误。它将被忽略。"
 
 #: gajim/dialog_messages.py:75
 msgid "Registration Succeeded"
@@ -2248,7 +2265,7 @@ msgstr "注册成功"
 #: gajim/dialog_messages.py:76
 #, python-format
 msgid "Registration with agent %s succeeded."
-msgstr "成功注册代理 %s。"
+msgstr "%s 代理注册成功。"
 
 #: gajim/dialog_messages.py:80
 msgid "Registration Failed"
@@ -2258,7 +2275,7 @@ msgstr "注册失败"
 #, python-format
 msgid ""
 "Registration with agent %(agent)s failed with error %(error)s: %(error_msg)s"
-msgstr "注册失败, agent %(agent)s, 错误 %(error)s: %(error_msg)s"
+msgstr "注册失败， agent %(agent)s， 错误 %(error)s： %(error_msg)s"
 
 #: gajim/dialog_messages.py:86
 msgid "GStreamer Error"
@@ -2270,8 +2287,8 @@ msgid ""
 "Error: %(error)s\n"
 "Debug: %(debug)s"
 msgstr ""
-"错误: %(error)s\n"
-"调试信息: %(debug)s"
+"错误： %(error)s\n"
+"调试信息：%(debug)s"
 
 #: gajim/dialog_messages.py:91
 msgid "Wrong Host"
@@ -2437,8 +2454,9 @@ msgid "Send a message to the contact that will attract their attention"
 msgstr "向联系人发送一则会吸引注意力的信息"
 
 #: gajim/command_system/implementation/standard.py:278
+#, fuzzy
 msgid "Change your nickname in a group chat"
-msgstr "更改您在群聊中的昵称"
+msgstr "更改你的昵称(Ctrl+N)"
 
 #: gajim/command_system/implementation/standard.py:283
 msgid "Invalid nickname"
@@ -2464,15 +2482,16 @@ msgstr "打开一个和特定参与者的私聊窗口并发送一条消息"
 
 #: gajim/command_system/implementation/standard.py:309
 msgid "Display or change a group chat topic"
-msgstr "显示或更改聊天室主题"
+msgstr "显示或更改群聊主题"
 
 #: gajim/command_system/implementation/standard.py:318
 msgid "Invite a user to a group chat for a reason"
 msgstr "邀请用户参加群聊的原因"
 
 #: gajim/command_system/implementation/standard.py:325
+#, fuzzy
 msgid "Join a group chat given by an XMPP Address"
-msgstr "加入一个由 XMPP 地址提供的群聊"
+msgstr "加入JID给出的群聊"
 
 #: gajim/command_system/implementation/standard.py:335
 msgid ""
@@ -2494,48 +2513,54 @@ msgstr ""
 "    "
 
 #: gajim/command_system/implementation/standard.py:357
+#, fuzzy
 msgid "Kick user from group chat by nickname"
-msgstr "根据昵称将用户踢出群聊"
+msgstr "你被邀请到一个群聊"
 
 #: gajim/command_system/implementation/standard.py:366
+#, fuzzy
 msgid ""
 "Set participant role in group chat.\n"
 "    Role can be given as one of the following values:\n"
 "    moderator, participant, visitor, none"
 msgstr ""
-"设置群聊中参与者角色。\n"
-"    角色可以是下列值中的一个：\n"
-"    版主、参与者、访客、无"
+"在群聊设置成员身份。\n"
+"    可以给于以下身份：\n"
+"    moderator， participant， visitor， none"
 
 #: gajim/command_system/implementation/standard.py:371
 msgid "Invalid role given"
 msgstr "给予的角色无效"
 
 #: gajim/command_system/implementation/standard.py:378
+#, fuzzy
 msgid ""
 "Set participant affiliation in group chat.\n"
 "    Affiliation can be given as one of the following values:\n"
 "    owner, admin, member, outcast, none"
 msgstr ""
-"设置群聊中参与者的归属\n"
-"    隶属关系可以是下列值中的一个：\n"
-"    所有者、管理员、成员、浪人、无"
+"在群聊设置成员阶级。\n"
+"    可以给于以下阶级：\n"
+"    owner， admin， member， outcast， none"
 
 #: gajim/command_system/implementation/standard.py:383
 msgid "Invalid affiliation given"
 msgstr "无效的阶级给与"
 
 #: gajim/command_system/implementation/standard.py:393
+#, fuzzy
 msgid "Display names of all group chat participants"
-msgstr "显示所有群聊参与者的名称"
+msgstr "显示所有群聊的成员名称"
 
 #: gajim/command_system/implementation/standard.py:415
+#, fuzzy
 msgid "Forbid a participant to send you public or private messages"
-msgstr "禁止一名参与者向您发送公开或私人消息"
+msgstr "禁止成员向你发送公开或私人消息"
 
 #: gajim/command_system/implementation/standard.py:420
+#, fuzzy
 msgid "Allow a participant to send you public or private messages"
-msgstr "允许一名参与者向您发送公开或私人消息"
+msgstr "允许成员向你发送公开或私人消息"
 
 #: gajim/command_system/implementation/standard.py:432
 msgid "Unknown nickname"
@@ -2550,16 +2575,18 @@ msgid "SSL Certificate Verification Error"
 msgstr "SSL 证书验证错误"
 
 #: gajim/gtk/ssl_error_dialog.py:55
-#, python-format
+#, fuzzy, python-format
 msgid ""
 "There was an error while attempting to verify the SSL certificate of your "
 "XMPP server (%s)."
-msgstr "尝试验证您的 XMPP 服务器的 SSL 证书时出错 (%s)。"
+msgstr ""
+"在验证你的XMPP服务器的SSL证书时出错： %(error)s\n"
+"你仍然想要连接这个服务器吗？"
 
 #: gajim/gtk/ssl_error_dialog.py:58
-#, python-format
+#, fuzzy, python-format
 msgid "Unknown SSL error '%s'"
-msgstr "未知的 SSL 错误: '%s'"
+msgstr "未知的 SSL 错误： %d"
 
 #: gajim/gtk/avatar_selector.py:84
 msgid "Select a picture or drop it here"
@@ -2832,16 +2859,18 @@ msgid "Default Sync Threshold"
 msgstr ""
 
 #: gajim/gtk/preferences.py:420
+#, fuzzy
 msgid "Default for new public group chats"
-msgstr "新公共群聊的默认值"
+msgstr "离开群聊"
 
 #: gajim/gtk/preferences.py:424
 msgid "Show Joined / Left"
 msgstr "显示加入/离去消息"
 
 #: gajim/gtk/preferences.py:427 gajim/gtk/preferences.py:438
+#, fuzzy
 msgid "Default for new group chats"
-msgstr "新群聊的默认值"
+msgstr "离开群聊"
 
 #: gajim/gtk/preferences.py:428 gajim/gtk/preferences.py:439
 #: gajim/gtk/accounts.py:715 gajim/gtk/accounts.py:727
@@ -2871,8 +2900,9 @@ msgid "Always show icon"
 msgstr ""
 
 #: gajim/gtk/preferences.py:475
+#, fuzzy
 msgid "Notification Area Icon"
-msgstr "通知区域图标"
+msgstr "在通知区域显示图标： "
 
 #: gajim/gtk/preferences.py:482
 msgid "Open Events"
@@ -2891,8 +2921,9 @@ msgid "Notifications When Away"
 msgstr "离开时通知"
 
 #: gajim/gtk/preferences.py:520
+#, fuzzy
 msgid "Show notifications even if you are Away, Busy, etc."
-msgstr "即使在状态为离开、忙碌时也显示通知。"
+msgstr "在通知区域显示图标： "
 
 #: gajim/gtk/preferences.py:525 gajim/data/gui/preferences.ui:271
 msgid "Notifications"
@@ -3015,8 +3046,9 @@ msgid "Helps to establish calls through firewalls"
 msgstr ""
 
 #: gajim/gtk/preferences.py:822
+#, fuzzy
 msgid "STUN Server"
-msgstr "STUN 服务器"
+msgstr "STUN 服务器： "
 
 #: gajim/gtk/preferences.py:848
 msgid "Audio Input Device"
@@ -3071,13 +3103,15 @@ msgid "Show a live preview to test your video source"
 msgstr ""
 
 #: gajim/gtk/preferences.py:975
+#, fuzzy
 msgid "Global Proxy"
-msgstr "全局代理"
+msgstr "代理服务器(_Y)： "
 
 #: gajim/gtk/preferences.py:980 gajim/gtk/account_wizard.py:732
 #: gajim/gtk/accounts.py:790
+#, fuzzy
 msgid "No Proxy"
-msgstr "无代理"
+msgstr "代理服务器(_Y)： "
 
 #: gajim/gtk/preferences.py:985
 msgid "Use System Keyring"
@@ -3134,8 +3168,9 @@ msgid "Synchronise History"
 msgstr "同步历史记录"
 
 #: gajim/gtk/history_sync.py:205
+#, fuzzy
 msgid "How far back should the chat history be synchronised?"
-msgstr "您要同步多久的记录？"
+msgstr "你想要同步多久的记录？"
 
 #: gajim/gtk/history_sync.py:210
 msgid "One Month"
@@ -3199,13 +3234,11 @@ msgid "PEP node was not removed"
 msgstr "PEP节点没有被移除"
 
 #: gajim/gtk/pep_config.py:106
-#, python-format
+#, fuzzy, python-format
 msgid ""
 "PEP node %(node)s was not removed:\n"
 "%(message)s"
-msgstr ""
-"PEP 节点 %(node)s 没有被移除：\n"
-"%(message)s"
+msgstr "PEP 节点 %(node)s 没有被移除： %(message)s"
 
 #: gajim/gtk/pep_config.py:153
 #, python-format
@@ -3222,8 +3255,9 @@ msgid "Archiving Preferences Saved"
 msgstr "已保存存档选项"
 
 #: gajim/gtk/mam_preferences.py:102
+#, fuzzy
 msgid "Your archiving preferences have successfully been saved."
-msgstr "您的存档首选项已成功保存。"
+msgstr "你的存档首选项已成功保存！"
 
 #: gajim/gtk/mam_preferences.py:109
 msgid "Archiving Preferences Error"
@@ -3260,11 +3294,11 @@ msgstr "开始/加入聊天"
 
 #: gajim/gtk/start_chat.py:285 gajim/gtk/start_chat.py:370
 msgid "You can not join a group chat unless you are connected."
-msgstr "您必须连接才能加入聊天室。"
+msgstr "你必须连接才能加入群聊。"
 
 #: gajim/gtk/start_chat.py:634 gajim/gtk/groupchat_join.py:40
 msgid "Join Group Chat"
-msgstr "加入聊天室"
+msgstr "加入群聊"
 
 #: gajim/gtk/start_chat.py:715
 msgid ""
@@ -3294,8 +3328,9 @@ msgid "Contact Changed Status"
 msgstr "联系人状态改变"
 
 #: gajim/gtk/notification.py:200
+#, fuzzy
 msgid "Open"
-msgstr "打开"
+msgstr "OpenPGP： "
 
 #: gajim/gtk/notification.py:209
 msgid "Mark as Read"
@@ -3482,16 +3517,16 @@ msgid "Spaces are not allowed"
 msgstr "不允许空格"
 
 #: gajim/gtk/themes.py:356
+#, fuzzy
 msgid "Do you want to delete this theme?"
-msgstr "您要删除这个主题吗？"
+msgstr "你确定要删除所选定的消息？"
 
 #: gajim/gtk/themes.py:358
+#, fuzzy
 msgid ""
 "This is the theme you are currently using.\n"
 "Do you want to delete this theme?"
-msgstr ""
-"这是你当前使用的主题。\n"
-"您想删除这个主题吗？"
+msgstr "这个名称已被使用。你想要覆盖这个状态信息吗？"
 
 #: gajim/gtk/themes.py:363
 msgid "Delete Theme"
@@ -3547,8 +3582,9 @@ msgid "The user ID must not contain a resource."
 msgstr "用户ID不应包含资源。"
 
 #: gajim/gtk/add_contact.py:300
+#, fuzzy
 msgid "You cannot add yourself to your contact list."
-msgstr "您不能将自己添加到联系人列表中。"
+msgstr "你不能将你自己添加到你的联系人列表中。"
 
 #: gajim/gtk/add_contact.py:305
 msgid "Account Offline"
@@ -3628,22 +3664,24 @@ msgid "Anonymous login not supported"
 msgstr ""
 
 #: gajim/gtk/account_wizard.py:369
+#, fuzzy
 msgid "This server does not support anonymous login."
-msgstr "此服务器不支持匿名登录。"
+msgstr "你的服务器不支持 Vcard"
 
 #: gajim/gtk/account_wizard.py:372 gajim/common/client.py:284
 #: gajim/common/const.py:958 gajim/common/const.py:959
 #: gajim/common/const.py:960 gajim/common/const.py:963
 msgid "Authentication failed"
-msgstr "身份认证失败"
+msgstr "验证失败"
 
 #: gajim/gtk/account_wizard.py:384 gajim/gtk/account_wizard.py:385
 msgid "Signup not allowed"
 msgstr "不允许注册"
 
 #: gajim/gtk/account_wizard.py:386
+#, fuzzy
 msgid "This server does not allow signup."
-msgstr "此服务器不允许注册。"
+msgstr "你的服务器不支持 Vcard"
 
 #: gajim/gtk/account_wizard.py:395 gajim/gtk/account_wizard.py:432
 #: gajim/gtk/account_wizard.py:433 gajim/gtk/account_wizard.py:520
@@ -3703,9 +3741,9 @@ msgid "Security Warning"
 msgstr "安全警告"
 
 #: gajim/gtk/account_wizard.py:833
-#, python-format
+#, fuzzy, python-format
 msgid "Unknown TLS error '%s'"
-msgstr "未知的 TLS 错误: '%s'"
+msgstr "未知的 SSL 错误： %d"
 
 #: gajim/gtk/account_wizard.py:868 gajim/gtk/account_wizard.py:871
 msgid "Create Account"
@@ -3728,12 +3766,11 @@ msgid "Account has been added successfully"
 msgstr "账户已成功添加"
 
 #: gajim/gtk/groupchat_invitation.py:57
+#, fuzzy
 msgid ""
 "has invited you to a group chat.\n"
 "Do you want to join?"
-msgstr ""
-"已邀请你到群聊\n"
-"你想加入吗？"
+msgstr "选择你想要离开的群聊"
 
 #: gajim/gtk/groupchat_invitation.py:75 gajim/gtk/discovery.py:1706
 #: gajim/gtk/groupchat_join.py:68 gajim/data/gui/groupchat_control.ui:899
@@ -3745,7 +3782,7 @@ msgstr "加入(_J)"
 #: gajim/gtk/tooltips.py:215
 #, python-format
 msgid "%(owner_or_admin_or_member)s of this group chat"
-msgstr "此聊天室的 %(owner_or_admin_or_member)s"
+msgstr "此群聊的 %(owner_or_admin_or_member)s"
 
 #: gajim/gtk/tooltips.py:474
 msgid "Connected"
@@ -3756,8 +3793,9 @@ msgid "Disconnected"
 msgstr "已断开连接"
 
 #: gajim/gtk/tooltips.py:530
+#, fuzzy
 msgid "File Name: "
-msgstr "文件名： "
+msgstr "文件名： %s"
 
 #: gajim/gtk/tooltips.py:533
 msgid "?Noun:Download"
@@ -3765,7 +3803,7 @@ msgstr "?名词：下载"
 
 #: gajim/gtk/tooltips.py:534 gajim/gtk/filetransfer.py:747
 msgid "Sender: "
-msgstr "发送者: "
+msgstr "发送者： "
 
 #: gajim/gtk/tooltips.py:539
 msgid "?Noun:Upload"
@@ -3781,40 +3819,47 @@ msgid "?transfer type:Type: "
 msgstr "?传输类型：类型： "
 
 #: gajim/gtk/tooltips.py:552
+#, fuzzy
 msgid "?transfer status:Transferred: "
-msgstr "?传输状态：已传输： "
+msgstr "？transfer status：暂停"
 
 #: gajim/gtk/tooltips.py:555
+#, fuzzy
 msgid "?transfer status:Status: "
-msgstr "?传输状态：状态： "
+msgstr "？transfer status：暂停"
 
 #: gajim/gtk/tooltips.py:557
 msgid "Description: "
-msgstr "描述: "
+msgstr "描述： "
 
 #: gajim/gtk/tooltips.py:581
+#, fuzzy
 msgid "?transfer status:Aborted"
-msgstr "?传输状态：已中断"
+msgstr "？transfer status：暂停"
 
 #: gajim/gtk/tooltips.py:583
+#, fuzzy
 msgid "?transfer status:Completed"
-msgstr "?传输状态：已完成"
+msgstr "？transfer status：暂停"
 
 #: gajim/gtk/tooltips.py:585
 msgid "?transfer status:Paused"
-msgstr "?transfer status:暂停"
+msgstr "？transfer status：暂停"
 
 #: gajim/gtk/tooltips.py:588
+#, fuzzy
 msgid "?transfer status:Stalled"
-msgstr "?传输状态：停滞"
+msgstr "？transfer status：暂停"
 
 #: gajim/gtk/tooltips.py:592
+#, fuzzy
 msgid "?transfer status:Transferring"
-msgstr "?传输状态：传输中"
+msgstr "？transfer status：暂停"
 
 #: gajim/gtk/tooltips.py:593 gajim/gtk/tooltips.py:594
+#, fuzzy
 msgid "?transfer status:Not started"
-msgstr "?传输状态：未启动"
+msgstr "？transfer status：暂停"
 
 #: gajim/gtk/remove_account.py:42 gajim/gtk/accounts.py:341
 msgid "Remove"
@@ -3904,17 +3949,17 @@ msgstr "无法与对方建立连接。"
 #: gajim/gtk/filetransfer.py:293
 #, python-format
 msgid "Filename: %s"
-msgstr "文件名: %s"
+msgstr "文件名： %s"
 
 #: gajim/gtk/filetransfer.py:294
 #, python-format
 msgid "Recipient: %s"
-msgstr "接收者: %s"
+msgstr "接收者： %s"
 
 #: gajim/gtk/filetransfer.py:296
 #, python-format
 msgid "Error message: %s"
-msgstr "错误消息: %s"
+msgstr "错误消息： %s"
 
 #: gajim/gtk/filetransfer.py:335
 #, python-format
@@ -3947,7 +3992,7 @@ msgstr "无法覆盖现有文件 \"%s\""
 msgid ""
 "A file with this name already exists and you do not have permission to "
 "overwrite it."
-msgstr "文件名已经存在且您没有权限覆盖它。"
+msgstr "文件名已经存在且你没有权限覆盖它。"
 
 #: gajim/gtk/filetransfer.py:424
 msgid "File Transfer Conflict"
@@ -3975,13 +4020,14 @@ msgid "Directory '%s' is not writable"
 msgstr "目录 \"%s\" 不可写"
 
 #: gajim/gtk/filetransfer.py:444
+#, fuzzy
 msgid "You do not have permissions to create files in this directory."
-msgstr "您没有权限在这个目录里创建文件。"
+msgstr "你没有权限在这个目录里创建文件。"
 
 #: gajim/gtk/filetransfer.py:467
 #, python-format
 msgid "File: %s"
-msgstr "文件: %s"
+msgstr "文件： %s"
 
 #: gajim/gtk/filetransfer.py:473
 #, python-format
@@ -3994,9 +4040,9 @@ msgid "Description: %s"
 msgstr "描述: %s"
 
 #: gajim/gtk/filetransfer.py:486
-#, python-format
+#, fuzzy, python-format
 msgid "%s wants to send you a file"
-msgstr "%s 想发给您一个文件"
+msgstr "%s 想发送给你一个文件。"
 
 #: gajim/gtk/filetransfer.py:514
 msgid "Checking file…"
@@ -4022,7 +4068,7 @@ msgstr "无效文件"
 
 #: gajim/gtk/filetransfer.py:716
 msgid "File: "
-msgstr "文件: "
+msgstr "文件： "
 
 #: gajim/gtk/filetransfer.py:721
 msgid "It is not possible to send empty files"
@@ -4086,8 +4132,9 @@ msgid_plural "Removed %d contacts"
 msgstr[0] "删除了%d个联系人"
 
 #: gajim/gtk/groupchat_creation.py:45 gajim/data/gui/groupchat_creation.ui:81
+#, fuzzy
 msgid "Create Group Chat"
-msgstr "创建群聊"
+msgstr "离开群聊"
 
 #: gajim/gtk/groupchat_creation.py:101 gajim/gtk/groupchat_creation.py:103
 msgid " (optional)..."
@@ -4098,13 +4145,14 @@ msgid "Not Connected"
 msgstr "未连接"
 
 #: gajim/gtk/groupchat_creation.py:187
+#, fuzzy
 msgid "You have to be connected to create a group chat."
-msgstr "你必须连线才能创建群聊。"
+msgstr "你还没有加入群聊。"
 
 #: gajim/gtk/status_selector.py:121 gajim/gtk/status_selector.py:127
-#, python-format
+#, fuzzy, python-format
 msgid "Status: %s"
-msgstr "状态: %s"
+msgstr "状态： "
 
 #: gajim/gtk/status_selector.py:125
 #, python-format
@@ -4169,7 +4217,7 @@ msgstr "连接不可用"
 #: gajim/gtk/single_message.py:211
 #, python-format
 msgid "Please make sure you are connected with \"%s\"."
-msgstr "请确认您已经连接到 \"%s\"。"
+msgstr "请确认你已经连接到 \"%s\"。"
 
 #: gajim/gtk/single_message.py:239
 #, python-format
@@ -4204,8 +4252,9 @@ msgid "Password Changed"
 msgstr "密码已更改"
 
 #: gajim/gtk/change_password.py:57
+#, fuzzy
 msgid "Your password has successfully been changed."
-msgstr "修改密码成功。"
+msgstr "你的存档首选项已成功保存！"
 
 #: gajim/gtk/change_password.py:60 gajim/gtk/change_password.py:61
 msgid "Password Change Failed"
@@ -4221,8 +4270,9 @@ msgid "Change Password"
 msgstr "更改密码"
 
 #: gajim/gtk/change_password.py:154
+#, fuzzy
 msgid "Please enter your new password."
-msgstr "请输入你的新密码。"
+msgstr "请用你想要的名字新建一个主题。"
 
 #: gajim/gtk/change_password.py:167
 msgid "Enter new password..."
@@ -4237,18 +4287,18 @@ msgid "Passwords do not match"
 msgstr "密码不匹配"
 
 #: gajim/gtk/bookmarks.py:48
-#, python-format
+#, fuzzy, python-format
 msgid "Bookmarks for %s"
-msgstr "将 %s 加入书签"
+msgstr "将本群聊加入书签(_B)"
 
 #: gajim/gtk/xml_console.py:95 gajim/gtk/xml_console.py:279
 msgid "All Accounts"
 msgstr "所有账户"
 
 #: gajim/gtk/xml_console.py:170
-#, python-format
+#, fuzzy, python-format
 msgid "Please make sure you are connected with '%s'."
-msgstr "请确认您已经连接到 \"%s\"。"
+msgstr "请确认你已经连接到 \"%s\"。"
 
 #: gajim/gtk/xml_console.py:180
 msgid "Invalid Node"
@@ -4259,8 +4309,9 @@ msgid "Account"
 msgstr "账号"
 
 #: gajim/gtk/xml_console.py:309 gajim/data/gui/xml_console.ui:241
+#, fuzzy
 msgid "Filter"
-msgstr "过滤器"
+msgstr "过滤器： "
 
 #: gajim/gtk/dataform.py:252 gajim/gtk/dataform.py:290
 msgid "Required"
@@ -4288,18 +4339,20 @@ msgid "This service has not yet responded with detailed information"
 msgstr "服务还没有详细的信息应答"
 
 #: gajim/gtk/discovery.py:70
+#, fuzzy
 msgid ""
 "This service could not respond with detailed information.\n"
 "It is most likely a legacy service or broken."
 msgstr ""
 "这个服务无法应答详细的信息。\n"
-"最有可能的原因是服务太旧或损坏了。"
+"这很可能是服务器的遗留问题， 或者服务器被损坏了"
 
 #: gajim/gtk/discovery.py:126
 msgid "Others"
 msgstr "其他"
 
 #: gajim/gtk/discovery.py:129 gajim/data/gui/shortcuts_window.ui:307
+#, fuzzy
 msgid "Group Chat"
 msgstr "群聊"
 
@@ -4484,39 +4537,43 @@ msgstr "消息已发送"
 
 #: gajim/gtk/manage_sounds.py:92
 msgid "Group Chat Message Highlight"
-msgstr "聊天室消息突出显示"
+msgstr "群聊消息突出显示"
 
 #: gajim/gtk/manage_sounds.py:93
 msgid "Group Chat Message Received"
-msgstr "收到的聊天室消息"
+msgstr "收到的群聊消息"
 
 #: gajim/gtk/groupchat_info.py:38
 msgid "?Group chat feature:Open"
 msgstr "?群聊功能：打开"
 
 #: gajim/gtk/groupchat_info.py:39
+#, fuzzy
 msgid "Anyone can join this group chat"
-msgstr "任何人均可加入此群聊"
+msgstr "%s 加入群聊"
 
 #: gajim/gtk/groupchat_info.py:42
+#, fuzzy
 msgid "?Group chat feature:Members Only"
-msgstr "?群聊功能：仅成员"
+msgstr "群聊突出显示："
 
 #: gajim/gtk/groupchat_info.py:43
 msgid "This group chat is restricted to members only"
 msgstr ""
 
 #: gajim/gtk/groupchat_info.py:47
+#, fuzzy
 msgid "?Group chat feature:Not Anonymous"
-msgstr "?群聊功能：非匿名"
+msgstr "群聊支持"
 
 #: gajim/gtk/groupchat_info.py:48
 msgid "All other group chat participants can see your XMPP address"
 msgstr ""
 
 #: gajim/gtk/groupchat_info.py:52
+#, fuzzy
 msgid "?Group chat feature:Semi-Anonymous"
-msgstr "?群聊功能：半匿名"
+msgstr "群聊突出显示："
 
 #: gajim/gtk/groupchat_info.py:53
 msgid "Only moderators can see your XMPP address"
@@ -4533,16 +4590,18 @@ msgid ""
 msgstr ""
 
 #: gajim/gtk/groupchat_info.py:61
+#, fuzzy
 msgid "?Group chat feature:Not Moderated"
-msgstr "?群聊功能：不受管制"
+msgstr "群聊支持"
 
 #: gajim/gtk/groupchat_info.py:62
 msgid "Participants entering this group chat are allowed to send messages"
 msgstr ""
 
 #: gajim/gtk/groupchat_info.py:66
+#, fuzzy
 msgid "?Group chat feature:Public"
-msgstr "?群聊功能：公开"
+msgstr "群聊突出显示："
 
 #: gajim/gtk/groupchat_info.py:67
 msgid "Group chat can be found via search"
@@ -4557,24 +4616,27 @@ msgid "This group chat can not be found via search"
 msgstr "无法通过搜索找到此群聊"
 
 #: gajim/gtk/groupchat_info.py:74
+#, fuzzy
 msgid "?Group chat feature:Password Required"
-msgstr "?群聊功能：需要密码"
+msgstr "群聊支持"
 
 #: gajim/gtk/groupchat_info.py:75
 msgid "This group chat does require a password upon entry"
 msgstr ""
 
 #: gajim/gtk/groupchat_info.py:79
+#, fuzzy
 msgid "?Group chat feature:No Password Required"
-msgstr "?群聊功能：无需密码"
+msgstr "群聊支持"
 
 #: gajim/gtk/groupchat_info.py:80
 msgid "This group chat does not require a password upon entry"
 msgstr ""
 
 #: gajim/gtk/groupchat_info.py:84
+#, fuzzy
 msgid "?Group chat feature:Persistent"
-msgstr "?群聊功能：持续的"
+msgstr "群聊支持"
 
 #: gajim/gtk/groupchat_info.py:85
 msgid "This group chat persists even if there are no participants"
@@ -4589,8 +4651,9 @@ msgid "This group chat will be destroyed once the last participant left"
 msgstr ""
 
 #: gajim/gtk/groupchat_info.py:94
+#, fuzzy
 msgid "?Group chat feature:Archiving"
-msgstr "?群聊功能：存档"
+msgstr "群聊邀请"
 
 #: gajim/gtk/groupchat_info.py:95
 msgid "Messages are archived on the server"
@@ -4601,16 +4664,19 @@ msgid "Website"
 msgstr ""
 
 #: gajim/gtk/accounts.py:122
+#, fuzzy
 msgid "Re-Login"
-msgstr "重新登录"
+msgstr "现在重新登录？"
 
 #: gajim/gtk/accounts.py:123
+#, fuzzy
 msgid "Re-Login now?"
 msgstr "现在重新登录？"
 
 #: gajim/gtk/accounts.py:124
+#, fuzzy
 msgid "To apply all changes instantly, you have to re-login."
-msgstr "如果想使所有调整立即生效，您必须重新登录。"
+msgstr "如果想使所有调整立即生效， 你必须重新登录。"
 
 #: gajim/gtk/accounts.py:128
 msgid "_Re-Login"
@@ -4638,8 +4704,9 @@ msgid "Account %s is still connected"
 msgstr "账户 %s 仍处于连接状态"
 
 #: gajim/gtk/accounts.py:539
+#, fuzzy
 msgid "All chat and group chat windows will be closed."
-msgstr "所有的聊天和群聊窗口将会关闭。"
+msgstr "所有的聊天和群聊窗口将会关闭。你想继续吗？"
 
 #: gajim/gtk/accounts.py:543
 msgid "_Disable Account"
@@ -4747,9 +4814,10 @@ msgid "Client / Operating System"
 msgstr "客户端/操作系统"
 
 #: gajim/gtk/accounts.py:697
+#, fuzzy
 msgid ""
 "Disclose information about the client and operating system you currently use"
-msgstr "披露您当前使用的客户端和操作系统的信息"
+msgstr "如果选定， Gajim 会允许他人侦测到你所使用的操作系统"
 
 #: gajim/gtk/accounts.py:700
 msgid "Ignore Unknown Contacts"
@@ -4776,46 +4844,54 @@ msgid "Reset all chats to the current default value"
 msgstr ""
 
 #: gajim/gtk/accounts.py:722
+#, fuzzy
 msgid "Send Chatstate in Group Chats"
-msgstr "在群聊中发送聊天状态"
+msgstr "无法加入群聊"
 
 #: gajim/gtk/accounts.py:725
+#, fuzzy
 msgid "Default for group chats"
-msgstr "群聊默认值"
+msgstr "新群聊"
 
 #: gajim/gtk/accounts.py:739
+#, fuzzy
 msgid "Default for chats and private group chats"
-msgstr "聊天和私密群聊的默认值"
+msgstr "%s 加入群聊"
 
 #: gajim/gtk/accounts.py:747
+#, fuzzy
 msgid "Keep Chat History"
-msgstr "保留聊天历史"
+msgstr "最近： "
 
 #: gajim/gtk/accounts.py:751
 msgid "How long Gajim should keep your chat history"
 msgstr ""
 
 #: gajim/gtk/accounts.py:787 gajim/data/gui/manage_proxies.ui:337
+#, fuzzy
 msgid "Proxy"
-msgstr "代理服务器"
+msgstr "代理服务器(_Y)： "
 
 #: gajim/gtk/accounts.py:794 gajim/gtk/accounts.py:949
 #: gajim/data/gui/server_info.ui:20
+#, fuzzy
 msgid "Hostname"
-msgstr "主机名"
+msgstr "主机名(_H)： "
 
 #: gajim/gtk/accounts.py:795
 msgid "Manually set the hostname for the server"
 msgstr ""
 
 #: gajim/gtk/accounts.py:798 gajim/data/gui/vcard_information_window.ui:72
+#, fuzzy
 msgid "Resource"
-msgstr "资源"
+msgstr "资源： "
 
 #: gajim/gtk/accounts.py:801 gajim/gtk/accounts.py:917
 #: gajim/gtk/accounts.py:925
+#, fuzzy
 msgid "Priority"
-msgstr "优先级"
+msgstr "优先级(_T)："
 
 #: gajim/gtk/accounts.py:804
 msgid "Use Unencrypted Connection"
@@ -4830,8 +4906,9 @@ msgid "Confirm Unencrypted Connection"
 msgstr "确认未加密连接"
 
 #: gajim/gtk/accounts.py:811
+#, fuzzy
 msgid "Show a confirmation dialog before connecting unencrypted"
-msgstr "在进行未加密连接之前显示确认对话框"
+msgstr "是否显示确认屏蔽联系人对话框？空字符串意味着从不显示对话框。"
 
 #: gajim/gtk/accounts.py:835 gajim/data/gui/zeroconf_information_window.ui:8
 #: gajim/data/gui/vcard_information_window.ui:8
@@ -4876,12 +4953,14 @@ msgid "Synchronize the status of all accounts"
 msgstr "同步所有账户状态"
 
 #: gajim/gtk/accounts.py:886
+#, fuzzy
 msgid "First Name"
-msgstr "名字"
+msgstr "名： "
 
 #: gajim/gtk/accounts.py:889
+#, fuzzy
 msgid "Last Name"
-msgstr "姓氏"
+msgstr "姓： "
 
 #: gajim/gtk/accounts.py:895 gajim/gtk/profile.py:32 gajim/gtk/vcard_grid.py:39
 msgid "Email"
@@ -4925,8 +5004,9 @@ msgstr "证书设置"
 
 #: gajim/gtk/accounts.py:987 gajim/data/gui/account_wizard.ui:255
 #: gajim/data/gui/bookmarks.ui:102
+#, fuzzy
 msgid "Password"
-msgstr "密码"
+msgstr "密码： "
 
 #: gajim/gtk/accounts.py:991
 msgid "Save Password"
@@ -4937,8 +5017,9 @@ msgid "Login Settings"
 msgstr "登录设置"
 
 #: gajim/gtk/groupchat_config.py:39
+#, fuzzy
 msgid "Group Chat Configuration"
-msgstr "群聊配置"
+msgstr "群聊邀请"
 
 #: gajim/gtk/groupchat_config.py:104 gajim/common/helpers.py:283
 #: gajim/data/gui/groupchat_config.ui:40
@@ -5021,7 +5102,7 @@ msgstr "%(nick)s 的状态是 %(status)s"
 #: gajim/gtk/history.py:589
 #, python-format
 msgid "Error: %s"
-msgstr "错误: %s"
+msgstr "错误： %s"
 
 #: gajim/gtk/history.py:593
 #, python-format
@@ -5160,8 +5241,9 @@ msgid ""
 msgstr "允许 Gajim 自动检测本地网络中的客户端以便进行无服务器聊天"
 
 #: gajim/gtk/features.py:108
+#, fuzzy
 msgid "Requires: gir1.2-avahi-0.6"
-msgstr "需要: gir1.2-avahi-0.6"
+msgstr "需要： gir1.2-gupnpigd-1.0"
 
 #: gajim/gtk/features.py:109
 #, python-format
@@ -5203,14 +5285,16 @@ msgid "Secure Password Storage"
 msgstr "安全密码存储"
 
 #: gajim/gtk/features.py:127
+#, fuzzy
 msgid ""
 "Enables Gajim to store Passwords securely instead of storing them in "
 "plaintext"
-msgstr "允许 Gajim 以安全的形式存储密码，而不是存储明文密码"
+msgstr "密码可以被安全地存储， 而不只是以纯文本方式。"
 
 #: gajim/gtk/features.py:129
+#, fuzzy
 msgid "Requires: gnome-keyring or kwallet"
-msgstr "需要：gnome-keyring 或 kwallet"
+msgstr "需要 gnome-keyring 和 python-gnome2-desktop， 或 kwalletcli。"
 
 #: gajim/gtk/features.py:130
 msgid "Windows Credential Vault is used for secure password storage"
@@ -5239,7 +5323,7 @@ msgstr ""
 
 #: gajim/gtk/features.py:144
 msgid "Requires: gir1.2-gupnpigd-1.0"
-msgstr "需要: gir1.2-gupnpigd-1.0"
+msgstr "需要： gir1.2-gupnpigd-1.0"
 
 #: gajim/gtk/features.py:200
 msgid "Disabled in Preferences"
@@ -5293,8 +5377,9 @@ msgid "Organizational Unit (OU): "
 msgstr ""
 
 #: gajim/gtk/dialogs.py:283
+#, fuzzy
 msgid "Serial Number: "
-msgstr "序列号： "
+msgstr "GG 号码： "
 
 #: gajim/gtk/dialogs.py:284
 msgid "Issued by\n"
@@ -5349,15 +5434,17 @@ msgstr "全名"
 #: gajim/gtk/profile.py:29 gajim/gtk/vcard_grid.py:35
 #: gajim/data/gui/vcard_information_window.ui:770
 msgid "Birthday"
-msgstr "生日"
+msgstr "生日："
 
 #: gajim/gtk/profile.py:30 gajim/gtk/vcard_grid.py:36
+#, fuzzy
 msgid "Gender"
-msgstr "性别"
+msgstr "发送者： "
 
 #: gajim/gtk/profile.py:31 gajim/data/gui/groupchat_info_scrolled.ui:16
+#, fuzzy
 msgid "Address"
-msgstr "地址"
+msgstr "地址(_A)："
 
 #: gajim/gtk/profile.py:34 gajim/gtk/vcard_grid.py:38
 #: gajim/data/gui/vcard_information_window.ui:720
@@ -5432,8 +5519,9 @@ msgid "Save File as…"
 msgstr "另存为…"
 
 #: gajim/gtk/filechoosers.py:180
+#, fuzzy
 msgid "_Open"
-msgstr "打开 (_O)"
+msgstr "OpenPGP： "
 
 #: gajim/gtk/blocking.py:38
 #, python-format
@@ -5446,8 +5534,9 @@ msgstr "错误！"
 
 #: gajim/gtk/service_registration.py:143 gajim/gtk/service_registration.py:157
 #: gajim/gtk/service_registration.py:164
+#, fuzzy
 msgid "Register"
-msgstr "注册"
+msgstr "注册(_G)： "
 
 #: gajim/gtk/service_registration.py:193 gajim/gtk/service_registration.py:205
 msgid "Registration successful"
@@ -5458,12 +5547,14 @@ msgid "Registration failed"
 msgstr "注册失败"
 
 #: gajim/gtk/vcard_grid.py:37
+#, fuzzy
 msgid "?profile:Address"
-msgstr "?个人资料：地址"
+msgstr "地址(_A)："
 
 #: gajim/gtk/vcard_grid.py:40
+#, fuzzy
 msgid "IM Address"
-msgstr "IM 地址"
+msgstr "地址(_A)："
 
 #: gajim/gtk/vcard_grid.py:43
 msgid "Organisation"
@@ -5487,8 +5578,9 @@ msgid "Street"
 msgstr "街道"
 
 #: gajim/gtk/vcard_grid.py:61
+#, fuzzy
 msgid "Extended Address"
-msgstr "扩展地址"
+msgstr "附加地址："
 
 #: gajim/gtk/vcard_grid.py:62 gajim/data/gui/vcard_information_window.ui:505
 #: gajim/data/gui/vcard_information_window.ui:1195
@@ -5503,7 +5595,7 @@ msgstr "州"
 #: gajim/gtk/vcard_grid.py:64 gajim/data/gui/vcard_information_window.ui:595
 #: gajim/data/gui/vcard_information_window.ui:1244
 msgid "Postal Code"
-msgstr "邮政编码"
+msgstr "邮政编码："
 
 #: gajim/gtk/vcard_grid.py:65 gajim/data/gui/vcard_information_window.ui:611
 #: gajim/data/gui/vcard_information_window.ui:1260
@@ -5523,12 +5615,14 @@ msgid "?Gender:Other"
 msgstr ""
 
 #: gajim/gtk/vcard_grid.py:114
+#, fuzzy
 msgid "?Gender:None"
-msgstr "?性别：无"
+msgstr "发送者： "
 
 #: gajim/gtk/vcard_grid.py:121 gajim/gtk/vcard_grid.py:428
+#, fuzzy
 msgid "Home"
-msgstr "主页"
+msgstr "主页： "
 
 #: gajim/gtk/vcard_grid.py:122 gajim/gtk/vcard_grid.py:429
 #: gajim/data/gui/vcard_information_window.ui:1452
@@ -5536,8 +5630,9 @@ msgid "Work"
 msgstr "工作"
 
 #: gajim/gtk/vcard_grid.py:598
+#, fuzzy
 msgid "YYYY-MM-DD"
-msgstr "YYYY-MM-DD"
+msgstr "格式： YYYY-MM-DD"
 
 #: gajim/gtk/adhoc.py:91
 msgid "Finish"
@@ -5589,7 +5684,7 @@ msgid "%s configuration error"
 msgstr "%s 设置错误"
 
 #: gajim/common/jingle_rtp.py:134
-#, python-format
+#, fuzzy, python-format
 msgid ""
 "Couldn’t set up %(text)s. Check your configuration.\n"
 "Pipeline:\n"
@@ -5597,11 +5692,13 @@ msgid ""
 "Error:\n"
 "%(error)s"
 msgstr ""
-"无法设置 %(text)s。检查你的配置。\n"
-"管道:\n"
-"%(pipeline)s\n"
-"错误:\n"
-"%(error)s"
+"不能设置 %s。请检查你的配置。\n"
+"\n"
+"管线： \n"
+"%s\n"
+"\n"
+"错误： \n"
+"%s"
 
 #: gajim/common/jingle_rtp.py:416
 msgid "audio input"
@@ -5664,7 +5761,7 @@ msgstr "外出"
 
 #: gajim/common/setting_values.py:325
 msgid "I’m out enjoying life."
-msgstr "我出去享受生活了。"
+msgstr "我在享受户外生活。"
 
 #: gajim/common/setting_values.py:393 gajim/common/config.py:84
 msgid ""
@@ -5690,13 +5787,13 @@ msgstr "将成对出现的 * / _ 视为可能的格式控制字符。"
 msgid ""
 "If enabled, do not remove */_ . So *abc* will be bold but with * * not "
 "removed."
-msgstr "如启用, 则不要移除 */_。这样 *abc* 将被加粗，但是* * 不会被去除。"
+msgstr "如启用， 不要移除 */_。这样 *abc* 将被加粗，但是* * 不会被去除。"
 
 #: gajim/common/setting_values.py:397 gajim/common/config.py:103
 msgid ""
 "Character to add after nickname when using nickname completion (tab) in "
 "group chat."
-msgstr "在群聊中使用昵称补全(标签)时，要在昵称后添加的字符。"
+msgstr "在群聊中使用昵称补全(Tab)时要加到昵称后的字符。"
 
 #: gajim/common/setting_values.py:398 gajim/common/config.py:125
 msgid ""
@@ -5715,8 +5812,8 @@ msgid ""
 "doc on strftime for full documentation (https://docs.python.org/3/library/"
 "time.html#time.strftime)."
 msgstr ""
-"这个选项允许您自定义对话中显示的时间戳格式。比如\"[%H:%M]\"会显示为\"[小时:分钟]\"。完整内容请参考 Python 文档关于 "
-"strftime 的内容 (https://docs.python.org/3/library/time.html#time.strftime)。"
+"这个选项允许你自定义对话中显示的时间戳格式。比如\"[%H：%M]\"会显示为\"[小时：分钟]\"。详情请参阅 Python 文档中关于 "
+"strftime 的部分：（http：//docs.python.org/lib/module-time.html）。"
 
 #: gajim/common/setting_values.py:401 gajim/common/config.py:138
 msgid "Characters that are printed before the nickname in conversations."
@@ -5743,22 +5840,22 @@ msgstr ""
 
 #: gajim/common/setting_values.py:406 gajim/common/config.py:143
 msgid "Send message on Ctrl+Enter and make a new line with Enter."
-msgstr "用 Ctrl+Enter 发送消息, Enter 开始新行。"
+msgstr "用 Ctrl+Enter 发送消息，Enter 开始新行。"
 
 #: gajim/common/setting_values.py:407 gajim/common/config.py:145
 msgid "How many lines to store for Ctrl+KeyUP (previously sent messages)."
-msgstr "Ctrl+KeyUP 快捷键组合存储的行数 (先前发送的消息）。"
+msgstr "Ctrl+KeyUP 存储多少行（先前发送的消息）。"
 
 #: gajim/common/setting_values.py:409 gajim/common/config.py:148
 #, python-format
 msgid ""
 "Either a custom URL with %%s in it (where %%s is the word/phrase) or "
 "'WIKTIONARY' (which means use Wikitionary)."
-msgstr "输入带 %%s 的自定义 URL (其中的 %%s 是单词/短语）或 'WIKTIONARY'(意为使用维基词典)。"
+msgstr "输入自定义地址， 其中应包含 %%（%% 是单词/短语）或 'WIKTIONARY' （意为维基词典）。"
 
 #: gajim/common/setting_values.py:412 gajim/common/config.py:151
 msgid "If checked, Gajim can be controlled remotely using gajim-remote."
-msgstr "如果选中, Gajim 可以被 gajim-remote 远程控制。"
+msgstr "如果选中， Gajim 可以被 gajim-remote 远程控制。"
 
 #: gajim/common/setting_values.py:413
 msgid ""
@@ -5772,7 +5869,7 @@ msgstr ""
 
 #: gajim/common/setting_values.py:415 gajim/common/config.py:154
 msgid "Ask before closing a group chat tab/window."
-msgstr "关闭聊天室标签/窗口前询问。"
+msgstr "关闭群聊标签/窗口前询问。"
 
 #: gajim/common/setting_values.py:416 gajim/common/config.py:155
 msgid ""
@@ -5784,11 +5881,11 @@ msgstr "如有可能丢失数据的聊天(聊天，私人聊天，不会被最�
 msgid ""
 "List of send hosts (comma separated) in addition to local interfaces for "
 "file transfers (in case of address translation/port forwarding)."
-msgstr "除用于文件传输的本地接口外 (在地址转换/端口转发的情况下) 的发送主机列表 (逗号分隔)。"
+msgstr "逗号分割的主机列表。在有地址翻译/端口转发的情况下， 除了本地文件传输接口， 还将向其中的主机发送文件传输请求。"
 
 #: gajim/common/setting_values.py:419 gajim/common/config.py:159
 msgid "IEC standard says KiB = 1024 bytes, KB = 1000 bytes."
-msgstr "IEC 标准规定 1 KiB = 1024 bytes(字节), 1 KB = 1000 bytes。"
+msgstr "IEC 标准规定 1 KiB = 1024 bytes(字节)， 1 KB = 1000 bytes。"
 
 #: gajim/common/setting_values.py:421 gajim/common/config.py:161
 msgid "Notify of events in the notification area."
@@ -5796,7 +5893,7 @@ msgstr "在通知区域中提示事件。"
 
 #: gajim/common/setting_values.py:422 gajim/common/config.py:166
 msgid "Show tab when only one conversation?"
-msgstr "只有一个对话时显示标签?"
+msgstr "只有一个对话时显示标签？"
 
 #: gajim/common/setting_values.py:423 gajim/common/config.py:167
 msgid "Show tabbed notebook border in chat windows?"
@@ -5804,17 +5901,17 @@ msgstr "是否在聊天窗口中显示标签式样的边框？"
 
 #: gajim/common/setting_values.py:424 gajim/common/config.py:168
 msgid "Show close button in tab?"
-msgstr "在标签上显示关闭按钮?"
+msgstr "在标签上显示关闭按钮？"
 
 #: gajim/common/setting_values.py:425 gajim/common/config.py:169
 msgid "Preview new messages in notification popup?"
-msgstr "在弹出提示中预览消息?"
+msgstr "在弹出提示中预览消息？"
 
 #: gajim/common/setting_values.py:426 gajim/common/config.py:172
 msgid ""
 "A list of words (semicolon separated) that will be highlighted in group "
 "chats."
-msgstr "将在群聊中高亮显示的单词列表 (分号分隔)。"
+msgstr "在群聊中将高亮显示的用分号隔开的单词列表。"
 
 #: gajim/common/setting_values.py:427 gajim/common/config.py:174
 msgid ""
@@ -5825,33 +5922,33 @@ msgstr ""
 #: gajim/common/setting_values.py:432 gajim/common/config.py:181
 msgid ""
 "Define the position of avatars in the contact list. Can be 'left' or 'right'."
-msgstr "定义头像在联系人列表中的位置。可以是“左”或“右”。"
+msgstr "定义联系人列表中头像的位置。可以是“左”或“右”。"
 
 #: gajim/common/setting_values.py:433 gajim/common/config.py:186
 msgid "Don't show contact list window in the system taskbar."
-msgstr "不要在系统任务栏显示联系人列表窗口。"
+msgstr "在系统任务栏中不显示联系人列表窗口。"
 
 #: gajim/common/setting_values.py:434 gajim/common/config.py:187
 msgid ""
 "If enabled, Gajim makes the window flash (the default behaviour in most "
 "Window Managers) when holding pending events."
-msgstr "如启用，当持有挂起事件时，Gajim 使窗口闪烁 (大多数窗口管理器的默认行为)。"
+msgstr "如果启用，Gajim 将在有挂起事件时使窗口闪烁（大多数窗口管理器中的默认行为）。"
 
 #: gajim/common/setting_values.py:436 gajim/common/config.py:193
 msgid "If enabled, pressing Esc closes a tab/window."
-msgstr "如启用，按 Esc 将关闭标签页/窗口。"
+msgstr "如启用， 按 Esc 键将关闭标签/窗口。"
 
 #: gajim/common/setting_values.py:437 gajim/common/config.py:194
 msgid "Hides the banner in a group chat window."
-msgstr "在群聊窗口隐藏横幅。"
+msgstr "在群聊窗口中隐藏横幅。"
 
 #: gajim/common/setting_values.py:438 gajim/common/config.py:195
 msgid "Hides the banner in a 1:1 chat window."
-msgstr "在1:1聊天窗口中隐藏横幅。"
+msgstr "在私聊窗口中隐藏横幅。"
 
 #: gajim/common/setting_values.py:439 gajim/common/config.py:196
 msgid "Hides the group chat participants list in a group chat window."
-msgstr "在群聊窗口中隐藏群组成员列表。"
+msgstr "在群聊窗口中隐藏参与者列表。"
 
 #: gajim/common/setting_values.py:440 gajim/common/config.py:197
 msgid ""
@@ -5867,7 +5964,7 @@ msgstr "当合并连续昵称时缩进。"
 msgid ""
 "Ctrl+Tab switches to the next composing tab when there are no tabs with "
 "messages pending."
-msgstr "当没有挂起消息的选项卡时，Ctrl+Tab 切换到下一个组合选项卡。"
+msgstr "当不存在有挂起消息的选项卡时，Ctrl-+Tab 切换到下一个正在编辑的标签。"
 
 #: gajim/common/setting_values.py:443 gajim/common/config.py:200
 msgid ""
@@ -5879,20 +5976,20 @@ msgstr "显示一个确认对话框来创建元联系人? 空字符串意味着�
 msgid ""
 "Show a confirmation dialog to block a contact? Empty string means never show "
 "the dialog."
-msgstr "显示屏蔽联系人的确认对话框? 空字符串意味着永不显示对话框。"
+msgstr "是否显示确认屏蔽联系人对话框？空字符串意味着从不显示对话框。"
 
 #: gajim/common/setting_values.py:445 gajim/common/config.py:202
 msgid ""
 "If enabled, you will be able to set a negative priority to your account in "
 "the Accounts window. BE CAREFUL, when you are logged in with a negative "
 "priority, you will NOT receive any message from your server."
-msgstr "如启用，您将能够在“帐户”窗口中为您的帐户设置负优先级。小心，当您以负优先级登录时，您将不会收到来自服务器的任何消息。"
+msgstr "如启用， 你可以在账户窗口中为你的账户可以设置一个负的优先级。注意！当你使用负的优先级登入时，你将不会从服务器收到任何消息。"
 
 #: gajim/common/setting_values.py:446 gajim/common/config.py:203
 msgid ""
 "If enabled, Gajim will show both the number of online and total contacts in "
 "account rows as well as in group rows."
-msgstr "如启用，Gajim 将同时在账户行和群组行中显示在线联系人和总联系人的数量。"
+msgstr "如启用，Gajim 将在帐户行和组行中显示在线联系人数量和总联系人数量。"
 
 #: gajim/common/setting_values.py:447 gajim/common/config.py:204
 msgid ""
@@ -5902,7 +5999,7 @@ msgstr "启用后，如果聊天窗口还没有打开，Gajim 将滚动并选择
 
 #: gajim/common/setting_values.py:448 gajim/common/config.py:205
 msgid "Time of inactivity needed before the change status window closes down."
-msgstr "时间, 如果在此时间内没有活动, 将改变状态窗口关闭。"
+msgstr "时间， 如果在此时间内没有活动， 将改变状态窗口关闭。"
 
 #: gajim/common/setting_values.py:449 gajim/common/config.py:206
 msgid ""
@@ -5913,19 +6010,19 @@ msgstr "在对话中最多显示的行数。最旧的那些行会被清除。"
 #: gajim/common/setting_values.py:450 gajim/common/config.py:208
 msgid ""
 "If enabled, completion in group chats will be like a shell auto-completion."
-msgstr "如启用，群聊中的完成将类似 shell 自动完成。"
+msgstr "如启用， 群聊补全会类似 shell 自动补全。"
 
 #: gajim/common/setting_values.py:451 gajim/common/config.py:217
 msgid ""
 "If enabled, Gajim will try to use a STUN server when using Jingle. The one "
 "in 'stun_server' option, or the one given by the XMPP server."
 msgstr ""
-"如启用，Gajim 在使用 Jingle 时将尝试使用 STUN 服务器。服务器可以由\"stun_server\"选项给出, 或由 XMPP "
+"如启用， Gajim 在使用 jingle 时会尝试使用 STUN 服务器。服务器可以由\"stun_server\"选项给出， 或由 XMPP "
 "服务器给出。"
 
 #: gajim/common/setting_values.py:452 gajim/common/config.py:218
 msgid "STUN server to use when using Jingle"
-msgstr "使用 Jingle 时使用的 STUN 服务器"
+msgstr "使用 jingle 时使用的 STUN 服务器"
 
 #: gajim/common/setting_values.py:453 gajim/common/config.py:220
 msgid "If enabled, Gajim will ignore incoming attention requests ('wizz')."
@@ -5955,7 +6052,7 @@ msgstr ""
 
 #: gajim/common/setting_values.py:461 gajim/common/config.py:239
 msgid "Force Bookmark 2 usage"
-msgstr "强制书签2使用"
+msgstr "强制 Bookmark 2 使用"
 
 #: gajim/common/multimedia_helpers.py:51
 msgid "Default device"
@@ -5973,12 +6070,12 @@ msgstr "自动侦测"
 #: gajim/common/multimedia_helpers.py:78 gajim/common/multimedia_helpers.py:93
 #, python-format
 msgid "ALSA: %s"
-msgstr "ALSA: %s"
+msgstr "ALSA： %s"
 
 #: gajim/common/multimedia_helpers.py:81 gajim/common/multimedia_helpers.py:95
 #, python-format
 msgid "Pulse: %s"
-msgstr "文件: %s"
+msgstr "文件： %s"
 
 #: gajim/common/multimedia_helpers.py:89
 msgid "Fake audio output"
@@ -5995,7 +6092,7 @@ msgstr ""
 #: gajim/common/multimedia_helpers.py:109
 #, python-format
 msgid "V4L2: %s"
-msgstr "V4L2: %s"
+msgstr "V4L2： %s"
 
 #: gajim/common/multimedia_helpers.py:111
 msgid "X11"
@@ -6119,7 +6216,7 @@ msgstr "访客"
 
 #: gajim/common/helpers.py:268
 msgid "?Group Chat Contact Affiliation:None"
-msgstr "?聊天室联系人阶级:None"
+msgstr "？群聊联系人阶级：None"
 
 #: gajim/common/helpers.py:271
 msgid "Owners"
@@ -6143,7 +6240,7 @@ msgstr "成员"
 
 #: gajim/common/helpers.py:320
 msgid "is paying attention to the conversation"
-msgstr "注意着与您的对话"
+msgstr "注意着与你的对话"
 
 #: gajim/common/helpers.py:322
 msgid "is doing something else"
@@ -6190,7 +6287,7 @@ msgstr[0] "%d 个未处理事件"
 
 #: gajim/common/helpers.py:828 gajim/data/gui/add_new_contact_window.ui:20
 msgid "I would like to add you to my contact list."
-msgstr "我想添加您到我的联系人列表。"
+msgstr "我想添加你到我的联系人列表"
 
 #: gajim/common/helpers.py:830
 msgid "Hello, I am $name."
@@ -6198,49 +6295,49 @@ msgstr "您好, 我是 $name。"
 
 #: gajim/common/config.py:71
 msgid "Play sound even when being busy."
-msgstr "即使在忙碌状态下也播放声音。"
+msgstr "即使在正忙时也播放声音"
 
 #: gajim/common/config.py:73
 msgid "Show only online and free for chat contacts in the contact list."
-msgstr "在联系人列表中只显示在线和有时间聊天的联系人。"
+msgstr "在联系人列表中只显示在线和有空闲聊的联系人。"
 
 #: gajim/common/config.py:76
 msgid "Time in minutes, after which your status changes to away."
-msgstr "时间, 以分钟为单位。在此时间后将状态更改为离开。"
+msgstr "时间， 以分钟为单位。在此时间后将状态更改为离开。"
 
 #: gajim/common/config.py:77
 msgid "$S (Away: Idle more than $T min)"
-msgstr "$S (离开, 闲置超过了$T分钟)"
+msgstr "$S （离开：闲置超过了 $T 分钟）"
 
 #: gajim/common/config.py:77
 msgid ""
 "$S will be replaced by current status message, $T by the 'autoawaytime' "
 "value."
-msgstr "$S 会被当前的状态信息替换, $T 会被 'autoawaytime' 值替换。"
+msgstr "$S 会被当前的状态信息替换， $T 会被 'autoawaytime' 值替换。"
 
 #: gajim/common/config.py:79
 msgid "Time in minutes, after which your status changes to not available."
-msgstr "时间, 以分钟为单位。在此时间后将状态更改为禁止。"
+msgstr "时间， 以分钟为单位。在此时间后将状态更改为禁止。"
 
 #: gajim/common/config.py:80
 msgid "$S (Not available: Idle more than $T min)"
-msgstr "$S (不可用，闲置超过了 $T 分钟)"
+msgstr "$S (不可用：因为闲置超过了 $T 分钟)"
 
 #: gajim/common/config.py:80
 msgid ""
 "$S will be replaced by current status message, $T by the 'autoxatime' value."
-msgstr "$S 会被当前的状态信息替换, $T 会被 'autoxatime' 值替换。"
+msgstr "$S 会被当前的状态信息替换， $T 会被 'autoxatime' 值替换。"
 
 #: gajim/common/config.py:83
 msgid ""
 "When to show the notification area icon. Can be 'never', 'on_event', and "
 "'always'."
-msgstr "何时显示通知区域图标。可以是'never', 'on_event' 或 'always'。"
+msgstr "何时在通知区域显示图标。可以是 'never'、 'on_event'和 'always'。"
 
 #: gajim/common/config.py:87
 msgid ""
 "List of rows (accounts and groups) that are collapsed (space separated)."
-msgstr "折叠行 (帐户和群组) 列表 (用空格分隔)。"
+msgstr "折叠的行(账户和组)的列表(空格分隔)。"
 
 #: gajim/common/config.py:94 gajim/common/config.py:335
 #: gajim/common/config.py:342
@@ -6262,19 +6359,19 @@ msgid ""
 "If enabled, Gajim quits when clicking the X button of your Window Manager. "
 "This setting is taken into account only if the notification area icon is "
 "used."
-msgstr "如启用，单击窗口管理器的 X 按钮会使 Gajam 退出。只有在使用通知区域图标时才考虑此设置。"
+msgstr "如启用， 单击窗口管理器的 X 按钮会退出 Gajim。这一设定仅当启用通知区域图标时生效。"
 
 #: gajim/common/config.py:175
 msgid ""
 "If enabled, Gajim will display the status message (if not empty) underneath "
 "the contact name in the contact list window."
-msgstr "如启用，Gajim 将在联系人列表窗口的联系人姓名下方显示状态消息 (如果不为空)。"
+msgstr "如启用， Gajim 将在联系人列表窗口中每一个联系人名字的下方显示状态信息（如果不为空）。"
 
 #: gajim/common/config.py:182
 msgid ""
 "If disabled, Gajim will no longer print status messages in chats when a "
 "contact changes their status (and/or their status message)."
-msgstr "如禁用，Gajim 将不会在联系人的状态(和/或状态信息) 变化时在聊天窗口中显示一行提示。"
+msgstr "如禁用， 当联系人改变状态(和/或状态信息)时，Gajim 将不再打印状态信息。"
 
 #: gajim/common/config.py:183
 msgid ""
@@ -6286,7 +6383,7 @@ msgstr "默认设置：在群聊中显示每一条加入或离开的状态信息
 msgid ""
 "Default Setting: Show a status message for all status changes (away, dnd, "
 "etc.) of users in a group chat."
-msgstr "默认设置：显示群组聊天中用户所有状态更改 (离开、免打扰等 )的状态消息。"
+msgstr "默认设置：显示群组聊天中用户所有状态更改 (离开、免打扰等) 的状态消息。"
 
 #: gajim/common/config.py:191
 msgid ""
@@ -6303,8 +6400,8 @@ msgstr ""
 "'always' - 所有消息都发送到一个窗口。\n"
 "'always_with_roster' - 与 'always' 类似，但消息和联系人列表在一个窗口中。\n"
 "'never' - 所有消息都打开单独的窗口。\n"
-"'peracct' - 每个账户的消息发送到一个单独的窗口。\n"
-"'pertype' - 每种类型的消息 (例如，聊天 vs 群聊) 发送到一个单独的窗口。"
+"'peracct' - 每个账户的消息发送到单独的窗口。\n"
+"'pertype' - 每种类型的消息 (例如 , 聊天 vs 群聊) 发送到一个单独的窗口。"
 
 #: gajim/common/config.py:192
 msgid ""
@@ -6318,7 +6415,7 @@ msgstr ""
 msgid ""
 "Valid URI schemes. Only schemes in this list will be accepted as 'real' URI "
 "(mailto and xmpp are handled separately)."
-msgstr "有效的 URI Scheme。只有这个列表中的 Scheme 会被接受为\"真正的\" URI。(mailto 和 xmpp 被分开处理)。"
+msgstr "有效的 URI Scheme。只有这个列表中的 Scheme 会被接受为 \"真正的\" URI。(mailto 和 xmpp 被分开处理)。"
 
 #: gajim/common/config.py:212
 msgid "Optionally fix Jingle output video framerate. Example: 10/1 or 25/2."
@@ -6342,12 +6439,12 @@ msgstr ""
 msgid ""
 "If enabled, Gajim will display an icon to show that sent messages have been "
 "received by your contact."
-msgstr "如启用，Gajim 将显示一个图标，显示发送的消息已被您的联系人接收。"
+msgstr "如启用，Gajim 将展示一个图标，显示已发送的消息已被你的联系人接收。"
 
 #: gajim/common/config.py:223
 msgid ""
 "If enabled, Gajim will use the System's Keyring to store account passwords."
-msgstr "如启用，Gajim 将使用系统的 Keyring 存储帐户密码。"
+msgstr "如启用， Gajim 将使用系统的 Keyring 存储账户密码。"
 
 #: gajim/common/config.py:225
 msgid "2: System, 1: Enabled, 0: Disabled"
@@ -6375,7 +6472,7 @@ msgstr ""
 msgid ""
 "If enabled, the contact row is colored according to the current chat state "
 "of the contact."
-msgstr "如果启用，将根据联系人的当前聊天状态对联系人行着色。"
+msgstr "启用后，联系人行会根据该联系人当前的聊天状态显示不同颜色。"
 
 #: gajim/common/config.py:230
 msgid ""
@@ -6413,11 +6510,11 @@ msgstr ""
 msgid ""
 "Priority will change automatically according to your status. Priorities are "
 "defined in 'autopriority_*' options."
-msgstr "优先级将根据您的状态自动改变。优先级由 'autopriority_*' 选项定义。"
+msgstr "优先级将根据您的状态自动改变。优先级由  'autopriority_*' 选项定义。"
 
 #: gajim/common/config.py:267
 msgid "If enabled, the last status will be restored."
-msgstr "如启用, 则恢复上次的状态。"
+msgstr "如启用， 则恢复上次的状态。"
 
 #: gajim/common/config.py:268
 msgid ""
@@ -6442,10 +6539,11 @@ msgid ""
 msgstr ""
 
 #: gajim/common/config.py:285
+#, fuzzy
 msgid ""
 "If enabled, Gajim will use your IP and proxies defined in "
 "'file_transfer_proxies' option for file transfers."
-msgstr "如启用，Gajim 会使用您在 file_transfer_proxies 选项中定义的 IP 和代理进行文件传输。"
+msgstr "如果选中， Gajim 会使用你在 file_transfer_proxies 选项中定义的 IP 和代理进行文件传输。"
 
 #: gajim/common/config.py:286
 msgid ""
@@ -6454,27 +6552,31 @@ msgid ""
 msgstr ""
 
 #: gajim/common/config.py:298
+#, fuzzy
 msgid "If enabled, Gajim will answer to message receipt requests."
-msgstr "如启用，Gajim 将回答消息接收请求。"
+msgstr "如果选中， Gajim 在你发送的消息被你的联系人接收后不会显示图标"
 
 #: gajim/common/config.py:303
+#, fuzzy
 msgid ""
 "Allow Gajim to send information about the operating system you are running."
-msgstr "允许 Gajim 发送关于您正运行的操作系统的信息。"
+msgstr "如果选定， Gajim 会允许他人侦测到你所使用的操作系统"
 
 #: gajim/common/config.py:304
 msgid "Allow Gajim to send your local time."
-msgstr "允许Gajim发送您的本地时间。"
+msgstr "允许Gajim发送你的本地时间。"
 
 #: gajim/common/config.py:307
+#, fuzzy
 msgid "Message that is sent to contacts you want to add."
-msgstr "发送到要添加的联系人的消息。"
+msgstr "向你希望添加的联系人发送的消息"
 
 #: gajim/common/config.py:308
+#, fuzzy
 msgid ""
 "If enabled, Gajim will send your local IP so your contact can connect to "
 "your machine for file transfers."
-msgstr "如启用，Gajim 将发送您的本地 IP，以便您的联系人可以连接到您的机器进行文件传输。"
+msgstr "如果选中， Gajim 会使用你在 file_transfer_proxies 选项中定义的 IP 和代理进行文件传输。"
 
 #: gajim/common/config.py:309
 msgid ""
@@ -6493,10 +6595,11 @@ msgid "Allow certificate verification with POSH."
 msgstr "允许用 POSH 进行证书验证。"
 
 #: gajim/common/config.py:336
+#, fuzzy
 msgid ""
 "Chat state notifications that are sent to contacts. Possible values: 'all', "
 "'composing_only', 'disabled'"
-msgstr "发送给联系人的聊天状态通知。可能的值：'all'、 'composing_only'、 'disabled'"
+msgstr "发送聊天状态通知。可以是全部， 仅正在编辑， 禁用中的一个。"
 
 #: gajim/common/config.py:339
 msgid "The currently active encryption for that contact."
@@ -6508,14 +6611,16 @@ msgid ""
 msgstr ""
 
 #: gajim/common/config.py:344
+#, fuzzy
 msgid ""
 "Show a status message for all status changes (away, dnd, etc.) of users in a "
 "group chat."
-msgstr "显示群聊中所有用户状态更改 (离开、免打扰等) 的状态消息。"
+msgstr "无法加入群聊"
 
 #: gajim/common/config.py:345
+#, fuzzy
 msgid "Show a status message for every join or leave in a group chat."
-msgstr "显示群聊中每一个加入或离开的状态信息。"
+msgstr "无法加入群聊"
 
 #: gajim/common/config.py:346
 msgid ""
@@ -6530,10 +6635,11 @@ msgid ""
 msgstr ""
 
 #: gajim/common/config.py:348
+#, fuzzy
 msgid ""
 "Chat state notifications that are sent to the group chat. Possible values: "
 "'all', 'composing_only' or 'disabled'."
-msgstr "发送到群聊的聊天状态通知。可能的值： 'all'、 'composing_only' 或 'disabled'。"
+msgstr "发送聊天状态通知。可以是全部， 仅正在编辑， 禁用中的一个。"
 
 #: gajim/common/config.py:351
 msgid ""
@@ -6567,10 +6673,11 @@ msgid "I'm out enjoying life."
 msgstr "我正在享受户外生活。"
 
 #: gajim/common/config.py:373
+#, fuzzy
 msgid ""
 "Sound to play when a group chat message contains one of the words in "
 "'muc_highlight_words' or your nickname is mentioned."
-msgstr "当群聊消息包含 'muc_highlight_words' 中的一个单词或你的昵称被提到时播放的声音。"
+msgstr "当收到的群聊的消息包含muc_highlight_words内的词或你的昵称时播放的声音。"
 
 #: gajim/common/config.py:374
 msgid "Sound to play when any group chat message arrives."
@@ -6592,7 +6699,7 @@ msgstr ""
 
 #: gajim/common/exceptions.py:59
 msgid "Service not available: Gajim is not running, or remote_control is False"
-msgstr "服务不可用: Gajim 不在运行, 或者 remote_control 为否"
+msgstr "服务不可用： Gajim 不在运行， 或者 remote_control 为否"
 
 #: gajim/common/exceptions.py:81
 #, python-format
@@ -6615,7 +6722,7 @@ msgstr ""
 #: gajim/common/optparser.py:54
 #, python-format
 msgid "Error: cannot open %s for reading"
-msgstr "错误: 无法按读打开文件 %s"
+msgstr "错误： 无法按读打开文件 %s"
 
 #: gajim/common/configpaths.py:84
 #, python-format
@@ -6647,12 +6754,14 @@ msgid "?Group chat description:Project discussion"
 msgstr ""
 
 #: gajim/common/const.py:289
+#, fuzzy
 msgid "?Group chat address:team"
-msgstr "?群聊地址：团队"
+msgstr "群聊支持"
 
 #: gajim/common/const.py:290
+#, fuzzy
 msgid "?Group chat name:Family"
-msgstr "?群聊名称：家庭"
+msgstr "群聊突出显示："
 
 #: gajim/common/const.py:291
 msgid "?Group chat description:Spring gathering"
@@ -6663,16 +6772,18 @@ msgid "?Group chat address:family"
 msgstr ""
 
 #: gajim/common/const.py:293
+#, fuzzy
 msgid "?Group chat name:Vacation"
-msgstr "?群聊名称：度假"
+msgstr "群聊邀请"
 
 #: gajim/common/const.py:294
 msgid "?Group chat description:Trip planning"
 msgstr ""
 
 #: gajim/common/const.py:295
+#, fuzzy
 msgid "?Group chat address:vacation"
-msgstr "?群聊地址：度假"
+msgstr "群聊邀请"
 
 #: gajim/common/const.py:296
 msgid "?Group chat name:Repairs"
@@ -6683,20 +6794,23 @@ msgid "?Group chat description:Local help group"
 msgstr ""
 
 #: gajim/common/const.py:298
+#, fuzzy
 msgid "?Group chat address:repairs"
-msgstr "?群聊地址：修理"
+msgstr "群聊支持"
 
 #: gajim/common/const.py:299
 msgid "?Group chat name:News"
 msgstr "?群聊名称：新闻"
 
 #: gajim/common/const.py:300
+#, fuzzy
 msgid "?Group chat description:Local news and reports"
-msgstr "?群聊描述：本地新闻和报告"
+msgstr "群聊创建是受限的。"
 
 #: gajim/common/const.py:301
+#, fuzzy
 msgid "?Group chat address:news"
-msgstr "?群聊地址：新闻"
+msgstr "新群聊"
 
 #: gajim/common/const.py:306
 msgid "Remote server not found"
@@ -6708,16 +6822,18 @@ msgstr ""
 
 #: gajim/common/const.py:308 gajim/common/const.py:309
 #: gajim/common/const.py:310
+#, fuzzy
 msgid "Address does not belong to a group chat server"
-msgstr "地址不属于群聊服务器"
+msgstr "%s 不是一个群聊服务器"
 
 #: gajim/common/const.py:311
 msgid "Group chat already exists"
 msgstr "群聊已经存在"
 
 #: gajim/common/const.py:312
+#, fuzzy
 msgid "Group chat does not exist"
-msgstr "群聊不存在"
+msgstr "群聊 <b>%s</b> 不存在。"
 
 #: gajim/common/const.py:313
 msgid "Group chat is closed"
@@ -7442,7 +7558,7 @@ msgstr ""
 
 #: gajim/common/const.py:530
 msgid "room"
-msgstr "聊天室"
+msgstr "群聊"
 
 #: gajim/common/const.py:531
 msgid "speed"
@@ -7510,19 +7626,19 @@ msgstr "证书吊销列表已过期"
 
 #: gajim/common/const.py:551
 msgid "Format error in certificate's notBefore field"
-msgstr "格式错误, 在证书的'不早于'字段"
+msgstr "格式错误， 在证书的'不早于'字段"
 
 #: gajim/common/const.py:552
 msgid "Format error in certificate's notAfter field"
-msgstr "格式错误, 在证书的'不迟于'字段"
+msgstr "格式错误， 在证书的'不迟于'字段"
 
 #: gajim/common/const.py:553
 msgid "Format error in CRL's lastUpdate field"
-msgstr "格式错误, 在证书吊销列表的'最后更新'字段"
+msgstr "格式错误， 在证书吊销列表的'最后更新'字段"
 
 #: gajim/common/const.py:554
 msgid "Format error in CRL's nextUpdate field"
-msgstr "格式错误, 在证书吊销列表的'下次更新'字段"
+msgstr "格式错误， 在证书吊销列表的'下次更新'字段"
 
 #: gajim/common/const.py:555
 msgid "Out of memory"
@@ -7534,7 +7650,7 @@ msgstr "自签名的证书"
 
 #: gajim/common/const.py:557
 msgid "Self signed certificate in certificate chain"
-msgstr "自签名的证书, 在证书链中"
+msgstr "自签名的证书， 在证书链中"
 
 #: gajim/common/const.py:558
 msgid "Unable to get local issuer certificate"
@@ -7613,8 +7729,9 @@ msgid "The certificate’s activation time is in the future"
 msgstr ""
 
 #: gajim/common/const.py:898
+#, fuzzy
 msgid "Unknown validation error"
-msgstr "未知的验证错误"
+msgstr "未知的 SSL 错误： %d"
 
 #: gajim/common/const.py:899
 msgid "The certificate has expired"
@@ -7709,16 +7826,16 @@ msgstr "请检查 avahi-daemon 是否正在运行。"
 
 #: gajim/common/zeroconf/connection_zeroconf.py:404
 msgid "Your message could not be sent."
-msgstr "您的消息未能被发送。"
+msgstr "你的消息未能被发送。"
 
 #: gajim/common/zeroconf/connection_zeroconf.py:419
 msgid "Contact is offline. Your message could not be sent."
-msgstr "联系人离线。您的消息未能被发送。"
+msgstr "联系人离线。你的消息未能被发送。"
 
 #: gajim/common/zeroconf/connection_zeroconf.py:441
 msgid ""
 "Connection to host could not be established: Timeout while sending data."
-msgstr "无法建立到主机的连接: 发送数据超时。"
+msgstr "无法建立到主机的连接： 发送数据超时。"
 
 #: gajim/common/dbus/logind.py:73
 msgid "Machine is going to sleep"
@@ -7762,7 +7879,7 @@ msgstr "离线 - 未连接"
 
 #: gajim/common/modules/adhoc_commands.py:131
 msgid "Presence description:"
-msgstr "状态描述:"
+msgstr "状态描述： "
 
 #: gajim/common/modules/adhoc_commands.py:170
 msgid "The status has been changed."
@@ -7770,16 +7887,16 @@ msgstr "状态发生了变化。"
 
 #: gajim/common/modules/presence.py:265
 msgid "I would like to add you to my roster."
-msgstr "我想将您添加到我的联系人列表。"
+msgstr "我想将你添加到我的联系人列表。"
 
 #: gajim/common/modules/roster_item_exchange.py:103
-#, python-format
+#, fuzzy, python-format
 msgid "Sent contact: \"%(jid)s\" (%(name)s)"
-msgstr "已发送联系人：\"%(jid)s\" (%(name)s)"
+msgstr "已发送联系人： \"%s\" (%s)"
 
 #: gajim/common/modules/roster_item_exchange.py:107
 msgid "Sent contacts:"
-msgstr "已发送联系人:"
+msgstr "已发送联系人： "
 
 #: gajim/common/modules/httpupload.py:99
 msgid "File is empty"
@@ -7867,24 +7984,29 @@ msgid "Unable to properly remove the plugin"
 msgstr ""
 
 #: gajim/plugins/gui.py:287
+#, fuzzy
 msgid "Overwrite Plugin?"
-msgstr "覆盖插件？"
+msgstr "覆盖状态信息？"
 
 #: gajim/plugins/gui.py:289
+#, fuzzy
 msgid "Do you want to overwrite the currently installed version?"
-msgstr "你想不想覆盖当前安装的版本？"
+msgstr "你是否接受邀请？"
 
 #: gajim/plugins/gui.py:317 gajim/data/gui/groupchat_config.ui:258
+#, fuzzy
 msgid "Configuration"
-msgstr "配置"
+msgstr "群聊设置"
 
 #: gajim/data/gui/groupchat_nick_chooser.ui:47
+#, fuzzy
 msgid "Join Group Chat as…"
-msgstr "加入群聊，身份为…"
+msgstr "加入群聊"
 
 #: gajim/data/gui/groupchat_nick_chooser.ui:66
+#, fuzzy
 msgid "Your Nickname"
-msgstr "您的昵称"
+msgstr "你的昵称： "
 
 #: gajim/data/gui/groupchat_control.ui:36
 msgid "Drop Files or Contacts"
@@ -7949,20 +8071,23 @@ msgid "Enter Password"
 msgstr "输入密码"
 
 #: gajim/data/gui/groupchat_control.ui:1081
+#, fuzzy
 msgid "_Forget Group Chat"
-msgstr "忘记群聊 (_F)"
+msgstr "离开群聊"
 
 #: gajim/data/gui/groupchat_control.ui:1085
+#, fuzzy
 msgid "Gajim will not try to join this group chat again"
-msgstr "Gajim 不会再试着加入这个群聊"
+msgstr "如果选定， Gajim 会在启动时加入此群聊"
 
 #: gajim/data/gui/groupchat_control.ui:1102
 msgid "T_ry Again"
 msgstr "再试一次 (_r)"
 
 #: gajim/data/gui/groupchat_control.ui:1156
+#, fuzzy
 msgid "An Error Occurred"
-msgstr "发生了一个错误"
+msgstr "<b>发生了一个错误： </b>"
 
 #: gajim/data/gui/groupchat_control.ui:1221
 msgid "_Try Again"
@@ -7987,8 +8112,9 @@ msgstr ""
 
 #: gajim/data/gui/groupchat_control.ui:1482
 #: gajim/data/gui/groupchat_control.ui:1608
+#, fuzzy
 msgid "Reason (optional)"
-msgstr "原因 (可选)"
+msgstr "你也可以输入一个可选的替代地点： "
 
 #: gajim/data/gui/groupchat_control.ui:1524
 msgid "Ban Participant"
@@ -7999,16 +8125,18 @@ msgid "_Ban"
 msgstr "封禁(_B)"
 
 #: gajim/data/gui/groupchat_control.ui:1650
+#, fuzzy
 msgid "Destroy This Chat"
-msgstr "摧毁此聊天"
+msgstr "新群聊"
 
 #: gajim/data/gui/groupchat_control.ui:1688
 msgid "_Destroy"
 msgstr "销毁 (_D)"
 
 #: gajim/data/gui/groupchat_control.ui:1722
+#, fuzzy
 msgid "Alternate venue (optional)..."
-msgstr "替代地点 （可选）…"
+msgstr "你也可以输入一个可选的替代地点： "
 
 #: gajim/data/gui/groupchat_control.ui:1739
 msgid "Reason (optional)..."
@@ -8023,8 +8151,9 @@ msgid "Where participants should go"
 msgstr ""
 
 #: gajim/data/gui/groupchat_control.ui:1808
+#, fuzzy
 msgid "Rename This Chat"
-msgstr "重命名这个聊天"
+msgstr "离开群聊"
 
 #: gajim/data/gui/groupchat_control.ui:1935
 msgid "_Invite"
@@ -8056,11 +8185,12 @@ msgstr "文件传输列表"
 
 #: gajim/data/gui/filetransfers.ui:132
 msgid "A list of active, completed and stopped file transfers"
-msgstr "正在传输, 传输完成和停止传输的文件列表"
+msgstr "正在传输， 传输完成和停止传输的文件列表"
 
 #: gajim/data/gui/filetransfers.ui:154
+#, fuzzy
 msgid "Remove completed, cancelled and failed file transfers from the list"
-msgstr "从列表中删除已完成、已取消和失败的文件传输"
+msgstr "从列表移除已完成， 已取消和失败的文件传输"
 
 #: gajim/data/gui/filetransfers.ui:167
 msgid "Pause or resume file transfer"
@@ -8071,8 +8201,9 @@ msgid "Cancel the selected file transfer and remove incomplete files"
 msgstr "取消选定文件传输并删除不完整文件"
 
 #: gajim/data/gui/filetransfers.ui:207
+#, fuzzy
 msgid "Shows a list of file transfers between you and your contacts"
-msgstr "显示您与他人之间进行的文件传输列表"
+msgstr "显示你与他人进行的传输文件列表"
 
 #: gajim/data/gui/add_new_contact_window.ui:76
 msgid "_XMPP Address"
@@ -8144,8 +8275,9 @@ msgid "_Port"
 msgstr "端口(_P)"
 
 #: gajim/data/gui/account_wizard.ui:46
+#, fuzzy
 msgid "_Hostname"
-msgstr "主机名(_H)"
+msgstr "主机名(_H)： "
 
 #: gajim/data/gui/account_wizard.ui:62 gajim/data/gui/account_wizard.ui:689
 #: gajim/data/gui/manage_proxies.ui:223
@@ -8153,8 +8285,9 @@ msgid "example.org"
 msgstr ""
 
 #: gajim/data/gui/account_wizard.ui:75
+#, fuzzy
 msgid "Prox_y"
-msgstr "代理服务器(_Y)"
+msgstr "代理服务器(_Y)： "
 
 #: gajim/data/gui/account_wizard.ui:110
 msgid "Manage Proxies..."
@@ -8165,16 +8298,18 @@ msgid "Advanced Settings"
 msgstr "高级设置"
 
 #: gajim/data/gui/account_wizard.ui:163 gajim/data/gui/manage_proxies.ui:290
+#, fuzzy
 msgid "_Type"
-msgstr "类型(_T)"
+msgstr "类型(_T)： "
 
 #: gajim/data/gui/account_wizard.ui:203
 msgid "Welcome"
 msgstr ""
 
 #: gajim/data/gui/account_wizard.ui:219
+#, fuzzy
 msgid "Please enter your credentials or Sign Up"
-msgstr "请输入你的凭据或注册账户"
+msgstr "请用你想要的名字新建一个主题。"
 
 #: gajim/data/gui/account_wizard.ui:237
 msgid "Your XMPP address (e.g. user@example.org)"
@@ -8290,8 +8425,9 @@ msgid "_Start / Join Chat…"
 msgstr "开始(_S)/加入聊天…"
 
 #: gajim/data/gui/application_menu.ui:13
+#, fuzzy
 msgid "Create _Group Chat…"
-msgstr "创建群聊 (_G)…"
+msgstr "离开群聊"
 
 #: gajim/data/gui/application_menu.ui:18
 msgid "_History Manager"
@@ -8395,17 +8531,20 @@ msgid "<Description>"
 msgstr "<描述>"
 
 #: gajim/data/gui/plugins_window.ui:239
+#, fuzzy
 msgid "Version"
-msgstr "版本"
+msgstr "版本： "
 
 #: gajim/data/gui/plugins_window.ui:271
+#, fuzzy
 msgid "Authors"
-msgstr "作者"
+msgstr "作者： "
 
 #: gajim/data/gui/plugins_window.ui:304
 #: gajim/data/gui/vcard_information_window.ui:688
+#, fuzzy
 msgid "Homepage"
-msgstr "主页"
+msgstr "主页： "
 
 #: gajim/data/gui/plugins_window.ui:319
 msgid "<empty>"
@@ -8427,7 +8566,7 @@ msgstr "同步联系人"
 
 #: gajim/data/gui/synchronise_select_account_dialog.ui:68
 msgid "Select the account with which you want to synchronise"
-msgstr "选择您想要与之同步的账户"
+msgstr "选择你想要与之同步的账户"
 
 #: gajim/data/gui/groupchat_creation.ui:27
 msgid "Public or Private?"
@@ -8445,8 +8584,9 @@ msgstr ""
 
 #: gajim/data/gui/groupchat_creation.ui:105
 #: gajim/data/gui/manage_proxies.ui:307
+#, fuzzy
 msgid "_Name"
-msgstr "名称(_N)"
+msgstr "名称(_N)： "
 
 #: gajim/data/gui/groupchat_creation.ui:122
 msgid "_Description"
@@ -8458,8 +8598,9 @@ msgstr ""
 
 #: gajim/data/gui/groupchat_creation.ui:227
 #: gajim/data/gui/service_discovery_window.ui:107
+#, fuzzy
 msgid "_Address"
-msgstr "地址(_A)"
+msgstr "地址(_A)："
 
 #: gajim/data/gui/groupchat_creation.ui:278
 msgid "_Account"
@@ -8482,8 +8623,9 @@ msgid "Remove your profile picture"
 msgstr ""
 
 #: gajim/data/gui/profile.ui:198
+#, fuzzy
 msgid "Change your profile picture"
-msgstr "更改您的个人资料图片"
+msgstr "更改你的昵称(Ctrl+N)"
 
 #: gajim/data/gui/profile.ui:229
 msgid ""
@@ -8491,8 +8633,9 @@ msgid ""
 msgstr ""
 
 #: gajim/data/gui/profile.ui:298
+#, fuzzy
 msgid "Add Entry"
-msgstr "添加条目"
+msgstr "Entry："
 
 #: gajim/data/gui/profile.ui:410
 msgid "Update"
@@ -8509,8 +8652,9 @@ msgid "SOCKS5"
 msgstr "SOCKS5"
 
 #: gajim/data/gui/manage_proxies.ui:65
+#, fuzzy
 msgid "Add Proxy"
-msgstr "添加代理服务器"
+msgstr "代理服务器(_Y)： "
 
 #: gajim/data/gui/manage_proxies.ui:79
 msgid "Remove Proxy"
@@ -8525,25 +8669,27 @@ msgid "Use proxy auth_entication"
 msgstr "代理服务器需要认证"
 
 #: gajim/data/gui/manage_proxies.ui:176
+#, fuzzy
 msgid "_Username"
-msgstr "用户名(_U)"
+msgstr "用户名(_U)： "
 
 #: gajim/data/gui/manage_proxies.ui:237
+#, fuzzy
 msgid "_Host"
-msgstr "主机名(_H)"
+msgstr "主机名(_H)： "
 
 #: gajim/data/gui/zeroconf_information_window.ui:54
 msgid "Local jid:"
-msgstr "本地 JID:"
+msgstr "本地 JID： "
 
 #: gajim/data/gui/zeroconf_information_window.ui:67
 #: gajim/data/gui/tooltip_roster_contact.ui:18
 msgid "Resource:"
-msgstr "资源:"
+msgstr "资源： "
 
 #: gajim/data/gui/zeroconf_information_window.ui:80
 msgid "Status:"
-msgstr "状态:"
+msgstr "状态： "
 
 #: gajim/data/gui/zeroconf_information_window.ui:89
 msgid "_Store conversation history"
@@ -8557,19 +8703,20 @@ msgstr "联系人"
 
 #: gajim/data/gui/zeroconf_information_window.ui:233
 msgid "First Name:"
-msgstr "名字:"
+msgstr "名： "
 
 #: gajim/data/gui/zeroconf_information_window.ui:246
 msgid "Last Name:"
-msgstr "姓氏:"
+msgstr "姓： "
 
 #: gajim/data/gui/zeroconf_information_window.ui:259
+#, fuzzy
 msgid "XMPP Address:"
-msgstr "XMPP 地址："
+msgstr "AIM 地址： "
 
 #: gajim/data/gui/zeroconf_information_window.ui:272
 msgid "E-Mail:"
-msgstr "电子邮箱:"
+msgstr "E-Mail ： "
 
 #: gajim/data/gui/zeroconf_information_window.ui:353
 msgid "Personal"
@@ -8607,8 +8754,9 @@ msgid ""
 msgstr ""
 
 #: gajim/data/gui/start_chat_dialog.ui:125
+#, fuzzy
 msgid "Global Group Chat Search"
-msgstr "全局群聊搜索"
+msgstr "加入群聊"
 
 #: gajim/data/gui/start_chat_dialog.ui:268
 #: gajim/data/gui/start_chat_dialog.ui:345
@@ -8671,8 +8819,9 @@ msgid "Contact List"
 msgstr "联系人列表"
 
 #: gajim/data/gui/shortcuts_window.ui:24
+#, fuzzy
 msgid "Create new group chat"
-msgstr "创建新群聊"
+msgstr "离开群聊"
 
 #: gajim/data/gui/shortcuts_window.ui:45
 msgid "File transfers"
@@ -8743,12 +8892,14 @@ msgid "Complete a command or a nickname"
 msgstr "完成一条命令或一个昵称"
 
 #: gajim/data/gui/shortcuts_window.ui:175
+#, fuzzy
 msgid "Previously sent message"
-msgstr "先前发送的消息"
+msgstr "预设的消息： "
 
 #: gajim/data/gui/shortcuts_window.ui:182
+#, fuzzy
 msgid "Next sent messages"
-msgstr "下条发送的消息"
+msgstr "预设的消息： "
 
 #: gajim/data/gui/shortcuts_window.ui:189
 msgid "Quote previous message"
@@ -8763,8 +8914,9 @@ msgid "Clear message entry"
 msgstr "清除消息条目"
 
 #: gajim/data/gui/shortcuts_window.ui:211
+#, fuzzy
 msgid "Recent history"
-msgstr "最近历史"
+msgstr "最近： "
 
 #: gajim/data/gui/shortcuts_window.ui:216
 msgid "Scroll up"
@@ -9166,8 +9318,9 @@ msgid "Sounds"
 msgstr "声音"
 
 #: gajim/data/gui/preferences.ui:303
+#, fuzzy
 msgid "Ask For Status Message on…"
-msgstr "询问状态信息，当我…"
+msgstr "询问状态信息， 当我： "
 
 #: gajim/data/gui/preferences.ui:331
 msgid "Automatic Status Change"
@@ -9234,28 +9387,32 @@ msgid "Server Uptime"
 msgstr "服务器运行时间"
 
 #: gajim/data/gui/server_info.ui:109
+#, fuzzy
 msgid "Contact Addresses"
-msgstr "联系人地址"
+msgstr "联系人消息： "
 
 #: gajim/data/gui/server_info.ui:124
 msgid "No contact addresses published for this server."
 msgstr ""
 
 #: gajim/data/gui/server_info.ui:177
+#, fuzzy
 msgid "Proxy Type"
-msgstr "代理类型"
+msgstr "代理服务器(_Y)： "
 
 #: gajim/data/gui/server_info.ui:192
+#, fuzzy
 msgid "No proxy used"
-msgstr "未使用代理"
+msgstr "代理服务器(_Y)： "
 
 #: gajim/data/gui/server_info.ui:202
 msgid "View _Certificate"
 msgstr "查看证书 (_C)"
 
 #: gajim/data/gui/server_info.ui:222
+#, fuzzy
 msgid "Proxy Host"
-msgstr "代理服务器主机"
+msgstr "代理服务器地址(_H)： "
 
 #: gajim/data/gui/server_info.ui:421
 msgid "Copy info to clipboard"
@@ -9277,8 +9434,9 @@ msgid "Organizational Unit (OU)"
 msgstr ""
 
 #: gajim/data/gui/certificate_dialog.ui:153
+#, fuzzy
 msgid "Serial Number"
-msgstr "序列号"
+msgstr "GG 号码： "
 
 #: gajim/data/gui/certificate_dialog.ui:275
 msgid "Issued on"
@@ -9362,6 +9520,7 @@ msgid "Gajim History Logs Manager"
 msgstr "Gajim 历史记录管理器"
 
 #: gajim/data/gui/history_manager.ui:104
+#, fuzzy
 msgid ""
 "This history manager is not intended for viewing chat history. If you are "
 "looking for such functionality, please use the history window instead.\n"
@@ -9369,9 +9528,9 @@ msgid ""
 "You can use this program to delete or export history. Either select logs "
 "from the left or search the database."
 msgstr ""
-"这个历史记录管理器并非为了查看聊天历史而设计。如果您需要这样的功能，请使用历史窗口。\n"
+"这个历史记录管理器并非为了浏览历史记录而设计。如果你需要浏览历史记录， 请使用历史窗口。\n"
 "\n"
-"您可以使用此程序删除或导出历史记录。从左侧选择日志或搜索数据库。"
+"使用这个程序来删除或导出历史记录。你可以在左侧进行选择且/或在下方进行搜索。"
 
 #: gajim/data/gui/history_manager.ui:120
 msgid ""
@@ -9379,9 +9538,8 @@ msgid ""
 "If you plan to do massive deletions, please make sure Gajim is not running. "
 "Generally avoid deletions with contacts you currently chat with."
 msgstr ""
-"<b>警告: </b>\n"
-"如果您要进行大量的删除, 请确认 Gajim 不再运行。通常, 如果您正在与某个联系人聊"
-"天, 请不要删除与他的聊天记录。"
+"<b>警告： </b>\n"
+"如果你要进行大量的删除， 请确认 Gajim 不再运行。通常， 如果你正在与某个联系人聊天， 请不要删除与他的聊天记录。"
 
 #: gajim/data/gui/history_manager.ui:211
 msgid "Search database..."
@@ -9406,8 +9564,9 @@ msgid "Search contacts..."
 msgstr "搜索联系人…"
 
 #: gajim/data/gui/groupchat_invite.ui:223
+#, fuzzy
 msgid "Click on contacts you would like to invite to this group chat."
-msgstr "点击你想要邀请到这个群聊里的联系人。"
+msgstr "%(jid)s 已经被邀请加入该群聊"
 
 #: gajim/data/gui/service_discovery_window.ui:148
 msgid "Go"
@@ -9454,16 +9613,18 @@ msgid "Topic"
 msgstr ""
 
 #: gajim/data/gui/groupchat_info_scrolled.ui:64
+#, fuzzy
 msgid "Author"
-msgstr "作者"
+msgstr "作者： "
 
 #: gajim/data/gui/groupchat_info_scrolled.ui:137
 msgid "Discussion Logs"
 msgstr ""
 
 #: gajim/data/gui/groupchat_info_scrolled.ui:199
+#, fuzzy
 msgid "Group Chat Language"
-msgstr "群聊语言"
+msgstr "群聊邀请"
 
 #: gajim/data/gui/groupchat_info_scrolled.ui:303
 msgid "Copy Address"
@@ -9499,9 +9660,10 @@ msgstr "同步: 选择联系人"
 
 #: gajim/data/gui/synchronise_select_contacts_dialog.ui:67
 msgid "Select the contacts you want to synchronise"
-msgstr "选择您想要同步的联系人"
+msgstr "选择你想要同步的联系人"
 
 #: gajim/data/gui/groupchat_config.ui:51
+#, fuzzy
 msgid ""
 "<b>XMPP Address</b>\n"
 "&lt;user@domain/resource&gt; (only that resource matches)\n"
@@ -9510,11 +9672,11 @@ msgid ""
 "&lt;domain&gt; (the domain itself matches, as does any user@domain or domain/"
 "resource)\n"
 msgstr ""
-"<b>XMPP 地址</b>\n"
+"<b>Jabber-ID </b>\n"
 "&lt;user@domain/resource &gt;(只有这个资源匹配)\n"
 "&lt;user@domain&gt;(任何资源均匹配)\n"
 "&lt;domain/resource&gt; (只有这个资源匹配)\n"
-"&lt;domain&gt;(域名本身匹配, 任何user@domain或者domain/resource也匹配)\n"
+"&lt;domain&gt;(域名本身匹配， 任何user@domain或者domain/resource或者包含一个子域名的地址也匹配)。\n"
 
 #: gajim/data/gui/groupchat_config.ui:126
 #: gajim/data/gui/groupchat_config.ui:149
@@ -9608,8 +9770,9 @@ msgid "Files to send"
 msgstr "要发送的文件"
 
 #: gajim/data/gui/filetransfers_send_file_dialog.ui:133
+#, fuzzy
 msgid "Add Files"
-msgstr "添加文件"
+msgstr "文件： "
 
 #: gajim/data/gui/filetransfers_send_file_dialog.ui:147
 msgid "Remove Files"
@@ -9629,19 +9792,21 @@ msgstr "活动:"
 
 #: gajim/data/gui/tooltip_roster_contact.ui:115
 msgid "Tune:"
-msgstr "音乐:"
+msgstr "音乐："
 
 #: gajim/data/gui/tooltip_roster_contact.ui:128
 msgid "Location:"
 msgstr "位置："
 
 #: gajim/data/gui/tooltip_roster_contact.ui:193
+#, fuzzy
 msgid "Subscription:"
-msgstr "订阅："
+msgstr "认证： "
 
 #: gajim/data/gui/advanced_configuration.ui:15
+#, fuzzy
 msgid "A restart may be required for some settings to take effect"
-msgstr "您可能需要重新启动以使某些设置生效"
+msgstr "注意：你必须重新启动 gajim 以使某些设置生效"
 
 #: gajim/data/gui/advanced_configuration.ui:35
 msgid "Type to search for values..."
@@ -9692,8 +9857,11 @@ msgid "<error>"
 msgstr "<错误>"
 
 #: gajim/data/gui/ssl_error_dialog.ui:74
+#, fuzzy
 msgid "Add this certificate to the list of _trusted certificates"
-msgstr "添加此证书到受信任的证书列表 (_t)"
+msgstr ""
+"将这个证书添加到可信任证书列表。\n"
+"这个证书的 SHA1 指纹信息： \n"
 
 #: gajim/data/gui/ssl_error_dialog.ui:104
 msgid "_View Certificate"
@@ -9821,11 +9989,12 @@ msgstr ""
 
 #: data/org.gajim.Gajim.appdata.xml.in:49
 msgid "Group chat support"
-msgstr "聊天室支持"
+msgstr "群聊支持"
 
 #: data/org.gajim.Gajim.appdata.xml.in:53
+#, fuzzy
 msgid "Chat history"
-msgstr "聊天历史"
+msgstr "最近： "
 
 #: data/org.gajim.Gajim.appdata.xml.in:57
 msgid "Plugin manager"
