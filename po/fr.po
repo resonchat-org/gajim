@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2021-01-01 17:44+0100\n"
-"PO-Revision-Date: 2021-04-21 18:38+0000\n"
+"PO-Revision-Date: 2022-01-18 22:48+0000\n"
 "Last-Translator: pitchum <pitchum@gramaton.org>\n"
 "Language-Team: French <https://translate.gajim.org/projects/gajim/1-3/fr/>\n"
 "Language: fr\n"
@@ -29,7 +29,7 @@ msgstr "Afficher ce message d'aide et quitter"
 
 #: gajim/history_manager.py:83
 msgid "Choose folder for logfile"
-msgstr "Indiquer un répertoire pour le fichier de log"
+msgstr "Choisir le dossier pour le fichier journal"
 
 #: gajim/history_manager.py:113
 msgid "Cannot find history logs database"
@@ -6676,9 +6676,9 @@ msgid ""
 "Chat state notifications that are sent to contacts. Possible values: all, "
 "composing_only, disabled"
 msgstr ""
-"Notifications d'état qui sont envoyées aux contacts. Peut être : \"tous\" "
-"(all), \"seulement en train d'écrire\" (composing_only) ou \"désactivé\" "
-"(disabled)"
+"Notifications d'état qui sont envoyées aux contacts. Peut être : \"all\" "
+"(tous), \"composing_only\" (seulement en train d'écrire) ou \"disabled\" "
+"(désactivé)"
 
 #: gajim/common/config.py:233
 msgid ""
@@ -6686,8 +6686,8 @@ msgid ""
 "'all', 'composing_only', 'disabled'"
 msgstr ""
 "Notifications d'état qui sont envoyées au salon de discussion. Peut être : "
-"\"tous\" (all), \"seulement en train d'écrire\" (composing_only) ou "
-"\"désactivé\" (disabled)"
+"\"all\" (tous), \"composing_only\" (seulement en train d'écrire) ou "
+"\"disabled\" (désactivé)"
 
 #: gajim/common/config.py:240
 msgid "Shows an info bar with helpful hints in the Start / Join Chat dialog"
@@ -9311,7 +9311,7 @@ msgstr "Demander à voir _son état"
 
 #: gajim/data/gui/contact_context_menu.ui:131
 msgid "_Forbid contact to see my status"
-msgstr "_Interdire le contacts de voir mon état"
+msgstr "_Interdire au contact de voir mon état"
 
 #: gajim/data/gui/contact_context_menu.ui:159
 msgid "_Unignore"
@@ -10245,7 +10245,7 @@ msgstr "Gestionnaire d'extensions"
 
 #: data/org.gajim.Gajim.appdata.xml.in:61
 msgid "Gajim Team"
-msgstr "Thèmes de Gajim"
+msgstr "Équipe Gajim"
 
 #~ msgid "Could not request upload slot for HTTP File Upload"
 #~ msgstr "Impossible de demander l’envoi de fichier via HTTP"
