@@ -328,6 +328,12 @@ class ContactTooltipBuilder(Builder):
     sub: Gtk.Label
     resources_box: Gtk.Box
 
+class DbErrorBuilder(Builder):
+    grid: Gtk.Grid
+    database_name: Gtk.Label
+    database_error: Gtk.Label
+    reset_database_button: Gtk.Button
+
 class DbMigrationBuilder(Builder):
     box: Gtk.Box
     stack: Gtk.Stack
@@ -1101,6 +1107,10 @@ def get_builder(
     instance: Any = None,
     widgets: list[str] = ...,
 ) -> ContactTooltipBuilder: ...  # noqa
+@overload
+def get_builder(
+    file_name: Literal["db_error.ui"], instance: Any = None, widgets: list[str] = ...
+) -> DbErrorBuilder: ...  # noqa
 @overload
 def get_builder(
     file_name: Literal["db_migration.ui"],
