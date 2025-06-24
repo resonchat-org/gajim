@@ -247,6 +247,9 @@ class MainWindow(Adw.ApplicationWindow, EventHelper):
         client.connect_signal("state-changed", self._on_client_state_changed)
         client.connect_signal("resume-successful", self._on_client_resume_successful)
 
+        for workspace_id in app.settings.get_workspaces():
+            self._chat_page.load_workspace_chats(workspace_id)
+
     def _on_account_disabled(self, event: events.AccountDisabled) -> None:
         workspace_id = self._app_side_bar.get_first_workspace()
         self.activate_workspace(workspace_id)
@@ -1103,8 +1106,13 @@ class MainWindow(Adw.ApplicationWindow, EventHelper):
             if chat_list is not None:
                 return chat_list.workspace_id
 
-        default = app.settings.get_account_setting(account, "default_workspace")
         workspaces = app.settings.get_workspaces()
+
+        last_workspace = app.settings.get_contact_setting(account, jid, "workspace")
+        if last_workspace in workspaces:
+            return last_workspace
+
+        default = app.settings.get_account_setting(account, "default_workspace")
         if default in workspaces:
             return default
 
