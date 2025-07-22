@@ -55,6 +55,8 @@ CIRCLE_FILL_RATIO = 0.80
 
 
 def generate_avatar_letter(text: str) -> str:
+    if not text :
+        return "?" #fallback for empty names
     return get_first_graphemes(text.lstrip(), 1).upper()
 
 
