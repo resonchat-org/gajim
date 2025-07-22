@@ -54,9 +54,12 @@ CIRCLE_RATIO = 0.18
 CIRCLE_FILL_RATIO = 0.80
 
 
-def generate_avatar_letter(text: str) -> str:
+def generate_avatar_letter(text: str | None) -> str:
+    if text is None:
+        return "NA"  # fallback for empty names
+    if not text:
+        return "NA"  # fallback for empty names
     return get_first_graphemes(text.lstrip(), 1).upper()
-
 
 def generate_avatar(
     letters: str, color: tuple[float, float, float], size: int, scale: int
