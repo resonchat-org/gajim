@@ -22,6 +22,13 @@ from gajim.common.structs import VariantMixin
 
 
 @dataclass
+class AccountInviteData:
+    domain: str
+    username: str | None
+    token: str | None
+
+
+@dataclass
 class OpenEventActionParams(VariantMixin):
     # Event which is used for Notifications and gets sent over DBus
     # Don’t use Optional types here because DBus does not support "None"
@@ -59,6 +66,15 @@ class MuteContactParam(VariantMixin):
 class AccountJidParam(VariantMixin):
     account: str
     jid: JID
+
+
+@dataclass
+class AddContactParam(VariantMixin):
+    account: Optional[str] = None  # noqa: UP007, UP045
+    jid: Optional[JID] = None  # noqa: UP007, UP045
+    nickname: Optional[str] = None  # noqa: UP007, UP045
+    group: Optional[str] = None  # noqa: UP007, UP045
+    preauth: Optional[str] = None  # noqa: UP007, UP045
 
 
 @dataclass
