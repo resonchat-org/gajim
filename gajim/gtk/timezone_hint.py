@@ -34,6 +34,12 @@ class TimezoneHint(Gtk.Box):
 
         app.pulse_manager.add_callback(self._update_state)
 
+    def do_unroot(self) -> None:
+        app.pulse_manager.remove_callback(self._update_state)
+        if self._contact is not None:
+            self._contact.disconnect_all_from_obj(self)
+        Gtk.Box.do_unroot(self)
+
     def switch_contact(self, contact: types.ChatContactT) -> None:
         self.set_visible(False)
 
