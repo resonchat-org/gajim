@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 from typing import cast
+from typing import TYPE_CHECKING
 
 import ctypes
 import ctypes.util
@@ -19,6 +20,12 @@ from gi.repository import GObject
 from gajim.common import app
 from gajim.common.const import Display
 from gajim.common.const import IdleState
+
+if TYPE_CHECKING:
+    from pywayland.protocol.ext_idle_notify_v1 import ExtIdleNotificationV1Proxy
+    from pywayland.protocol.ext_idle_notify_v1 import ExtIdleNotifierV1Proxy
+    from pywayland.protocol.wayland import WlRegistryProxy
+    from pywayland.protocol.wayland import WlSeatProxy
 
 log = logging.getLogger("gajim.c.idle")
 
@@ -197,6 +204,104 @@ class Xss(IdleMonitor):
         return self._xss_info_p.contents.idle // 1000
 
 
+class WaylandIdleNotify(IdleMonitor):
+    """
+    Idle time via the ext-idle-notify-v1 Wayland protocol.
+
+    Used on compositors which do not offer the idle time via D-Bus,
+    e.g. KDE Plasma (KWin), sway, Hyprland, niri, ...
+
+    The compositor sends "idled" once the user has been inactive for
+    _NOTIFY_TIMEOUT_MS and "resumed" on the next input, the idle time is
+    calculated from that.
+    """
+
+    _NOTIFY_TIMEOUT_MS = 5000
+
+    def __init__(self) -> None:
+        IdleMonitor.__init__(self)
+
+        from pywayland.client import Display
+        from pywayland.protocol.ext_idle_notify_v1 import ExtIdleNotifierV1
+        from pywayland.protocol.wayland import WlSeat
+
+        self._idle_since: float | None = None
+
+        self._display = Display()
+        self._display.connect()
+
+        globals_: dict[str, tuple[int, int]] = {}
+
+        def on_global(
+            _registry: WlRegistryProxy, name: int, interface: str, version: int
+        ) -> None:
+            globals_[interface] = (name, version)
+
+        registry = self._display.get_registry()
+        registry.dispatcher["global"] = on_global
+        self._display.roundtrip()
+
+        if "wl_seat" not in globals_:
+            raise OSError("Compositor does not announce wl_seat")
+        if "ext_idle_notifier_v1" not in globals_:
+            raise OSError("Compositor does not support ext-idle-notify-v1")
+
+        seat: WlSeatProxy = registry.bind(globals_["wl_seat"][0], WlSeat, 1)
+        name, version = globals_["ext_idle_notifier_v1"]
+        version = min(version, 2)
+        notifier: ExtIdleNotifierV1Proxy = registry.bind(
+            name, ExtIdleNotifierV1, version
+        )
+
+        # Version 2 ignores idle inhibitors (e.g. video players) and only
+        # looks at user input, which matches the other idle monitors
+        if version >= 2:
+            notification = notifier.get_input_idle_notification(
+                self._NOTIFY_TIMEOUT_MS, seat
+            )
+        else:
+            notification = notifier.get_idle_notification(self._NOTIFY_TIMEOUT_MS, seat)
+        notification.dispatcher["idled"] = self._on_idled
+        notification.dispatcher["resumed"] = self._on_resumed
+        self._notification = notification
+
+        self._display.roundtrip()
+        log.debug("Using ext_idle_notifier_v1 version %s", version)
+
+        self._channel = GLib.IOChannel.unix_new(self._display.get_fd())
+        GLib.io_add_watch(
+            self._channel,
+            GLib.PRIORITY_DEFAULT,
+            GLib.IOCondition.IN | GLib.IOCondition.HUP | GLib.IOCondition.ERR,
+            self._on_socket_event,
+        )
+
+    def _on_idled(self, _notification: ExtIdleNotificationV1Proxy) -> None:
+        self._idle_since = time.monotonic() - self._NOTIFY_TIMEOUT_MS / 1000
+        log.debug("Wayland compositor reports user as idle")
+
+    def _on_resumed(self, _notification: ExtIdleNotificationV1Proxy) -> None:
+        self._idle_since = None
+        log.debug("Wayland compositor reports user activity")
+
+    def _on_socket_event(
+        self, _channel: GLib.IOChannel, condition: GLib.IOCondition
+    ) -> bool:
+        if condition & (GLib.IOCondition.HUP | GLib.IOCondition.ERR) or (
+            self._display.dispatch(block=True) == -1
+        ):
+            log.warning("Wayland connection lost, idle detection stopped")
+            self._idle_since = None
+            return GLib.SOURCE_REMOVE
+        self._display.flush()
+        return GLib.SOURCE_CONTINUE
+
+    def get_idle_sec(self) -> int:
+        if self._idle_since is None:
+            return 0
+        return int(time.monotonic() - self._idle_since)
+
+
 class Windows(IdleMonitor):
     def __init__(self) -> None:
         IdleMonitor.__init__(self)
@@ -319,6 +424,10 @@ class IdleMonitorManager(GObject.Object):
             )
 
         if app.is_display(Display.WAYLAND):
+            try:
+                return WaylandIdleNotify()
+            except (ImportError, OSError, RuntimeError, ValueError) as error:
+                log.info("Idle time via ext-idle-notify-v1 not available: %s", error)
             return None
 
         try:
