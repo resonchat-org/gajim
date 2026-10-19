@@ -242,7 +242,8 @@ class WaylandIdleNotify(IdleMonitor):
         if self._notifier is None:
             raise OSError("Compositor does not support ext-idle-notify-v1")
 
-        self._display.roundtrip()
+        # Send the requests, the events are dispatched by the watch below
+        self._display.flush()
 
         self._channel = GLib.IOChannel.unix_new(self._display.get_fd())
         GLib.io_add_watch(
