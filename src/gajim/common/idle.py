@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING
 
 import ctypes
 import ctypes.util
+import functools
 import logging
 import sys
 import time
@@ -211,9 +212,9 @@ class WaylandIdleNotify(IdleMonitor):
     Used on compositors which do not offer the idle time via D-Bus,
     e.g. KDE Plasma (KWin), sway, Hyprland, niri, ...
 
-    The compositor sends "idled" once the user has been inactive for
-    _NOTIFY_TIMEOUT_MS and "resumed" on the next input, the idle time is
-    calculated from that.
+    For every seat the compositor sends "idled" once the user has been
+    inactive for _NOTIFY_TIMEOUT_MS and "resumed" on the next input. The user
+    is idle if all seats are idle.
     """
 
     _NOTIFY_TIMEOUT_MS = 5000
@@ -222,51 +223,26 @@ class WaylandIdleNotify(IdleMonitor):
         IdleMonitor.__init__(self)
 
         from pywayland.client import Display
-        from pywayland.protocol.ext_idle_notify_v1 import ExtIdleNotifierV1
-        from pywayland.protocol.wayland import WlSeat
 
-        self._idle_since: float | None = None
+        self._notifier: ExtIdleNotifierV1Proxy | None = None
+        self._notifier_name = 0
+        self._notifier_version = 0
+        self._seats: dict[int, WlSeatProxy] = {}
+        self._notifications: dict[int, ExtIdleNotificationV1Proxy] = {}
+        self._idle_since: dict[int, float | None] = {}
 
         self._display = Display()
         self._display.connect()
 
-        globals_: dict[str, tuple[int, int]] = {}
-
-        def on_global(
-            _registry: WlRegistryProxy, name: int, interface: str, version: int
-        ) -> None:
-            globals_[interface] = (name, version)
-
-        registry = self._display.get_registry()
-        registry.dispatcher["global"] = on_global
+        self._registry = self._display.get_registry()
+        self._registry.dispatcher["global"] = self._on_global
+        self._registry.dispatcher["global_remove"] = self._on_global_remove
         self._display.roundtrip()
 
-        if "wl_seat" not in globals_:
-            raise OSError("Compositor does not announce wl_seat")
-        if "ext_idle_notifier_v1" not in globals_:
+        if self._notifier is None:
             raise OSError("Compositor does not support ext-idle-notify-v1")
 
-        seat: WlSeatProxy = registry.bind(globals_["wl_seat"][0], WlSeat, 1)
-        name, version = globals_["ext_idle_notifier_v1"]
-        version = min(version, 2)
-        notifier: ExtIdleNotifierV1Proxy = registry.bind(
-            name, ExtIdleNotifierV1, version
-        )
-
-        # Version 2 ignores idle inhibitors (e.g. video players) and only
-        # looks at user input, which matches the other idle monitors
-        if version >= 2:
-            notification = notifier.get_input_idle_notification(
-                self._NOTIFY_TIMEOUT_MS, seat
-            )
-        else:
-            notification = notifier.get_idle_notification(self._NOTIFY_TIMEOUT_MS, seat)
-        notification.dispatcher["idled"] = self._on_idled
-        notification.dispatcher["resumed"] = self._on_resumed
-        self._notification = notification
-
         self._display.roundtrip()
-        log.debug("Using ext_idle_notifier_v1 version %s", version)
 
         self._channel = GLib.IOChannel.unix_new(self._display.get_fd())
         GLib.io_add_watch(
@@ -276,13 +252,76 @@ class WaylandIdleNotify(IdleMonitor):
             self._on_socket_event,
         )
 
-    def _on_idled(self, _notification: ExtIdleNotificationV1Proxy) -> None:
-        self._idle_since = time.monotonic() - self._NOTIFY_TIMEOUT_MS / 1000
-        log.debug("Wayland compositor reports user as idle")
+    def _on_global(
+        self, registry: WlRegistryProxy, name: int, interface: str, version: int
+    ) -> None:
+        from pywayland.protocol.ext_idle_notify_v1 import ExtIdleNotifierV1
+        from pywayland.protocol.wayland import WlSeat
 
-    def _on_resumed(self, _notification: ExtIdleNotificationV1Proxy) -> None:
-        self._idle_since = None
-        log.debug("Wayland compositor reports user activity")
+        if interface == "wl_seat":
+            self._seats[name] = registry.bind(name, WlSeat, 1)
+            self._add_notification(name)
+
+        elif interface == "ext_idle_notifier_v1" and self._notifier is None:
+            self._notifier_name = name
+            self._notifier_version = min(version, 2)
+            self._notifier = registry.bind(
+                name, ExtIdleNotifierV1, self._notifier_version
+            )
+            log.debug("Using ext_idle_notifier_v1 version %s", self._notifier_version)
+            for seat_name in self._seats:
+                self._add_notification(seat_name)
+
+    def _on_global_remove(self, _registry: WlRegistryProxy, name: int) -> None:
+        if name in self._seats:
+            self._remove_notification(name)
+            del self._seats[name]
+
+        elif self._notifier is not None and name == self._notifier_name:
+            for seat_name in list(self._notifications):
+                self._remove_notification(seat_name)
+            self._notifier.destroy()
+            self._notifier = None
+
+    def _add_notification(self, seat_name: int) -> None:
+        if self._notifier is None:
+            return
+
+        seat = self._seats[seat_name]
+        # Version 2 ignores idle inhibitors (e.g. video players) and only
+        # looks at user input, which matches the other idle monitors
+        if self._notifier_version >= 2:
+            notification = self._notifier.get_input_idle_notification(
+                self._NOTIFY_TIMEOUT_MS, seat
+            )
+        else:
+            notification = self._notifier.get_idle_notification(
+                self._NOTIFY_TIMEOUT_MS, seat
+            )
+        notification.dispatcher["idled"] = functools.partial(self._on_idled, seat_name)
+        notification.dispatcher["resumed"] = functools.partial(
+            self._on_resumed, seat_name
+        )
+        self._notifications[seat_name] = notification
+        self._idle_since[seat_name] = None
+
+    def _remove_notification(self, seat_name: int) -> None:
+        notification = self._notifications.pop(seat_name, None)
+        if notification is not None:
+            notification.destroy()
+        self._idle_since.pop(seat_name, None)
+
+    def _on_idled(
+        self, seat_name: int, _notification: ExtIdleNotificationV1Proxy
+    ) -> None:
+        self._idle_since[seat_name] = time.monotonic() - self._NOTIFY_TIMEOUT_MS / 1000
+        log.debug("Wayland compositor reports seat %s as idle", seat_name)
+
+    def _on_resumed(
+        self, seat_name: int, _notification: ExtIdleNotificationV1Proxy
+    ) -> None:
+        self._idle_since[seat_name] = None
+        log.debug("Wayland compositor reports activity on seat %s", seat_name)
 
     def _on_socket_event(
         self, _channel: GLib.IOChannel, condition: GLib.IOCondition
@@ -291,15 +330,16 @@ class WaylandIdleNotify(IdleMonitor):
             self._display.dispatch(block=True) == -1
         ):
             log.warning("Wayland connection lost, idle detection stopped")
-            self._idle_since = None
+            self._idle_since.clear()
             return GLib.SOURCE_REMOVE
         self._display.flush()
         return GLib.SOURCE_CONTINUE
 
     def get_idle_sec(self) -> int:
-        if self._idle_since is None:
+        idle_since = list(self._idle_since.values())
+        if not idle_since or None in idle_since:
             return 0
-        return int(time.monotonic() - self._idle_since)
+        return int(time.monotonic() - max(cast(list[float], idle_since)))
 
 
 class Windows(IdleMonitor):
