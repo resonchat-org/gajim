@@ -52,6 +52,9 @@ dynamic = ["version"]
 sentry = [
   "sentry-sdk",
 ]
+wayland = [
+  "pywayland",
+]
 
 [project.urls]
 homepage = "https://gajim.org"
