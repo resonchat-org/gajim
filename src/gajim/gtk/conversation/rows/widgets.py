@@ -42,13 +42,51 @@ class SimpleLabel(Gtk.Label):
         self.set_wrap_mode(Pango.WrapMode.WORD_CHAR)
 
 
+class MaxWidthLayoutManager(Gtk.BoxLayout):
+    def __init__(self) -> None:
+        Gtk.BoxLayout.__init__(self, orientation=Gtk.Orientation.VERTICAL)
+
+    def do_measure(
+        self, widget: Gtk.Widget, orientation: Gtk.Orientation, for_size: int
+    ):
+        max_width = int(600 * app.settings.get("app_font_size"))
+
+        if orientation == Gtk.Orientation.VERTICAL:
+            minimum, nat, _min_bl, _nat_bl = Gtk.BoxLayout.do_measure(
+                self,
+                widget,
+                orientation,
+                max_width if for_size == -1 else min(for_size, max_width),
+            )
+        else:
+            minimum, nat, _min_bl, _nat_bl = Gtk.BoxLayout.do_measure(
+                self,
+                widget,
+                orientation,
+                for_size,
+            )
+            nat = min(nat, max_width)
+            minimum = min(minimum, max_width)
+
+        return minimum, nat, -1, -1
+
+
+class MessageBubble(Gtk.Box):
+    def __init__(self) -> None:
+        Gtk.Box.__init__(
+            self, orientation=Gtk.Orientation.VERTICAL, spacing=3, hexpand=False
+        )
+        self.add_css_class("message-bubble")
+        self.set_layout_manager(MaxWidthLayoutManager())
+
+
 class MessageRowActions(Gtk.Box):
     _FADE_IN_DURATION = 150
 
     def __init__(self) -> None:
         Gtk.Box.__init__(
             self,
-            halign=Gtk.Align.END,
+            halign=Gtk.Align.START,
             valign=Gtk.Align.START,
             margin_start=40,
             margin_end=40,
@@ -156,19 +194,12 @@ class MessageRowActions(Gtk.Box):
             GLib.source_remove(self._timeout_id)
             self._timeout_id = None
 
-        self_height = self.get_height()
-        y_coord = max(y_coord, self_height)
-
-        # Subtract some space to let MessageRowActions 'flow' above the row,
-        # but make sure to make offset smaller than row height.
-        offset = 12
-        if message_row.is_merged:
-            offset = min(28, self_height - 6)
-
-        adjusted_y_coord = y_coord - offset
-        adjusted_y_coord = max(adjusted_y_coord, 0)
-
+        # retract 6px padding
+        adjusted_y_coord = max(y_coord - 6, 0)
         self.set_margin_top(int(adjusted_y_coord))
+
+        # add 2×6px padding and another 12px for margin between message and buttons
+        self.set_margin_start(message_row.get_message_width() + 24)
 
         message_row_width = message_row.get_width()
         reactions_visible = message_row.can_react()

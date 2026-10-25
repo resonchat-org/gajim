@@ -1227,7 +1227,13 @@ class ConversationView(Gtk.ScrolledWindow):
         if ancestor is None:
             self._update_descendants(message)
         else:
-            message.set_merged(message.is_mergeable(ancestor))
+            merge = message.is_mergeable(ancestor)
+
+            message.set_parent_message(ancestor)
+            ancestor.set_child_message(message)
+
+            # set merge needs parent to be set
+            message.set_merged(merge)
 
     def _find_ancestor(self, message: MessageRow) -> MessageRow | None:
         index = message.get_index()
@@ -1246,8 +1252,7 @@ class ConversationView(Gtk.ScrolledWindow):
             if not message.is_same_sender(row):
                 return None
 
-            if not row.is_merged:
-                return row
+            return row
         return None
 
     def _update_descendants(self, message: MessageRow) -> None:
@@ -1264,7 +1269,11 @@ class ConversationView(Gtk.ScrolledWindow):
             if not isinstance(row, MessageRow):
                 return
 
-            merge = message.is_mergeable(row)
+            merge = row.is_mergeable(message)
+            message.set_child_message(row)
+            row.set_parent_message(message)
+
+            # set merge needs parent to be set
             row.set_merged(merge)
             return
 
@@ -1291,19 +1300,15 @@ class ConversationView(Gtk.ScrolledWindow):
             self._update_message_row_actions(row)
 
     def _update_message_row_actions(self, row: MessageRow) -> None:
-        try:
-            success, point = row.compute_point(self, Graphene.Point.zero())
-        except GLib.Error:
+        y_coord = row.get_message_y_coord(self)
+        if not y_coord:
             return
 
-        if not success:
-            return
-
-        if point.y + row.get_height() < 0 or point.y > self.get_height():
+        if y_coord + row.get_height() < 0 or y_coord > self.get_height():
             self._message_row_actions.hide_actions()
             return
 
-        self._message_row_actions.update(point.y, row)
+        self._message_row_actions.update(y_coord, row)
 
     def remove_message(self, pk: int) -> None:
         row = self._get_row_by_pk(pk)

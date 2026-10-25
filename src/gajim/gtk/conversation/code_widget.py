@@ -22,10 +22,30 @@ log = logging.getLogger("gajim.gtk.conversation.code_widget")
 LANG_MAP: dict[str | None, str | None] = {"python": "python3"}
 
 
+class GrowingScrollingBox(Gtk.BoxLayout):
+    def __init__(self) -> None:
+        Gtk.BoxLayout.__init__(self, orientation=Gtk.Orientation.VERTICAL)
+
+    def do_measure(
+        self, widget: Gtk.CodeWidget, orientation: Gtk.Orientation, for_size: int
+    ):
+        minimum, nat, _min_bl, _nat_bl = Gtk.BoxLayout.do_measure(
+            self, widget, orientation, for_size
+        )
+        if orientation == Gtk.Orientation.VERTICAL:
+            nat = max(int(widget._textview.get_vadjustment().get_upper()), nat)
+        else:
+            # adds 2×6px for padding and 2×1px for border
+            nat = max(int(widget._textview.get_hadjustment().get_upper()) + 14, nat)
+
+        return minimum, nat, -1, -1
+
+
 class CodeWidget(Gtk.Box, SignalManager):
     def __init__(self, account: str) -> None:
-        Gtk.Box.__init__(self, orientation=Gtk.Orientation.VERTICAL, vexpand=True)
+        Gtk.Box.__init__(self, orientation=Gtk.Orientation.VERTICAL, hexpand=True)
         SignalManager.__init__(self)
+        self.set_layout_manager(GrowingScrollingBox())
 
         self.add_css_class("code-widget")
 
@@ -46,7 +66,9 @@ class CodeWidget(Gtk.Box, SignalManager):
         self.append(header)
 
         self._textview = CodeTextview()
+        # self._textview.set_hexpand(True)
         self._scrolled = Gtk.ScrolledWindow()
+        # self._scrolled.set_layout_manager(GrowingScrollingBox())
         self._scrolled.set_policy(Gtk.PolicyType.AUTOMATIC, Gtk.PolicyType.NEVER)
         self._scrolled.set_hexpand(True)
         self._scrolled.set_vexpand(True)

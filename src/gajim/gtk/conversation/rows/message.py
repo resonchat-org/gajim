@@ -6,11 +6,13 @@ from __future__ import annotations
 
 import logging
 import textwrap
+import weakref
 from datetime import datetime
 from datetime import timedelta
 
 from gi.repository import Adw
 from gi.repository import GLib
+from gi.repository import Graphene
 from gi.repository import Gtk
 from nbxmpp.namespaces import Namespace
 
@@ -43,6 +45,7 @@ from gajim.gtk.conversation.rows.base import BaseRow
 from gajim.gtk.conversation.rows.widgets import AvatarBox
 from gajim.gtk.conversation.rows.widgets import DateTimeLabel
 from gajim.gtk.conversation.rows.widgets import MentionIndicator
+from gajim.gtk.conversation.rows.widgets import MessageBubble
 from gajim.gtk.conversation.rows.widgets import MessageIcons
 from gajim.gtk.conversation.rows.widgets import NicknameLabel
 from gajim.gtk.menus import GajimMenu
@@ -101,10 +104,15 @@ class MessageRow(BaseRow):
 
         self._ref_message_widget = None
 
+        self._parent_message: weakref.ReferenceType[MessageRow] | None = None
+        self._child_message: weakref.ReferenceType[MessageRow] | None = None
+
         self._meta_box = Gtk.Box(spacing=6)
-        self._meta_box.set_hexpand(True)
 
         self._bottom_box = Gtk.Box(spacing=6)
+        self._bottom_box.set_hexpand(False)
+
+        self._inner_box = None
 
         self.grid.attach(self._avatar_box, 0, 0, 1, 2)
         self.grid.attach(self._mention_indicator, 1, 0, 1, 2)
@@ -115,6 +123,39 @@ class MessageRow(BaseRow):
         self.grid.attach(self._reactions_bar, 2, 2, 1, 1)
 
         self._redraw_content()
+
+    def get_message_width(self):
+        return (
+            self._avatar_box.get_width()
+            + self._mention_indicator.get_width()
+            + self._inner_box.get_width()
+            + 24
+        )
+
+    def get_message_y_coord(self, parent: Gtk.Widget):
+        try:
+            success, point = self._inner_box.compute_point(
+                parent, Graphene.Point.zero()
+            )
+        except GLib.Error:
+            return
+
+        if not success:
+            return
+
+        return point.y
+
+    def set_has_descendants(self, has_descendants):
+        if has_descendants:
+            self.add_css_class("has-descendants")
+        else:
+            self.remove_css_class("has-descendants")
+
+    def set_parent_message(self, message: MessageRow):
+        self._parent_message = weakref.ref(message)
+
+    def set_child_message(self, message: MessageRow):
+        self._child_message = weakref.ref(message)
 
     @classmethod
     def from_db_row(cls, contact: ChatContactT, message: Message) -> MessageRow:
@@ -214,7 +255,7 @@ class MessageRow(BaseRow):
                     self._contact, referenced_message
                 )
 
-        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=3)
+        box = MessageBubble()
         if self._ref_message_widget is not None:
             box.append(self._ref_message_widget)
 
@@ -240,6 +281,8 @@ class MessageRow(BaseRow):
 
             box.append(og_clamp)
 
+        self._inner_box = box
+        # self._inner_box.add_css_class("message-widget")
         self._bottom_box.append(box)
 
         self._set_text_direction(self.text)
@@ -395,26 +438,28 @@ class MessageRow(BaseRow):
     def is_same_mention_state(self, message: MessageRow) -> bool:
         return self.has_mention is message.has_mention
 
-    def is_mergeable(self, message: MessageRow) -> bool:
-        if message.type != self.type:
+    def is_mergeable(self, ancestor: MessageRow) -> bool:
+        if ancestor.type != self.type:
             return False
-        if not self.is_same_state(message):
+        if not self.is_same_state(ancestor):
             return False
-        if message.direction != self.direction:
+        if ancestor.direction != self.direction:
             return False
         if self._message.correction_id is not None:
             return False
-        if not self.is_same_sender(message):
+        if not self.is_same_sender(ancestor):
             return False
-        if not self.is_same_encryption(message):
+        if not self.is_same_encryption(ancestor):
             return False
-        if not self.is_same_securitylabels(message):
+        if not self.is_same_securitylabels(ancestor):
             return False
-        if not self.has_same_receipt_status(message):
+        if not self.has_same_receipt_status(ancestor):
             return False
-        if not self.is_same_mention_state(message):
+        if not self.is_same_mention_state(ancestor):
             return False
-        return abs(message.timestamp - self.timestamp) < MERGE_TIMEFRAME
+        if len(ancestor._reactions_bar._reactions) > 0:
+            return False
+        return abs(ancestor.timestamp - self.timestamp) < MERGE_TIMEFRAME
 
     def get_text(self) -> str:
         return self._message_widget.get_text()
@@ -497,6 +542,10 @@ class MessageRow(BaseRow):
         self._reactions_bar.update_from_reactions(
             self._original_message.get_reactions()
         )
+
+        if self._child_message and self._child_message() is not None:
+            child = self._child_message()
+            child.set_merged(child.is_mergeable(self))
 
     def update_retractions(self) -> None:
         app.storage.archive.refresh(
@@ -592,10 +641,12 @@ class MessageRow(BaseRow):
         if merged:
             self.add_css_class("merged")
             self._meta_box.set_visible(False)
-            self._meta_box.set_visible(False)
         else:
             self.remove_css_class("merged")
             self._meta_box.set_visible(True)
+
+        if self._parent_message and self._parent_message() is not None:
+            self._parent_message().set_has_descendants(merged)
 
         self._avatar_box.set_merged(merged)
 

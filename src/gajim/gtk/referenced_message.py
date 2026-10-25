@@ -132,7 +132,7 @@ class ReferencedMessageWidget(Gtk.Box, SignalManager):
             max_width_chars=100,
             ellipsize=Pango.EllipsizeMode.END,
         )
-        message_label.add_css_class("dimmed")
+
         message_label.add_css_class("document")
 
         message_box.append(message_label)
