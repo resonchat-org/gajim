@@ -19,10 +19,14 @@ from gajim.common.const import CONSONANTS
 from gajim.common.const import VOWELS
 from gajim.common.i18n import _
 from gajim.common.i18n import p_
+from gajim.common.mentions import MentionContext
+from gajim.common.mentions import resolve_mentions
 
 if typing.TYPE_CHECKING:
+    from gajim.common.modules.contacts import GroupchatContact
     from gajim.common.modules.contacts import GroupchatOfflineParticipant
     from gajim.common.modules.contacts import GroupchatParticipant
+    from gajim.common.storage.archive.models import Message
 
 
 def is_affiliation_change_allowed(
@@ -149,6 +153,42 @@ def message_needs_highlight(text: str, nickname: str, own_jid: str) -> bool:
             match = text.find(search_string, start)
 
     return False
+
+
+def message_has_mention(message: Message, contact: GroupchatContact) -> bool:
+    client = app.get_client(contact.account)
+    data = message.get_mentions()
+    if data is None:
+        return (
+            contact.settings.get("mention_implicit")
+            and contact.nickname is not None
+            and message_needs_highlight(
+                message.text or "", contact.nickname, str(client.jid)
+            )
+        )
+
+    own = contact.get_self()
+    hats = own.hats.get_hats() if own is not None and own.hats is not None else []
+    context = MentionContext(
+        own_jid=client.jid,
+        room_jid=contact.jid,
+        occupant_jid=own.jid if own is not None else None,
+        occupant_id=own.occupant_id if own is not None else None,
+        role=own.role.value if own is not None else None,
+        affiliation=own.affiliation.value if own is not None else None,
+        hats=frozenset(h.uri for h in hats),
+        active=client.status in {"online", "chat"},
+    )
+    sender = (
+        contact.get_resource(message.resource) if message.resource is not None else None
+    )
+    return resolve_mentions(
+        data,
+        context,
+        groups=contact.settings.get("mention_groups"),
+        permissions=client.get_module("MUC").get_mention_permissions(contact.jid),
+        sender_role=sender.role.value if sender is not None else None,
+    ).notify
 
 
 def get_groupchat_name(client: types.Client, jid: JID) -> str:

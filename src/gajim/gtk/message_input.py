@@ -18,6 +18,9 @@ from gi.repository import GObject
 from gi.repository import Gtk
 from gi.repository import GtkSource
 from gi.repository import Pango
+from nbxmpp.namespaces import Namespace
+from nbxmpp.protocol import JID
+from nbxmpp.structs import Mention
 
 from gajim.common import app
 from gajim.common import events
@@ -35,9 +38,11 @@ from gajim.gtk.alert import InformationAlertDialog
 from gajim.gtk.completion.commands import CommandsCompletionProvider
 from gajim.gtk.completion.contact import ContactProvider
 from gajim.gtk.completion.emoji import EmojiCompletionProvider
+from gajim.gtk.completion.nickname import NicknameCompletionListItem
 from gajim.gtk.completion.nickname import NicknameCompletionProvider
 from gajim.gtk.completion.popover import CompletionPopover
 from gajim.gtk.const import MAX_MESSAGE_LENGTH
+from gajim.gtk.mentions import MentionBuffer
 from gajim.gtk.menus import get_message_input_extra_context_menu
 from gajim.gtk.util.misc import scroll_to
 from gajim.gtk.widgets import GdkRectangle
@@ -95,6 +100,12 @@ class MessageInputTextView(GtkSource.View, EventHelper):
 
         self._text_buffer_manager = TextBufferManager(self)
         self._text_buffer_manager.connect("buffer-changed", self._on_buffer_changed)
+        mention_actions = Gio.SimpleActionGroup()
+        for name in ("toggle-ping", "remove", "remove-all"):
+            action = Gio.SimpleAction.new(name, None)
+            action.connect("activate", self._on_mention_action)
+            mention_actions.add_action(action)
+        self.insert_action_group("mention", mention_actions)
 
         self._completion_popover = CompletionPopover(self)
         self._completion_popover.connect(
@@ -206,6 +217,8 @@ class MessageInputTextView(GtkSource.View, EventHelper):
         assert text is not None
 
         self.insert_text(text)
+        data = message.get_mentions()
+        self.set_mentions(data.mentions if data is not None else ())
 
     def end_correction(self) -> None:
         self.clear()
@@ -222,9 +235,24 @@ class MessageInputTextView(GtkSource.View, EventHelper):
 
     def _update_extra_menu(self) -> None:
         menu = get_message_input_extra_context_menu()
+        mentions = Gio.Menu()
+        mentions.append(_("Toggle Notification for Mention"), "mention.toggle-ping")
+        mentions.append(_("Remove Mention, Keep Text"), "mention.remove")
+        menu.append_section(_("Mention at Cursor"), mentions)
+        menu.append(_("Remove All Mentions, Keep Text"), "mention.remove-all")
         if self._speller_menu is not None:
             menu.append_section(_("Spell Checking"), self._speller_menu)
         self.set_extra_menu(menu)
+
+    def _on_mention_action(
+        self, action: Gio.SimpleAction, _param: GLib.Variant | None
+    ) -> None:
+        if self._contact is not None:
+            buffer = self._text_buffer_manager.get_mention_buffer()
+            if action.get_name() == "remove-all":
+                buffer.remove_all()
+            else:
+                buffer.change_at_cursor(remove=action.get_name() == "remove")
 
     def _on_buffer_changed(self, _text_buffer_manager: TextBufferManager) -> None:
         buf = self.get_buffer()
@@ -297,9 +325,55 @@ class MessageInputTextView(GtkSource.View, EventHelper):
         insert_string = self._get_completion_insert_string(
             provider_id, begin.is_start(), completion_string
         )
+        offset = begin.get_offset()
+        item = popover.get_picked_item()
+        buf.begin_user_action()
         buf.delete(begin, end)
         buf.insert(begin, insert_string)
+        if isinstance(item, NicknameCompletionListItem):
+            if item.group:
+                self.set_mentions(
+                    (
+                        *self.get_mentions(),
+                        Mention(
+                            group=item.group,
+                            uri=item.uri or None,
+                            active=item.active,
+                            begin=offset,
+                            end=offset + len(item.nickname),
+                        ),
+                    )
+                )
+            else:
+                self._add_mention(item.nickname, item.occupant_id, item.jid, offset)
+        buf.end_user_action()
         self.grab_focus()
+
+    def get_mentions(self) -> tuple[Mention, ...]:
+        return self._text_buffer_manager.get_mention_buffer().get_mentions()
+
+    def set_mentions(self, mentions: tuple[Mention, ...]) -> None:
+        self._text_buffer_manager.get_mention_buffer().set_mentions(mentions)
+
+    def _add_mention(self, name: str, occupant_id: str, jid: str, offset: int) -> None:
+        if not occupant_id and not jid:
+            return
+        if isinstance(self._contact, GroupchatContact):
+            disco = self._contact.get_disco()
+            if (
+                disco is not None
+                and Namespace.OCCUPANT_ID in disco.features
+                and not occupant_id
+            ):
+                # In XEP-0421 rooms a missing identity is not a JID fallback.
+                return
+        mention = Mention(
+            occupant_id=occupant_id or None,
+            jid=JID.from_string(jid) if not occupant_id else None,
+            begin=offset,
+            end=offset + len(name),
+        )
+        self.set_mentions((*self.get_mentions(), mention))
 
     @staticmethod
     def _get_completion_insert_string(
@@ -347,6 +421,8 @@ class MessageInputTextView(GtkSource.View, EventHelper):
         to_remove: list[Gtk.TextTag] = []
 
         def _check(tag: Gtk.TextTag) -> None:
+            if tag.props.name == "explicit-mention":
+                return
             if tag.get_property("underline-rgba-set") is True:
                 # Don’t remove spell checking underlines
                 return
@@ -480,22 +556,69 @@ class MessageInputTextView(GtkSource.View, EventHelper):
         # self.activate_action("text.clear")
 
     def undo(self, *args: Any) -> None:
+        if self._contact is None:
+            return
+        if self._text_buffer_manager.get_mention_buffer().restore_annotation(
+            redo=False
+        ):
+            return
         buf = self.get_buffer()
         if buf.get_can_undo():
             buf.undo()
 
     def redo(self, *args: Any) -> None:
+        if self._contact is None:
+            return
+        if self._text_buffer_manager.get_mention_buffer().restore_annotation(redo=True):
+            return
         buf = self.get_buffer()
         if buf.get_can_redo():
             buf.redo()
 
+    def update_history_actions(self) -> None:
+        if self._contact is None:
+            return
+        buffer = self.get_buffer()
+        mentions = self._text_buffer_manager.get_mention_buffer()
+        self.action_set_enabled(
+            "text.undo",
+            buffer.get_can_undo() or mentions.can_restore_annotation(redo=False),
+        )
+        self.action_set_enabled(
+            "text.redo",
+            buffer.get_can_redo() or mentions.can_restore_annotation(redo=True),
+        )
+
+    @staticmethod
+    def _on_history_action(
+        widget: Gtk.Widget, action_name: str, _parameter: GLib.Variant | None
+    ) -> None:
+        assert isinstance(widget, MessageInputTextView)
+        if action_name == "text.undo":
+            widget.undo()
+        else:
+            widget.redo()
+
+    @classmethod
+    def install_history_actions(cls) -> None:
+        # Native context-menu actions must use the same history as shortcuts.
+        for name in ("text.undo", "text.redo"):
+            # PyGObject binds this widget-class method, unlike its type stub.
+            cls.install_action(name, None, cls._on_history_action)  # pyright: ignore[reportCallIssue]
+
     def _mention_participant(self, name: str) -> None:
         buf = self.get_buffer()
         insert_iter = buf.get_iter_at_mark(buf.get_insert())
+        offset = insert_iter.get_offset()
         insert_string = self._get_completion_insert_string(
             "nickname", insert_iter.is_start(), name
         )
         self.insert_text(insert_string)
+        if isinstance(self._contact, GroupchatContact):
+            participant = self._contact.get_resource(name)
+            self._add_mention(
+                name, participant.occupant_id or "", str(participant.jid), offset
+            )
         self.grab_focus()
 
     def insert_as_quote(self, text: str) -> None:
@@ -557,6 +680,7 @@ class TextBufferManager(GObject.Object):
         self._contact: ChatContactT | None = None
 
         self._text_buffers: dict[ChatContactT, GtkSource.Buffer] = {}
+        self._mention_buffers: dict[GtkSource.Buffer, MentionBuffer] = {}
         self._text_buffer_handlers: dict[ChatContactT, int] = {}
 
         self._spelling_adapters: dict[ChatContactT, Spelling.TextBufferAdapter] = {}
@@ -581,6 +705,9 @@ class TextBufferManager(GObject.Object):
                 buf.set_style_scheme(style_scheme)
 
             self._text_buffers[contact] = buf
+            self._mention_buffers[buf] = MentionBuffer(
+                buf, self._message_input.update_history_actions
+            )
 
             self._init_spell_checker(contact)
         else:
@@ -601,9 +728,14 @@ class TextBufferManager(GObject.Object):
         self._connect_spell_checker(contact)
 
         self._contact = contact
+        self._message_input.update_history_actions()
 
     def _on_buffer_changed(self, _text_buffer: GtkSource.Buffer) -> None:
         self.emit("buffer-changed")
+
+    def get_mention_buffer(self) -> MentionBuffer:
+        buffer = self._message_input.get_buffer()
+        return self._mention_buffers[buffer]
 
     def _get_style_scheme(self, buf: GtkSource.Buffer) -> GtkSource.StyleScheme | None:
         style_scheme_manager = GtkSource.StyleSchemeManager.get_default()
@@ -681,3 +813,6 @@ class TextBufferManager(GObject.Object):
             handler_id = self._spelling_language_handlers[self._contact]
             with checker.handler_block(handler_id):
                 self._contact.settings.set("speller_language", language_code)
+
+
+MessageInputTextView.install_history_actions()

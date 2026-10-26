@@ -29,7 +29,7 @@ from gajim.common.modules.message_util import get_nickname_from_message
 from gajim.common.storage.archive import models as mod
 from gajim.common.types import ChatContactT
 from gajim.common.util.muc import get_groupchat_name
-from gajim.common.util.muc import message_needs_highlight
+from gajim.common.util.muc import message_has_mention
 from gajim.common.util.preview import get_preview_data
 from gajim.common.util.user_strings import get_moderation_text
 from gajim.common.util.user_strings import get_retraction_text
@@ -338,7 +338,7 @@ class ChatListRow(Gtk.ListBoxRow, SignalManager):
         self._update_unread()
         self._update_unread_counter()
 
-    def add_unread(self, text: str) -> None:
+    def add_unread(self, message: mod.Message) -> None:
         assert self.message_id is not None
         self._unread_count += 1
 
@@ -354,9 +354,7 @@ class ChatListRow(Gtk.ListBoxRow, SignalManager):
             isinstance(self.contact, GroupchatContact)
             and self.contact.nickname is not None
         ):
-            if message_needs_highlight(
-                text, self.contact.nickname, str(self._client.jid)
-            ):
+            if message_has_mention(message, self.contact):
                 self._needs_muc_highlight = True
                 self._ui.mention_indicator.set_visible(True)
 

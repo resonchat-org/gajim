@@ -18,6 +18,7 @@ class NickCompletionTest(unittest.TestCase):
         app.window = MagicMock()
         app.window.get_scale_factor = MagicMock(return_value=1)
         app.get_client = MagicMock()
+        app.get_client.return_value.get_module.return_value.get_mention_permissions.return_value = None
         app.storage.archive = MagicMock()
         app.storage.archive.get_recent_muc_nicks = MagicMock(
             return_value=["Harry", "Joe", "Bhuga"]
@@ -32,11 +33,15 @@ class NickCompletionTest(unittest.TestCase):
         def _get_mock_participant(nick: str) -> GroupchatParticipant:
             participant = MagicMock(spec_set=GroupchatParticipant)
             participant.name = nick
+            participant.occupant_id = "id-" + nick
+            participant.jid = "room@example.test/" + nick
+            participant.hats = None
             return participant
 
         def _get_mock_offline_member(nick: str) -> GroupchatOfflineParticipant:
             participant = MagicMock(spec_set=GroupchatOfflineParticipant)
             participant.name = nick
+            participant.occupant_id = "id-" + nick
             return participant
 
         def _get_resource(nick: str) -> GroupchatParticipant:
@@ -62,6 +67,9 @@ class NickCompletionTest(unittest.TestCase):
             offline_members.append(_get_mock_offline_member(name))
 
         groupchat_contact = MagicMock(spec_set=GroupchatContact)
+        groupchat_contact.account = "test"
+        groupchat_contact.jid = "room@example.test"
+        groupchat_contact.get_disco.return_value = None
         groupchat_contact.get_participants = MagicMock(return_value=participants)
         groupchat_contact.get_offline_members = MagicMock(return_value=offline_members)
         groupchat_contact.get_resource = MagicMock(side_effect=_get_resource)

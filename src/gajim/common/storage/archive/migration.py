@@ -137,6 +137,8 @@ class Migration:
             self._v19()
         if user_version < 20:
             self._v20()
+        if user_version < 21:
+            self._v21()
 
         app.ged.raise_event(DBMigrationFinished())
 
@@ -415,6 +417,22 @@ class Migration:
         app.ged.raise_event(DBMigrationStart(version=20))
         self._archive.run_analyze()
         self._archive.set_user_version(20)
+
+    def _v21(self) -> None:
+        app.ged.raise_event(DBMigrationStart(version=21))
+        with self._engine.begin() as conn:
+            # The pre-v8 migration creates tables from the current model already.
+            columns = {
+                column["name"] for column in sa.inspect(conn).get_columns("message")
+            }
+            if "mention_count" not in columns:
+                conn.execute(
+                    sa.text("ALTER TABLE message ADD COLUMN mention_count INTEGER")
+                )
+            mod.Base.metadata.create_all(
+                conn, tables=[mod.Base.metadata.tables["mention"]]
+            )
+        self._archive.set_user_version(21)
 
     def _get_account_pks(self, conn: sa.Connection) -> list[int]:
         account_pks: list[int] = []

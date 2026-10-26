@@ -1,8 +1,10 @@
 include COPYING
 include ChangeLog
 include make.py
+include scripts/rollback_explicit_mentions.py
 recursive-include src/gajim *.in
 recursive-include po *
 recursive-include data *.1 *.in
 recursive-include tests *
+recursive-include docs *.md
 global-exclude *.py[cod]

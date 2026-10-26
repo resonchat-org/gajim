@@ -32,6 +32,33 @@ class GroupChatSettings(GajimPreferencesGroup):
         settings: list[Setting] = [
             Setting(
                 SettingKind.SWITCH,
+                _("Notify on Nickname Matches"),
+                SettingType.GROUP_CHAT,
+                "mention_implicit",
+                desc=_(
+                    "Also recognize mentions from clients without explicit mention support"
+                ),
+            ),
+            Setting(
+                SettingKind.SWITCH,
+                _("Notify on Group Mentions"),
+                SettingType.GROUP_CHAT,
+                "mention_groups",
+                desc=_("For example, mentions of everyone or moderators"),
+            ),
+            Setting(
+                SettingKind.SWITCH,
+                _("Send Explicit Mentions with OMEMO"),
+                SettingType.GROUP_CHAT,
+                "send_omemo_mentions",
+                name="send_omemo_mentions",
+                desc=_(
+                    "The message stays encrypted, but mentioned identities are "
+                    "visible outside the encrypted message body"
+                ),
+            ),
+            Setting(
+                SettingKind.SWITCH,
                 _("Show Join/Leave"),
                 SettingType.GROUP_CHAT,
                 "print_join_left",

@@ -7,13 +7,17 @@ from __future__ import annotations
 from gi.repository import Gdk
 from gi.repository import GLib
 from gi.repository import Gtk
+from nbxmpp.structs import Mention
 
 from gajim.common.i18n import _
+from gajim.common.mentions import remove_ranges
+from gajim.common.mentions import slice_mentions
 from gajim.common.styling import ParsingResult
 from gajim.common.styling import PlainBlock
 from gajim.common.styling import PreBlock
 from gajim.common.styling import process
 from gajim.common.styling import QuoteBlock
+from gajim.common.styling import UNQUOTE_RX
 
 from gajim.gtk.const import MAX_MESSAGE_LENGTH
 from gajim.gtk.conversation.code_widget import CodeWidget
@@ -38,6 +42,7 @@ class MessageWidget(Gtk.Box, SignalManager):
         self._nickname = None
         self._original_text = ""
         self._action_phrase_text = ""
+        self._mentions: tuple[Mention, ...] = ()
 
     def do_unroot(self) -> None:
         self._disconnect_all()
@@ -57,10 +62,15 @@ class MessageWidget(Gtk.Box, SignalManager):
                 widget.set_selectable(selectable)
 
     def add_with_styling(
-        self, text: str, nickname: str | None = None, show_full_text: bool = False
+        self,
+        text: str,
+        nickname: str | None = None,
+        show_full_text: bool = False,
+        mentions: tuple[Mention, ...] = (),
     ) -> None:
         self._original_text = text
         self._nickname = nickname
+        self._mentions = mentions
 
         text_over_max = len(text) > MAX_MESSAGE_LENGTH and not show_full_text
 
@@ -71,7 +81,7 @@ class MessageWidget(Gtk.Box, SignalManager):
             self._add_action_phrase(text, nickname)
         else:
             result = process(text)
-            self.add_content(result)
+            self.add_content(result, mentions)
 
         if text_over_max:
             self._add_read_more_button()
@@ -79,18 +89,22 @@ class MessageWidget(Gtk.Box, SignalManager):
     def _add_action_phrase(self, text: str, nickname: str):
         self.clear()
         widget = PlainWidget(self._account, self._selectable)
-        widget.add_action_phrase(text, nickname)
+        widget.add_action_phrase(text, nickname, self._mentions)
         self.append(widget)
 
         self._action_phrase_text = text.replace("/me", f"* {nickname}", 1)
 
-    def add_content(self, content: ContentT) -> None:
+    def add_content(
+        self, content: ContentT, mentions: tuple[Mention, ...] = ()
+    ) -> None:
         self.clear()
         self._content = content
         for block in content.blocks:
             if isinstance(block, PlainBlock):
                 widget = PlainWidget(self._account, self._selectable)
-                widget.add_content(block)
+                widget.add_content(
+                    block, slice_mentions(mentions, block.start, block.end)
+                )
                 self.append(widget)
                 continue
 
@@ -102,7 +116,11 @@ class MessageWidget(Gtk.Box, SignalManager):
 
             if isinstance(block, QuoteBlock):
                 message_widget = MessageWidget(self._account, self._selectable)
-                message_widget.add_content(block)
+                local_mentions = slice_mentions(mentions, block.start, block.end)
+                local_mentions = remove_ranges(
+                    local_mentions, [m.span() for m in UNQUOTE_RX.finditer(block.text)]
+                )
+                message_widget.add_content(block, local_mentions)
                 widget = QuoteWidget(self._account)
                 widget.append(message_widget)
                 self.append(widget)
@@ -115,7 +133,7 @@ class MessageWidget(Gtk.Box, SignalManager):
 
     def _on_read_more(self, _button: Gtk.LinkButton) -> bool:
         self.set_can_focus(False)
-        self.add_with_styling(self._original_text, self._nickname, True)
+        self.add_with_styling(self._original_text, self._nickname, True, self._mentions)
         GLib.idle_add(self.set_can_focus, True)
         return Gdk.EVENT_STOP
 

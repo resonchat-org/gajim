@@ -17,6 +17,7 @@ stages:
   - publish
 
 variables:
+  NBXMPP_REF: "master"
   WINDOWS_RELEASE: '/^(\d\.)*(\d){1}(\+win)*?$/'
   UNIX_RELEASE: '/^(\d\.)*(\d){1}(\+unix)*?$/'
   MACOS_RELEASE: '/^(\d\.)*(\d){1}(\+macos)*?$/'
@@ -45,7 +46,9 @@ test-pyright:
     - changes:
       - "**/*.py"
   script:
-    - pip install git+https://gitlab.com/gajim/python-nbxmpp.git
+    # Development revisions can share the preinstalled package's version.
+    - pip uninstall --yes nbxmpp
+    - pip install --upgrade "nbxmpp @ git+https://gitlab.com/gajim/python-nbxmpp.git@${NBXMPP_REF}"
     - pip install git+https://gitlab.com/gajim/omemo-dr.git
     - pyright --version
     - pyright
@@ -91,10 +94,18 @@ test-unittest:
   image: registry.gitlab.com/gajim/gajim/test:latest
   stage: test
   script:
-    - pip install git+https://gitlab.com/gajim/python-nbxmpp.git
+    # Development revisions can share the preinstalled package's version.
+    - pip uninstall --yes nbxmpp
+    - pip install --upgrade "nbxmpp @ git+https://gitlab.com/gajim/python-nbxmpp.git@${NBXMPP_REF}"
     - pip install git+https://gitlab.com/gajim/omemo-dr.git
     - pip install .
-    - python -m unittest discover -s tests -v
+    # Support the published test image until it is rebuilt with Xvfb.
+    - |
+      if ! command -v xvfb-run >/dev/null || ! command -v xauth >/dev/null; then
+        apt-get update
+        apt-get install --no-install-recommends --yes xvfb xauth
+      fi
+    - xvfb-run -a python -m unittest discover -s tests -v
   interruptible: true
 
 prepare-build:

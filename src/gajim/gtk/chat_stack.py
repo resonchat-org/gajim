@@ -13,6 +13,7 @@ from gi.repository import Gio
 from gi.repository import GLib
 from gi.repository import Gtk
 from nbxmpp.errors import StanzaError
+from nbxmpp.modules.mentions import MAX_MENTIONS
 from nbxmpp.namespaces import Namespace
 from nbxmpp.protocol import JID
 from nbxmpp.task import Task
@@ -26,6 +27,7 @@ from gajim.common.const import CallType
 from gajim.common.const import Display
 from gajim.common.ged import EventHelper
 from gajim.common.i18n import _
+from gajim.common.mentions import remove_ranges
 from gajim.common.modules.contacts import BareContact
 from gajim.common.modules.contacts import GroupchatContact
 from gajim.common.modules.contacts import GroupchatParticipant
@@ -34,12 +36,14 @@ from gajim.common.storage.archive.const import MessageType
 from gajim.common.storage.archive.models import Message
 from gajim.common.structs import OutgoingMessage
 from gajim.common.types import ChatContactT
-from gajim.common.util.muc import message_needs_highlight
+from gajim.common.util.muc import message_has_mention
 from gajim.common.util.preview import get_preview_data
 from gajim.common.util.text import remove_invalid_xml_chars
 
 from gajim.gtk import structs
 from gajim.gtk.activity_page import ActivityPage
+from gajim.gtk.alert import AlertDialog
+from gajim.gtk.alert import DialogResponse
 from gajim.gtk.alert import InformationAlertDialog
 from gajim.gtk.chat_banner import ChatBanner
 from gajim.gtk.chat_function_page import ChatFunctionPage
@@ -512,9 +516,7 @@ class ChatStack(Gtk.Stack, EventHelper, SignalManager):
             msg_type = "group-chat-message"
             title += f" {message.resource} ({contact.name})"
             assert contact.nickname is not None
-            needs_highlight = message_needs_highlight(
-                text, contact.nickname, str(client.jid)
-            )
+            needs_highlight = message_has_mention(message, contact)
             if needs_highlight:
                 sound = "muc_message_highlight"
             else:
@@ -912,9 +914,80 @@ class ChatStack(Gtk.Stack, EventHelper, SignalManager):
         contact = self._current_contact
         assert contact is not None
 
+        mentions = self._message_action_box.get_mentions()
+        if len(mentions) > MAX_MENTIONS:
+            InformationAlertDialog(
+                _("Too Many Mentions"),
+                _("Reduce the number of explicit mentions before sending."),
+            )
+            return False
+        if (
+            mentions
+            and contact.settings.get("encryption") == "OMEMO"
+            and not contact.settings.get("send_omemo_mentions")
+        ):
+            text = self._message_action_box.get_text()
+            correct_id = self._message_action_box.get_correction_id()
+            reply_data = self._message_action_box.get_message_reply()
+
+            def _allow_mentions() -> None:
+                contact.settings.set("send_omemo_mentions", True)
+                # A dialog response must not send a different chat or draft.
+                if (
+                    self._current_contact == contact
+                    and contact.settings.get("encryption") == "OMEMO"
+                    and self._message_action_box.get_text() == text
+                    and self._message_action_box.get_mentions() == mentions
+                    and self._message_action_box.get_correction_id() == correct_id
+                    and self._message_action_box.get_message_reply() == reply_data
+                    and allow_send_message(bool(text), contact)
+                ):
+                    self._on_send_message()
+
+            AlertDialog(
+                _("Explicit Mentions with OMEMO"),
+                _(
+                    "The message stays encrypted, but mentioned identities are not. "
+                    'Allow this for this and future messages in "{name}"?'
+                ).format(name=contact.name),
+                responses=[
+                    DialogResponse("no", _("_No"), is_default=True),
+                    DialogResponse("yes", _("_Yes")),
+                ],
+                close_response="no",
+                emit_responses=["yes"],
+                callback=_allow_mentions,
+            )
+            return False
+
         client = app.get_client(contact.account)
 
         encryption = contact.settings.get("encryption")
+        if mentions and isinstance(contact, GroupchatContact):
+            permissions = client.get_module("MUC").get_mention_permissions(contact.jid)
+            own = contact.get_self()
+            if permissions is not None and (
+                own is None
+                or any(
+                    not permissions.allows(mention, own.role.value, len(mentions))
+                    for mention in mentions
+                )
+            ):
+                InformationAlertDialog(
+                    _("Mention Not Allowed"),
+                    _(
+                        "The room's mention permissions do not allow these mentions. Remove them or wait until the permissions have loaded."
+                    ),
+                )
+                return False
+        if mentions and encryption not in {"", "OMEMO", "OpenPGP"}:
+            InformationAlertDialog(
+                _("Explicit Mentions"),
+                _(
+                    "This encryption method does not support explicit mentions. Remove the mentions before sending."
+                ),
+            )
+            return False
         if not encryption:
             return True
 
@@ -942,8 +1015,11 @@ class ChatStack(Gtk.Stack, EventHelper, SignalManager):
 
     def _on_send_message(self) -> None:
         message = self._message_action_box.get_text()
+        mentions = self._message_action_box.get_mentions()
+
         if message.startswith("//"):
             # Escape sequence for chat commands
+            mentions = remove_ranges(mentions, [(0, 1)])
             message = message[1:]
 
         contact = self._current_contact
@@ -954,6 +1030,12 @@ class ChatStack(Gtk.Stack, EventHelper, SignalManager):
         if not self.check_send_preconditons():
             return
 
+        removals = [
+            (index, index + 1)
+            for index, char in enumerate(message)
+            if not remove_invalid_xml_chars(char)
+        ]
+        mentions = remove_ranges(mentions, removals)
         message = remove_invalid_xml_chars(message)
         if message in ("", "\n"):
             return
@@ -975,6 +1057,7 @@ class ChatStack(Gtk.Stack, EventHelper, SignalManager):
             correct_id=correct_id,
             reply_data=reply_data,
             open_graph_data=open_graph_data,
+            mentions=mentions,
         )
 
         client.send_message(message_)

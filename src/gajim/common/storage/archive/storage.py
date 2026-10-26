@@ -75,7 +75,7 @@ from gajim.common.util.datetime import FIRST_UTC_DATETIME
 from gajim.common.util.datetime import utc_now
 from gajim.common.util.text import get_random_string
 
-CURRENT_USER_VERSION = 20
+CURRENT_USER_VERSION = 21
 
 _T = TypeVar("_T")
 
@@ -97,6 +97,7 @@ load_all_relations = (
     selectinload(Message.og),
     selectinload(Message.oob),
     selectinload(Message.reactions),
+    selectinload(Message.mentions),
 )
 
 
