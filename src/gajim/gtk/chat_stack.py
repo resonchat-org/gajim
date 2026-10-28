@@ -175,6 +175,7 @@ class ChatStack(Gtk.Stack, EventHelper, SignalManager):
             "show-chat-share",
             "muc-change-nickname",
             "muc-invite",
+            "muc-invite-participant",
             "muc-contact-info",
             "muc-execute-command",
             "muc-ban",
@@ -609,6 +610,9 @@ class ChatStack(Gtk.Stack, EventHelper, SignalManager):
         app.window.get_action("muc-change-role").set_enabled(joined)
         app.window.get_action("muc-change-affiliation").set_enabled(joined)
         app.window.get_action("muc-invite").set_enabled(joined)
+        app.window.get_action("muc-invite-participant").set_enabled(
+            joined and app.account_is_connected(contact.account)
+        )
 
         app.window.get_action("muc-request-voice").set_enabled(is_visitor)
 
@@ -676,6 +680,12 @@ class ChatStack(Gtk.Stack, EventHelper, SignalManager):
         elif action_name == "muc-invite":
             self._show_chat_function_page(FunctionMode.INVITE)
 
+        elif action_name == "muc-invite-participant":
+            assert param is not None
+            self._invite_participant(
+                structs.MucInviteParticipantParam.from_variant(param)
+            )
+
         elif action_name == "muc-change-nickname":
             self._show_chat_function_page(FunctionMode.CHANGE_NICKNAME)
 
@@ -735,6 +745,55 @@ class ChatStack(Gtk.Stack, EventHelper, SignalManager):
             if row is not None:
                 self._last_quoted_id = row.pk
                 self._message_action_box.insert_as_quote(row.get_text(), clear=True)
+
+    def _invite_participant(self, params: structs.MucInviteParticipantParam) -> None:
+        contact = self._current_contact
+        if (
+            not isinstance(contact, GroupchatContact)
+            or contact.account != params.account
+            or contact.jid != params.jid
+            or not app.account_is_connected(contact.account)
+            or not contact.is_joined
+        ):
+            return
+
+        if params.invitee is None:
+            self._chat_control.add_info_message(
+                _(
+                    "Cannot invite this participant: their XMPP address is not available."
+                )
+            )
+            return
+
+        invitee = params.invitee.new_as_bare()
+        for participant in contact.get_participants():
+            if participant.real_jid is not None and participant.real_jid.bare_match(
+                invitee
+            ):
+                self._chat_control.add_info_message(
+                    _("This participant is already in the group chat.")
+                )
+                return
+
+        client = app.get_client(contact.account)
+        muc = client.get_module("MUC")
+        affiliations = muc.get_affiliations(contact.jid)
+        if not any(
+            invitee in affiliations.get(affiliation, [])
+            for affiliation in ("member", "admin", "owner")
+        ):
+            # A stale menu must not restore membership revoked since it was opened.
+            self._chat_control.add_info_message(
+                _("This participant is not listed as a member of the group chat.")
+            )
+            return
+
+        muc.invite(contact.jid, invitee)
+        invited_contact = client.get_module("Contacts").get_contact(invitee)
+        assert isinstance(invited_contact, BareContact)
+        self._chat_control.add_info_message(
+            _("Invitation sent to %s") % invited_contact.name
+        )
 
     def _on_affiliation_or_role_change(self, task: Task) -> None:
         muc, jid, affiliation_or_role = task.get_user_data()

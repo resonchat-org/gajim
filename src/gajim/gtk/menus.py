@@ -45,6 +45,7 @@ from gajim.gtk.structs import ChatListEntryParam
 from gajim.gtk.structs import ExportHistoryParam
 from gajim.gtk.structs import ModerateAllMessagesParam
 from gajim.gtk.structs import ModerateMessageParam
+from gajim.gtk.structs import MucInviteParticipantParam
 from gajim.gtk.structs import MuteContactParam
 from gajim.gtk.structs import OccupantParam
 from gajim.gtk.structs import RetractMessageParam
@@ -663,8 +664,12 @@ def get_groupchat_participant_menu(
         )
 
     value = str(contact.name)
+    invite_params = MucInviteParticipantParam(
+        account=account, jid=group_chat.jid, invitee=contact.real_jid
+    )
 
     general_items: MenuItemListT = [
+        (_("Invite"), "win.muc-invite-participant", invite_params),
         (_("Details"), "win.muc-contact-info", value),
         (_("Execute Command…"), "win.muc-execute-command", value),
         (_("Mention…"), "win.input-mention", value),
