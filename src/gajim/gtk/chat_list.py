@@ -696,6 +696,8 @@ class ChatList(Gtk.ListBox, EventHelper, SignalManager):
         for row in self._iterate_rows():
             row.update_account_identifier()
 
-    def _on_bookmarks_received(self, _event: events.BookmarksReceived) -> None:
+    def _on_bookmarks_received(self, event: events.BookmarksReceived) -> None:
         for row in self._iterate_rows():
+            if row.account != event.account:
+                continue
             row.update_name()
