@@ -167,7 +167,7 @@ exclude = [
   "src/gajim/common/modules/ibb.py",
   "src/gajim/common/modules/jingle.py",
   "src/gajim/common/modules/roster_item_exchange.py",
-  "src/gajim/common/settings.py",
+  "src/gajim/common/settings/backend.py",
   "src/gajim/common/socks5.py",
   "src/gajim/common/util/av.py",
   "src/gajim/gtk/dataform.py",
