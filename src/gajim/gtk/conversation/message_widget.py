@@ -38,6 +38,7 @@ class MessageWidget(Gtk.Box, SignalManager):
         self._nickname = None
         self._original_text = ""
         self._action_phrase_text = ""
+        self.add_css_class("message-widget")
 
     def do_unroot(self) -> None:
         self._disconnect_all()
