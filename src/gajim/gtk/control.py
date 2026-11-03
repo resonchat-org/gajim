@@ -73,12 +73,7 @@ class ChatControl(EventHelper):
 
         self._set_prepare_for_scroll = False
 
-        self._message_row_actions = MessageRowActions()
-        self._ui.conv_view_overlay.add_overlay(self._message_row_actions)
-
-        self._scrolled_view = ConversationView(
-            self._message_row_actions, app.storage.archive
-        )
+        self._scrolled_view = ConversationView(app.storage.archive)
         self._scrolled_view.connect("notify::at-bottom", self._on_at_bottom_changed)
         self._scrolled_view.connect("request-history", self._request_history)
         self._ui.conv_view_overlay.set_child(self._scrolled_view)
@@ -266,7 +261,6 @@ class ChatControl(EventHelper):
         self._client = app.get_client(contact.account)
 
         self._jump_to_end_button.switch_contact(contact)
-        self._message_row_actions.switch_contact(contact)
         self._scrolled_view.switch_contact(contact)
         if not self._set_prepare_for_scroll:
             self._request_history(None, "before")
