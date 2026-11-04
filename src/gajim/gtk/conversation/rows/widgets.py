@@ -4,9 +4,9 @@
 
 from __future__ import annotations
 
+from typing import Any
 from typing import TYPE_CHECKING
 
-import weakref
 from datetime import datetime
 
 from gi.repository import Adw
@@ -16,6 +16,7 @@ from gi.repository import Gtk
 from gi.repository import Pango
 
 from gajim.common import app
+from gajim.common import types
 from gajim.common.const import AvatarSize
 from gajim.common.const import TRUST_SYMBOL_DATA
 from gajim.common.i18n import _
@@ -42,35 +43,66 @@ class SimpleLabel(Gtk.Label):
         self.set_wrap_mode(Pango.WrapMode.WORD_CHAR)
 
 
+class MaxWidthLayoutManager(Gtk.BoxLayout):
+    def __init__(self) -> None:
+        Gtk.BoxLayout.__init__(self, orientation=Gtk.Orientation.VERTICAL)
+
+    def do_measure(
+        self, widget: Gtk.Widget, orientation: Gtk.Orientation, for_size: int
+    ):
+        max_width = int(600 * app.settings.get("app_font_size"))
+
+        if orientation == Gtk.Orientation.VERTICAL:
+            minimum, nat, _min_bl, _nat_bl = Gtk.BoxLayout.do_measure(
+                self,
+                widget,
+                orientation,
+                max_width if for_size == -1 else min(for_size, max_width),
+            )
+        else:
+            minimum, nat, _min_bl, _nat_bl = Gtk.BoxLayout.do_measure(
+                self,
+                widget,
+                orientation,
+                for_size,
+            )
+            nat = min(nat, max_width)
+            minimum = min(minimum, max_width)
+
+        return minimum, nat, -1, -1
+
+
+class MessageBubble(Gtk.Box):
+    def __init__(self) -> None:
+        Gtk.Box.__init__(
+            self, orientation=Gtk.Orientation.VERTICAL, spacing=3, hexpand=False
+        )
+        self.add_css_class("message-bubble")
+        self.set_layout_manager(MaxWidthLayoutManager())
+
+
 class MessageRowActions(Gtk.Box):
     _FADE_IN_DURATION = 150
 
-    def __init__(self) -> None:
+    def __init__(self, message_row: MessageRow, contact: types.ChatContactT) -> None:
         Gtk.Box.__init__(
             self,
-            halign=Gtk.Align.END,
+            halign=Gtk.Align.START,
             valign=Gtk.Align.START,
-            margin_start=40,
-            margin_end=40,
-            visible=False,
         )
 
-        self._message_row: weakref.ReferenceType[MessageRow] | None = None
-        self._contact: ChatContactT | None = None
+        self._message_row = message_row
 
-        self._has_cursor = False
+        self._contact = contact
+        if isinstance(self._contact, GroupchatContact):
+            self._contact.connect("state-changed", self._on_muc_state_changed)
+
+        self._client = app.get_client(self._contact.account)
+        self._client.connect("state-changed", self._on_client_state_changed)
+
         self._is_menu_open = False
-        self._is_scrolling = False
 
         self._timeout_id: int | None = None
-
-        self._fade_in_animation = Adw.TimedAnimation(
-            widget=self,
-            value_from=0,
-            value_to=1,
-            duration=self._FADE_IN_DURATION,
-            target=Adw.PropertyAnimationTarget.new(self, "opacity"),
-        )
 
         self._reaction_buttons: list[Gtk.Button | Gtk.MenuButton] = []
 
@@ -79,14 +111,16 @@ class MessageRowActions(Gtk.Box):
             button.connect("clicked", self._on_quick_reaction_button_clicked)
             self._reaction_buttons.append(button)
 
-        choose_reaction_button = Gtk.MenuButton(
+        self._choose_reaction_button = Gtk.MenuButton(
             icon_name="lucide-smile-plus-symbolic",
             tooltip_text=_("Add Reaction…"),
             visible=False,
         )
-        choose_reaction_button.set_create_popup_func(self._on_emoji_create_popover)
+        self._choose_reaction_button.set_create_popup_func(
+            self._on_emoji_create_popover
+        )
 
-        self._reaction_buttons.append(choose_reaction_button)
+        self._reaction_buttons.append(self._choose_reaction_button)
 
         self._reply_button = Gtk.Button.new_from_icon_name("lucide-reply-symbolic")
         self._reply_button.set_visible(False)
@@ -113,10 +147,14 @@ class MessageRowActions(Gtk.Box):
 
         self.append(box)
 
-        hover_controller = Gtk.EventControllerMotion()
-        hover_controller.connect("enter", self._on_cursor_enter)
-        hover_controller.connect("leave", self._on_cursor_leave)
-        self.add_controller(hover_controller)
+        self.update()
+        self.hide_actions()
+
+    def do_unroot(self) -> None:
+        self._contact.disconnect_all_from_obj(self)
+        self._client.disconnect_all_from_obj(self)
+        del self._message_row
+        Gtk.Box.do_unroot(self)
 
     def hide_actions(self) -> None:
         if self._is_menu_open:
@@ -126,52 +164,17 @@ class MessageRowActions(Gtk.Box):
         # if the cursor enters (cursor changes from row to MessageRowActions)
         self._hide_with_timeout()
 
-    def set_scrolling(self, scrolling: bool) -> None:
-        if self._is_scrolling == scrolling:
-            return
-
-        self._is_scrolling = scrolling
-
-        if self._is_menu_open:
-            return
-
-        if scrolling:
-            self._fade_in_animation.reset()
-            self.set_opacity(0)
-        else:
-            self._fade_in_animation.play()
-
-    def get_message_row(self) -> MessageRow | None:
-        if self._message_row is None:
-            return None
-        return self._message_row()
-
-    def update(self, y_coord: float, message_row: MessageRow) -> None:
-        if self._is_menu_open:
-            return
-
-        self._message_row = weakref.ref(message_row)
-
+    def show_actions(self) -> None:
         if self._timeout_id is not None:
             GLib.source_remove(self._timeout_id)
             self._timeout_id = None
 
-        self_height = self.get_height()
-        y_coord = max(y_coord, self_height)
+        self.set_sensitive(True)
+        self.set_opacity(1)
 
-        # Subtract some space to let MessageRowActions 'flow' above the row,
-        # but make sure to make offset smaller than row height.
-        offset = 12
-        if message_row.is_merged:
-            offset = min(28, self_height - 6)
-
-        adjusted_y_coord = y_coord - offset
-        adjusted_y_coord = max(adjusted_y_coord, 0)
-
-        self.set_margin_top(int(adjusted_y_coord))
-
-        message_row_width = message_row.get_width()
-        reactions_visible = message_row.can_react()
+    def update(self) -> None:
+        message_row_width = self._message_row.get_width()
+        reactions_visible = self._message_row.can_react()
 
         for button in self._reaction_buttons:
             if (
@@ -185,16 +188,7 @@ class MessageRowActions(Gtk.Box):
 
             button.set_visible(reactions_visible)
 
-        self._reply_button.set_visible(message_row.can_reply())
-        self.set_visible(True)
-
-    def switch_contact(self, contact: ChatContactT) -> None:
-        self._message_row = None
-        self._contact = contact
-        self._is_scrolling = False
-        self._fade_in_animation.reset()
-        self.set_opacity(1)
-        self.set_visible(False)
+        self._reply_button.set_visible(self._message_row.can_reply())
 
     def _hide_with_timeout(self) -> None:
         if self._timeout_id is not None:
@@ -205,44 +199,22 @@ class MessageRowActions(Gtk.Box):
     def _hide(self) -> None:
         self._timeout_id = None
 
-        if self._has_cursor or self._message_row is None:
-            return
-
-        if message_row := self.get_message_row():
-            message_row.remove_css_class("conversation-row-hover")
-
-        self.set_visible(False)
-
-    def _on_cursor_enter(
-        self,
-        controller: Gtk.EventControllerMotion,
-        _x: int,
-        _y: int,
-    ) -> None:
-        self._has_cursor = True
-
         if self._is_menu_open:
             return
 
-        if message_row := self.get_message_row():
-            # message_row may be None if MessageRowActions are entered without
-            # hovering a MessageRow before (e.g. by switching chats via shortcut)
-            message_row.add_css_class("conversation-row-hover")
+        # The action bar is kept “visible” but hidden to hold the space
+        # and not trigger a row reflow when shown.
+        self.set_sensitive(False)
+        self.set_opacity(0)
 
-    def _on_cursor_leave(self, controller: Gtk.EventControllerMotion) -> None:
-        self._has_cursor = False
+    def _on_client_state_changed(self, *args: Any) -> None:
+        self.update()
 
-        if self._is_menu_open:
-            # A popover triggers a leave event,
-            # but we don't want to hide MessageRowActions
-            return
-
-        if message_row := self.get_message_row():
-            message_row.remove_css_class("conversation-row-hover")
+    def _on_muc_state_changed(self, *args: Any) -> None:
+        self.update()
 
     def _on_reply_clicked(self, _button: Gtk.Button) -> None:
-        if message_row := self.get_message_row():
-            app.window.activate_action("win.reply", GLib.Variant("u", message_row.pk))
+        app.window.activate_action("win.reply", GLib.Variant("u", self._message_row.pk))
 
     def _on_quick_reaction_button_clicked(self, button: QuickReactionButton) -> None:
         self._send_reaction(button.emoji)
@@ -260,28 +232,22 @@ class MessageRowActions(Gtk.Box):
         self._send_reaction(emoji, toggle=False)
 
     def _send_reaction(self, emoji: str, toggle: bool = True) -> None:
-        if message_row := self.get_message_row():
-            message_row.send_reaction(emoji, toggle)
+        self._message_row.send_reaction(emoji, toggle)
 
     def _on_create_more_popover(self, button: Gtk.MenuButton) -> None:
-        message_row = self.get_message_row()
-        if message_row is None:
-            return
-
         self._is_menu_open = True
 
-        menu = message_row.get_chat_row_menu()
+        menu = self._message_row.get_chat_row_menu()
         self._more_popover.set_menu_model(menu)
 
     def _on_popover_closed(self, popover: Gtk.PopoverMenu) -> None:
         if isinstance(popover, EmojiChooser):
             popover.disconnect_by_func(self._on_popover_closed)
-
-        if message_row := self.get_message_row():
-            message_row.remove_css_class("conversation-row-hover")
+            # Unset the EmojiChooser popover so we don’t mess with it by mistake (e.g. set_sensitive propagating)
+            self._choose_reaction_button.set_popover(None)
 
         self._is_menu_open = False
-        self._hide_with_timeout()
+        self._message_row.update_actions_bar_state()
 
 
 class QuickReactionButton(Gtk.Button):

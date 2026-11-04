@@ -36,6 +36,7 @@ class PlainWidget(Gtk.Box):
     def __init__(self, account: str, selectable: bool) -> None:
         Gtk.Box.__init__(self, orientation=Gtk.Orientation.VERTICAL)
         self.set_vexpand(True)
+        self.set_hexpand(False)
 
         self._account = account
 
@@ -56,7 +57,7 @@ class MessageLabel(Gtk.Label, SignalManager):
     def __init__(self, account: str, selectable: bool) -> None:
         Gtk.Label.__init__(
             self,
-            hexpand=True,
+            hexpand=False,
             selectable=selectable,
             xalign=0,
             wrap=True,

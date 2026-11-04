@@ -60,7 +60,6 @@ from gajim.gtk.conversation.rows.muc_join_left import MUCJoinLeft
 from gajim.gtk.conversation.rows.muc_subject import MUCSubject
 from gajim.gtk.conversation.rows.scroll_hint import ScrollHintRow
 from gajim.gtk.conversation.rows.user_status import UserStatus
-from gajim.gtk.conversation.rows.widgets import MessageRowActions
 from gajim.gtk.structs import SelectMessageParam
 from gajim.gtk.util.misc import check_finalize
 from gajim.gtk.util.misc import iterate_listbox_children
@@ -81,9 +80,7 @@ class ConversationView(Gtk.ScrolledWindow):
     # considered to be finished
     _SCROLL_END_DELAY = 100
 
-    def __init__(
-        self, message_row_actions: MessageRowActions, storage: MessageArchiveStorage
-    ) -> None:
+    def __init__(self, storage: MessageArchiveStorage) -> None:
         Gtk.ScrolledWindow.__init__(self)
 
         self.set_overlay_scrolling(False)
@@ -103,7 +100,6 @@ class ConversationView(Gtk.ScrolledWindow):
         # horizontally under certain conditions (applies to GroupchatControl)
         self.get_hscrollbar().set_visible(False)
 
-        self._message_row_actions = message_row_actions
         self._storage = storage
 
         self._contact: ChatContactT | None = None
@@ -813,9 +809,7 @@ class ConversationView(Gtk.ScrolledWindow):
             self._requesting = "after"
 
     def _start_scrolling(self) -> None:
-        if self._scroll_end_timeout_id is None:
-            self._message_row_actions.set_scrolling(True)
-        else:
+        if self._scroll_end_timeout_id is not None:
             GLib.source_remove(self._scroll_end_timeout_id)
 
         self._scroll_end_timeout_id = GLib.timeout_add(
@@ -829,18 +823,7 @@ class ConversationView(Gtk.ScrolledWindow):
             self._at_bottom_notify_pending = False
             self._notify("at-bottom")
 
-        self._reposition_message_row_actions()
-        self._message_row_actions.set_scrolling(False)
-
         return GLib.SOURCE_REMOVE
-
-    def _reposition_message_row_actions(self) -> None:
-        if not self._message_row_actions.get_visible():
-            return
-
-        row = self._message_row_actions.get_message_row()
-        if row is not None:
-            self._update_message_row_actions(row)
 
     @property
     def contact(self) -> types.ChatContactT:
@@ -1039,9 +1022,6 @@ class ConversationView(Gtk.ScrolledWindow):
 
     def add_message(self, message: mod.Message) -> None:
         message_row = MessageRow.from_db_row(self.contact, message)
-        message_row.connect(
-            "state-flags-changed", self._on_message_row_state_flags_changed
-        )
 
         # Add all message ids and stanza ids of all message revisions
         for stanza_id in message.iter_stanza_ids():
@@ -1227,7 +1207,13 @@ class ConversationView(Gtk.ScrolledWindow):
         if ancestor is None:
             self._update_descendants(message)
         else:
-            message.set_merged(message.is_mergeable(ancestor))
+            merge = message.is_mergeable(ancestor)
+
+            message.set_parent_message(ancestor)
+            ancestor.set_child_message(message)
+
+            # set merge needs parent to be set
+            message.set_merged(merge)
 
     def _find_ancestor(self, message: MessageRow) -> MessageRow | None:
         index = message.get_index()
@@ -1246,8 +1232,7 @@ class ConversationView(Gtk.ScrolledWindow):
             if not message.is_same_sender(row):
                 return None
 
-            if not row.is_merged:
-                return row
+            return row
         return None
 
     def _update_descendants(self, message: MessageRow) -> None:
@@ -1264,46 +1249,13 @@ class ConversationView(Gtk.ScrolledWindow):
             if not isinstance(row, MessageRow):
                 return
 
-            merge = message.is_mergeable(row)
+            merge = row.is_mergeable(message)
+            message.set_child_message(row)
+            row.set_parent_message(message)
+
+            # set merge needs parent to be set
             row.set_merged(merge)
             return
-
-    def _on_message_row_state_flags_changed(
-        self, row: MessageRow, previous_flags: Gtk.StateFlags
-    ) -> None:
-        if self._list_box.get_selection_mode() == Gtk.SelectionMode.MULTIPLE:
-            # Message row selection active, hide MessageRowActions
-            self._message_row_actions.hide_actions()
-            return
-
-        current_flags = self.get_state_flags()
-
-        if (
-            current_flags & Gtk.StateFlags.BACKDROP
-            or previous_flags & Gtk.StateFlags.BACKDROP
-        ):
-            # Don't react to backdrop changes and focus changes when in background
-            return
-
-        if previous_flags & Gtk.StateFlags.PRELIGHT:
-            self._message_row_actions.hide_actions()
-        else:
-            self._update_message_row_actions(row)
-
-    def _update_message_row_actions(self, row: MessageRow) -> None:
-        try:
-            success, point = row.compute_point(self, Graphene.Point.zero())
-        except GLib.Error:
-            return
-
-        if not success:
-            return
-
-        if point.y + row.get_height() < 0 or point.y > self.get_height():
-            self._message_row_actions.hide_actions()
-            return
-
-        self._message_row_actions.update(point.y, row)
 
     def remove_message(self, pk: int) -> None:
         row = self._get_row_by_pk(pk)

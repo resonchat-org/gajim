@@ -28,7 +28,7 @@ ContentT = ParsingResult | QuoteBlock
 
 class MessageWidget(Gtk.Box, SignalManager):
     def __init__(self, account: str, selectable: bool = True) -> None:
-        Gtk.Box.__init__(self, orientation=Gtk.Orientation.VERTICAL)
+        Gtk.Box.__init__(self, orientation=Gtk.Orientation.VERTICAL, hexpand=False)
         SignalManager.__init__(self)
 
         self._account = account
@@ -38,6 +38,7 @@ class MessageWidget(Gtk.Box, SignalManager):
         self._nickname = None
         self._original_text = ""
         self._action_phrase_text = ""
+        self.add_css_class("message-widget")
 
     def do_unroot(self) -> None:
         self._disconnect_all()

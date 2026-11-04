@@ -39,13 +39,17 @@ class BaseRow(Gtk.ListBoxRow, SignalManager):
 
         self.add_css_class("conversation-row")
 
-        self.grid = Gtk.Grid(row_spacing=3, column_spacing=12)
+        self.grid = Gtk.Grid(row_spacing=0, column_spacing=12)
+        self.grid.set_hexpand(False)
         self.set_child(self.grid)
 
         if widget == "label":
             self.label = Gtk.Label(
                 selectable=True, wrap=True, xalign=0, wrap_mode=Pango.WrapMode.WORD_CHAR
             )
+
+    def get_message_width(self):
+        return self.grid.get_width()
 
     def enable_selection_mode(self) -> None:
         return

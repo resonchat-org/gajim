@@ -89,19 +89,7 @@ class ReactionsBar(Gtk.Box, SignalManager):
         self.set_sensitive(self._get_reactions_enabled())
 
     def _get_reactions_enabled(self) -> bool:
-        if not app.account_is_connected(self._contact.account):
-            return False
-
-        if isinstance(self._contact, GroupchatContact):
-            if not self._contact.is_joined:
-                return False
-
-            self_contact = self._contact.get_self()
-            assert self_contact is not None
-            if self_contact.role.is_visitor:
-                return False
-
-        return True
+        return self._message_row.can_react()
 
     def _aggregate_reactions(
         self, reactions: list[mod.Reaction]

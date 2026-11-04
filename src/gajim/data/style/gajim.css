@@ -614,10 +614,13 @@ entry.field-missing {
 
 /* BaseRow */
 .conversation-row {
-    padding: 10px 3px 4px 6px;
+    padding: 3px 3px 3px 6px;
     border-radius: 4px;
     margin-left: 8px;
     margin-right: 2px;
+}
+.conversation-row:hover {
+    background: transparent;
 }
 .conversation-row:hover button {
     opacity: 1;
@@ -629,7 +632,7 @@ entry.field-missing {
 
 /* Help class for emulating prelight state */
 .conversation-row-hover {
-    background-color: var(--window-bg-color);
+    background-color: transparent;
 }
 
 /* FileTransferJingleRow */
@@ -682,6 +685,38 @@ entry.field-missing {
     background-color: alpha(var(--accent-slate), 0.15);
 }
 
+/* MessageWidget */
+
+.message-bubble {
+    padding: 6px;
+    border-radius: 16px;
+}
+
+.message-bubble .message-widget {
+    margin: 0 6px
+}
+
+.message-bubble link {
+    color: inherit;
+}
+
+.outgoing-message .message-bubble{
+    background-color: alpha(var(--accent-bg-color), .8);
+    color: var(--accent-fg-color);
+}
+
+.incoming-message .message-bubble {
+    background-color: alpha(var(--accent-slate), 0.1);
+}
+
+.has-descendants .message-bubble {
+    border-bottom-left-radius: 0;
+}
+
+.merged .message-bubble {
+    border-top-left-radius: 0;
+}
+
 /* QuoteWidget */
 .conversation-quote {
     padding-bottom: 6px;
@@ -709,7 +744,6 @@ entry.field-missing {
 }
 .code-widget-header label {
     font-weight: bold;
-    color: alpha(var(--window-fg-color), 0.7);
 }
 
 .code-widget .view {
@@ -718,12 +752,19 @@ entry.field-missing {
     border-radius: 4px;
 }
 
+.code-widget scrollbar {
+    color: var(--window-fg-color);
+}
+
 /* ReferencedMessageWidget */
 .referenced-message {
     padding: 8px;
     border: 1px solid var(--border-color);
     border-radius: 4px;
-    background-color: alpha(var(--shade-color), 0.5);
+    border-top-left-radius: 10px;
+    border-top-right-radius: 10px;
+    background-color: mix(var(--window-bg-color), var(--shade-color), 0.3);
+    color: var(--window-fg-color);
 }
 
 .referenced-message #quote-bar {
@@ -735,9 +776,8 @@ entry.field-missing {
 .preview-box {
     border: 1px solid;
     border-color: var(--border-color);
-    border-radius: 4px;
+    border-radius: 10px;
     padding: 10px;
-    background-color: var(--view-bg-color);
 }
 .preview-image-button,
 .preview-image-button:hover {
@@ -751,13 +791,14 @@ entry.field-missing {
     box-shadow: none;
 }
 .preview-image-button > picture {
-    border-radius: 4px;
+    border-radius: 10px;
 }
 .preview-image-overlay {
     background: alpha(var(--window-bg-color), 0.9);
     padding: 4px 12px;
-    border-bottom-left-radius: 4px;
-    border-bottom-right-radius: 4px;
+    border-bottom-left-radius: 10px;
+    border-bottom-right-radius: 10px;
+    color: var(--window-fg-color);
 }
 .preview-image-overlay-button {
     background: @theme_bg_color;
@@ -804,6 +845,7 @@ entry.field-missing {
     border-radius: 18px;
     padding: 2px 6px;
     outline: none;
+    margin-top: 3px;
  }
  .reaction:hover {
     border-color: var(--accent-bg-color);
