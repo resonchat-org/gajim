@@ -99,6 +99,8 @@ class ContactInfo(GajimAppWindow, EventHelper):  # ty: ignore[invalid-method-ove
 
         self._tasks: list[Task] = []
         self._devices: dict[str, DeviceInfo] = {}
+        self._omemo_trust: CryptoTrustManager | None = None
+        self._openpgp_trust: CryptoTrustManager | None = None
 
         self._switcher = SideBarSwitcher()
 
@@ -192,6 +194,11 @@ class ContactInfo(GajimAppWindow, EventHelper):  # ty: ignore[invalid-method-ove
         self._vcard_grid.run_destroy()
         del self._vcard_grid
 
+        if self._omemo_trust is not None:
+            self._omemo_trust.run_destroy()
+        if self._openpgp_trust is not None:
+            self._openpgp_trust.run_destroy()
+
         self._client.disconnect_all_from_obj(self)
         self._disconnect_all()
         self.unregister_events()
@@ -246,16 +253,16 @@ class ContactInfo(GajimAppWindow, EventHelper):  # ty: ignore[invalid-method-ove
         if self._bare_contact is None:
             return
 
-        self._ui.encryption_omemo_box.set_child(
-            CryptoTrustManager("OMEMO", self._bare_contact.account, self._bare_contact)
+        self._omemo_trust = CryptoTrustManager(
+            "OMEMO", self._bare_contact.account, self._bare_contact
         )
+        self._ui.encryption_omemo_box.set_child(self._omemo_trust)
         self._switcher.set_item_visible("encryption-omemo", True)
 
-        self._ui.encryption_openpgp_box.set_child(
-            CryptoTrustManager(
-                "OpenPGP", self._bare_contact.account, self._bare_contact
-            )
+        self._openpgp_trust = CryptoTrustManager(
+            "OpenPGP", self._bare_contact.account, self._bare_contact
         )
+        self._ui.encryption_openpgp_box.set_child(self._openpgp_trust)
         self._switcher.set_item_visible("encryption-openpgp", True)
 
     def _fill_note_page(self) -> None:

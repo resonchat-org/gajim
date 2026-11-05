@@ -81,12 +81,6 @@ class SideBarMenuItem(Gtk.ListBoxRow):
             user_data=user_data,
         )
 
-    def do_unroot(self) -> None:
-        Gtk.ListBoxRow.do_unroot(self)
-        if self.children is not None:
-            self.children.clear()
-        app.check_finalize(self)
-
     def append_menu(self, menu: SideBarMenuItem) -> None:
         if self.children is None:
             self.children = []

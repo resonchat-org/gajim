@@ -68,9 +68,8 @@ class ArchivingPreferences(Gtk.Box, SignalManager):
             callback=self._mam_prefs_received
         )
 
-    def do_unroot(self) -> None:
+    def run_destroy(self) -> None:
         self._disconnect_all()
-        Gtk.Box.do_unroot(self)
         self._default_dropdown.run_destroy()
         self._destroyed = True
         app.check_finalize(self)

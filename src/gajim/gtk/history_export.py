@@ -210,20 +210,21 @@ class ExportSettings(AssistantPage):
         if self._jid is not None:
             self._chats_dropdown.select_key(str(self._jid))
 
-        file_chooser_button = FileChooserButton(
+        self._directory_button = FileChooserButton(
             path=self._export_directory,
             mode="folder-open",
             label=_("Choose History Export Directory"),
         )
-        file_chooser_button.set_size_request(250, -1)
-        self._connect(file_chooser_button, "path-picked", self._on_path_picked)
-        self._ui.settings_grid.attach(file_chooser_button, 1, 2, 1, 1)
+        self._directory_button.set_size_request(250, -1)
+        self._connect(self._directory_button, "path-picked", self._on_path_picked)
+        self._ui.settings_grid.attach(self._directory_button, 1, 2, 1, 1)
 
         self._set_complete()
 
     def run_destroy(self) -> None:
         self._accounts_dropdown.run_destroy()
         self._chats_dropdown.run_destroy()
+        self._directory_button.run_destroy()
 
     def _on_account_changed(self, dropdown: GajimDropDown[str], *args: Any) -> None:
         item = dropdown.get_selected_item()

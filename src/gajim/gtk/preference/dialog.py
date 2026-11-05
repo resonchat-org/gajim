@@ -50,6 +50,7 @@ from gajim.gtk.preference.app import VisualNotificationsPage
 from gajim.gtk.preference.server_info import AccountProviderContactsPage
 from gajim.gtk.preference.server_info import AccountProviderPage
 from gajim.gtk.preference.shortcuts import ShortcutsPage
+from gajim.gtk.settings import GajimPreferencePage
 from gajim.gtk.sidebar_switcher import SideBarMenuItem
 from gajim.gtk.sidebar_switcher import SideBarSwitcher
 from gajim.gtk.window import GajimAppWindow
@@ -90,6 +91,7 @@ class Preferences(GajimAppWindow, EventHelper):  # ty: ignore[invalid-method-ove
 
         self._need_relogin: dict[str, list[AllSettingsT]] = {}
         self._account_menu_items: dict[str, SideBarMenuItem] = {}
+        self._pages: list[GajimPreferencePage] = []
 
         self._side_bar_switcher = SideBarSwitcher()
         self._connect(self._side_bar_switcher, "prepare", self._on_prepare)
@@ -115,7 +117,7 @@ class Preferences(GajimAppWindow, EventHelper):  # ty: ignore[invalid-method-ove
         for page in preferences:
             if page.label:
                 menu.append(SideBarMenuItem.from_pref_page(page=page))
-            self._nav_view.add(page)
+            self._add_page(page)
 
         menu.append(
             SideBarMenuItem(
@@ -166,9 +168,16 @@ class Preferences(GajimAppWindow, EventHelper):  # ty: ignore[invalid-method-ove
         self.unregister_events()
         self._need_relogin.clear()
         self._account_menu_items.clear()
+        for page in self._pages:
+            page.run_destroy()
+        self._pages.clear()
         self._side_bar_switcher.run_destroy()
         del self._side_bar_switcher
         del self._nav_view
+
+    def _add_page(self, page: GajimPreferencePage) -> None:
+        self._pages.append(page)
+        self._nav_view.add(page)
 
     def update_proxy_list(self) -> None:
         page = cast(AdvancedPage, self._nav_view.find_page("advanced"))
@@ -207,7 +216,9 @@ class Preferences(GajimAppWindow, EventHelper):  # ty: ignore[invalid-method-ove
 
         for page_cls in ACCOUNT_PAGES:
             page = self._nav_view.find_page(f"{account}-{page_cls.key}")
-            assert page is not None
+            assert isinstance(page, GajimPreferencePage)
+            self._pages.remove(page)
+            page.run_destroy()
             self._nav_view.remove(page)
 
     def _on_prepare(self, switcher: SideBarSwitcher, item: SideBarMenuItem) -> None:
@@ -221,7 +232,7 @@ class Preferences(GajimAppWindow, EventHelper):  # ty: ignore[invalid-method-ove
             return
 
         for page_cls in ACCOUNT_PAGES:
-            self._nav_view.add(page_cls(account))
+            self._add_page(page_cls(account))
 
     def _check_relogin(self) -> bool:
         for account, r_settings in self._need_relogin.items():

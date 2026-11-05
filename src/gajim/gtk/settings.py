@@ -8,6 +8,8 @@ from __future__ import annotations
 from typing import Any
 from typing import cast
 from typing import get_args
+from typing import Protocol
+from typing import TypeVar
 
 import logging
 from collections.abc import Callable
@@ -83,6 +85,13 @@ class SettingsDialog(GajimAppWindow):
         return self._group.get_setting(name)
 
 
+class _Destroyable(Protocol):
+    def run_destroy(self) -> None: ...
+
+
+_AdoptedT = TypeVar("_AdoptedT", bound=_Destroyable)
+
+
 class GajimPreferencesGroup(Adw.PreferencesGroup, SignalManager, EventHelper):
     __gtype_name__ = "GajimPreferencesGroup"
 
@@ -106,6 +115,8 @@ class GajimPreferencesGroup(Adw.PreferencesGroup, SignalManager, EventHelper):
         self.account = account
         self.jid = jid
         self.named_settings: dict[str, GenericSetting] = {}
+        self._settings: list[GenericSetting] = []
+        self._adopted: list[_Destroyable] = []
 
         self.settings_type_map: dict[SettingKind, GenericSetting] = {
             SettingKind.SWITCH: SwitchSetting,
@@ -121,10 +132,20 @@ class GajimPreferencesGroup(Adw.PreferencesGroup, SignalManager, EventHelper):
             SettingKind.GENERIC: GenericSetting,
         }
 
-    def do_unroot(self) -> None:
+    def adopt(self, widget: _AdoptedT) -> _AdoptedT:
+        self._adopted.append(widget)
+        self.add(widget)
+        return widget
+
+    def run_destroy(self) -> None:
+        for widget in self._adopted:
+            widget.run_destroy()
+        self._adopted.clear()
+        for setting in self._settings:
+            setting.run_destroy()
+        self._settings.clear()
         self._disconnect_all()
         self.unregister_events()
-        Adw.PreferencesGroup.do_unroot(self)
         self.named_settings.clear()
         app.check_finalize(self)
 
@@ -144,6 +165,7 @@ class GajimPreferencesGroup(Adw.PreferencesGroup, SignalManager, EventHelper):
 
         if setting.name is not None:
             self.named_settings[setting.name] = row
+        self._settings.append(row)
         self.add(row)
         row.update_activatable()
 
@@ -181,6 +203,7 @@ class GajimPreferencePage(Adw.NavigationPage):
         self.set_child(toolbar)
 
         self._groups: list[GajimPreferencesGroup] = []
+        self._adopted: list[_Destroyable] = []
 
         for group in groups:
             if not isinstance(group, GajimPreferencesGroup):
@@ -188,8 +211,17 @@ class GajimPreferencePage(Adw.NavigationPage):
             self._groups.append(group)
             self._pref_page.add(group)
 
-    def do_unroot(self) -> None:
-        Adw.NavigationPage.do_unroot(self)
+    def adopt(self, widget: _AdoptedT) -> _AdoptedT:
+        self._adopted.append(widget)
+        return widget
+
+    def run_destroy(self) -> None:
+        for widget in self._adopted:
+            widget.run_destroy()
+        self._adopted.clear()
+        for group in self._groups:
+            group.run_destroy()
+        self._groups.clear()
         app.check_finalize(self)
 
     def add(self, group: GajimPreferencesGroup | Adw.PreferencesGroup) -> None:
@@ -260,12 +292,11 @@ class GenericSetting(Adw.ActionRow, SignalManager):
 
         self._connect(self, "activated", self._on_activated)
 
-    def do_unroot(self) -> None:
-        Adw.ActionRow.do_unroot(self)
+    def run_destroy(self) -> None:
         self._disconnect_all()
         app.settings.disconnect_signals(self)
-        del self.callback
-        del self.enabled_func
+        self.callback = None
+        self.enabled_func = None
         app.check_finalize(self)
 
     def _on_activated(self, row: Adw.ActionRow) -> None:
@@ -603,6 +634,7 @@ class FileChooserSetting(GenericSetting):
     def __init__(self, *args: Any, filefilters: list[Filter], **kwargs: Any) -> None:
         GenericSetting.__init__(self, *args, **kwargs)
         button = FileChooserButton(filters=filefilters, label=self.label)
+        self._file_chooser_button = button
         button.set_halign(Gtk.Align.END)
 
         if self.setting_value:
@@ -619,6 +651,10 @@ class FileChooserSetting(GenericSetting):
         self.setting_box.prepend(button)
 
         self.set_activatable_widget(button)
+
+    def run_destroy(self) -> None:
+        self._file_chooser_button.run_destroy()
+        GenericSetting.run_destroy(self)
 
     def _on_select(
         self, _file_chooser_button: FileChooserButton, file_paths: list[Path]
@@ -677,18 +713,16 @@ class DropDownSetting(GenericSetting):
 
         self._dropdown: GajimDropDown[Any] = GajimDropDown(data=data, fixed_width=15)
         self._dropdown.select_key(self.setting_value)
-        self._dropdown.connect("notify::selected", self._on_selected)
+        self._connect(self._dropdown, "notify::selected", self._on_selected)
         box.append(self._dropdown)
 
         self.setting_box.prepend(box)
 
         self.set_activatable_widget(self._dropdown)
 
-    def do_unroot(self) -> None:
-        self._dropdown.disconnect_by_func(self._on_selected)
-        GenericSetting.do_unroot(self)
+    def run_destroy(self) -> None:
+        GenericSetting.run_destroy(self)
         self._dropdown.run_destroy()
-        del self._dropdown
 
     def _on_selected(self, dropdown: GajimDropDown[Any], *args: Any) -> None:
         item = dropdown.get_selected_item()
@@ -696,14 +730,14 @@ class DropDownSetting(GenericSetting):
         self.set_value(item.key)
 
     def update_entries(self, data: list[str] | dict[str, str]) -> None:
-        self._dropdown.disconnect_by_func(self._on_selected)
+        self._disconnect_object(self._dropdown)
         self._dropdown.set_data(data)
-        self._dropdown.connect("notify::selected", self._on_selected)
+        self._connect(self._dropdown, "notify::selected", self._on_selected)
 
     def select_key(self, key: Any) -> None:
-        self._dropdown.disconnect_by_func(self._on_selected)
+        self._disconnect_object(self._dropdown)
         self._dropdown.select_key(key)
-        self._dropdown.connect("notify::selected", self._on_selected)
+        self._connect(self._dropdown, "notify::selected", self._on_selected)
 
 
 class DialogSetting(GenericSetting):

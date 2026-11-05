@@ -32,7 +32,8 @@ class CertificateDialog(GajimAppWindow):
 
         self.account = account
 
-        self.set_child(CertificatePage(account, cert))
+        self._page = CertificatePage(account, cert)
+        self.set_child(self._page)
 
     def _cleanup(self) -> None:
-        pass
+        self._page.run_destroy()

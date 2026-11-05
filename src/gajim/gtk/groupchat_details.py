@@ -38,6 +38,8 @@ class GroupchatDetails(GajimAppWindow):
 
         self.account = contact.account
         self._client = app.get_client(contact.account)
+        self._omemo_trust: CryptoTrustManager | None = None
+        self._openpgp_trust: CryptoTrustManager | None = None
 
         self._contact = contact
         self._contact.connect("avatar-update", self._on_avatar_update)
@@ -144,6 +146,10 @@ class GroupchatDetails(GajimAppWindow):
     def _cleanup(self) -> None:
         self._switcher.run_destroy()
         self._groupchat_blocks.run_destroy()
+        if self._omemo_trust is not None:
+            self._omemo_trust.run_destroy()
+        if self._openpgp_trust is not None:
+            self._openpgp_trust.run_destroy()
         del self._switcher
         del self._groupchat_blocks
         del self._groupchat_manage
@@ -198,14 +204,16 @@ class GroupchatDetails(GajimAppWindow):
             self._switcher.set_item_visible("encryption-openpgp", False)
             return
 
-        self._ui.encryption_omemo_box.set_child(
-            CryptoTrustManager("OMEMO", self._contact.account, self._contact)
+        self._omemo_trust = CryptoTrustManager(
+            "OMEMO", self._contact.account, self._contact
         )
+        self._ui.encryption_omemo_box.set_child(self._omemo_trust)
         self._switcher.set_item_visible("encryption-omemo", True)
 
-        self._ui.encryption_openpgp_box.set_child(
-            CryptoTrustManager("OpenPGP", self._contact.account, self._contact)
+        self._openpgp_trust = CryptoTrustManager(
+            "OpenPGP", self._contact.account, self._contact
         )
+        self._ui.encryption_openpgp_box.set_child(self._openpgp_trust)
         self._switcher.set_item_visible("encryption-openpgp", True)
 
     def _add_blocks(self) -> None:

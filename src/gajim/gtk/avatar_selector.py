@@ -88,6 +88,7 @@ class AvatarSelector(Gtk.Box, SignalManager):
         self.append(self._helper_label)
 
     def do_unroot(self, *args: Any) -> None:
+        self._file_chooser_button.run_destroy()
         self._disconnect_all()
         Gtk.Box.do_unroot(self)
         app.check_finalize(self)

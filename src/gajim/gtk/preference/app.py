@@ -727,11 +727,7 @@ class ThemesGroup(GajimPreferencesGroup):
         for setting in settings:
             self.add_setting(setting)
 
-        app.ged.register_event_handler("theme-update", ged.GUI1, self._on_theme_update)
-
-    def do_unroot(self) -> None:
-        app.ged.remove_event_handler("theme-update", ged.GUI1, self._on_theme_update)
-        GajimPreferencesGroup.do_unroot(self)
+        self.register_event("theme-update", ged.GUI1, self._on_theme_update)
 
     @staticmethod
     def _on_app_font_size_changed(_value: float, *args: Any) -> None:
@@ -752,12 +748,12 @@ class ThemesGroup(GajimPreferencesGroup):
         open_window("Themes", transient=window)
 
     def _on_theme_changed(self, value: str, *args: Any) -> None:
-        app.ged.remove_event_handler("theme-update", ged.GUI1, self._on_theme_update)
+        self.unregister_events()
 
         app.css_config.change_theme(value)
         app.ged.raise_event(ThemeUpdate())
 
-        app.ged.register_event_handler("theme-update", ged.GUI1, self._on_theme_update)
+        self.register_event("theme-update", ged.GUI1, self._on_theme_update)
 
     @staticmethod
     def _on_dark_theme(value: str, *args: Any) -> None:

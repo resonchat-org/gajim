@@ -99,6 +99,7 @@ class FileTransferSelector(Gtk.Box, SignalManager):
         self.add_controller(drop_target)
 
     def do_unroot(self) -> None:
+        self._file_chooser_button.run_destroy()
         Gtk.Box.do_unroot(self)
         self._disconnect_all()
         del self._file_chooser_button

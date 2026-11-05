@@ -86,25 +86,41 @@ class Plugins(GajimPreferencesGroup):
             "plugin-updates-available", self._on_plugin_updates_available
         )
 
-        # Load manifests in idle fashion, since it blocks the UI
-        GLib.idle_add(self._load_installed_manifests)
-        GLib.idle_add(self._load_repository_manifests)
+        # Load manifests in idle fashion, since it blocks the UI.
+        # These sources are owned here and cancelled in run_destroy.
+        self._installed_load_id = GLib.idle_add(self._load_installed_manifests)
+        self._repository_load_id = GLib.idle_add(self._load_repository_manifests)
 
-    def do_unroot(self) -> None:
+    def run_destroy(self) -> None:
+        if self._installed_load_id:
+            GLib.source_remove(self._installed_load_id)
+            self._installed_load_id = 0
+        if self._repository_load_id:
+            GLib.source_remove(self._repository_load_id)
+            self._repository_load_id = 0
+
         app.plugin_repository.disconnect(self)
-        GajimPreferencesGroup.do_unroot(self)
+        for row in self._plugin_rows.values():
+            row.run_destroy()
+        self._plugin_rows.clear()
+        self._file_chooser_button.run_destroy()
+        GajimPreferencesGroup.run_destroy(self)
 
     @staticmethod
     def _sort_func(row1: PluginRow, row2: PluginRow) -> int:
         return locale.strcoll(row1.name, row2.name)
 
-    def _load_installed_manifests(self) -> None:
+    def _load_installed_manifests(self) -> bool:
+        self._installed_load_id = 0
         for plugin in sorted(app.plugin_manager.plugins, key=lambda p: p.manifest.name):
             self._add_manifest(plugin.manifest, True)
+        return GLib.SOURCE_REMOVE
 
-    def _load_repository_manifests(self) -> None:
+    def _load_repository_manifests(self) -> bool:
+        self._repository_load_id = 0
         for manifest in app.plugin_repository.get_manifests():
             self._add_manifest(manifest, False)
+        return GLib.SOURCE_REMOVE
 
     def _get_restart(self, manifest: PluginManifest) -> bool:
         path = configpaths.get("PLUGINS_DOWNLOAD") / manifest.short_name
@@ -275,9 +291,9 @@ class PluginRow(Adw.ExpanderRow, SignalManager):
 
         self._update()
 
-    def do_unroot(self) -> None:
+    def run_destroy(self) -> None:
         self._disconnect_all()
-        Adw.ExpanderRow.do_unroot(self)
+        app.check_finalize(self)
 
     @property
     def name(self) -> str:

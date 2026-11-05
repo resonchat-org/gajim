@@ -167,6 +167,7 @@ class ProfileWindow(GajimAppWindow):
 
     def _cleanup(self) -> None:
         self._destroyed = True
+        self._avatar_edit_button.run_destroy()
         del self._avatar_edit_button
         self._running_tasks.clear()
         self._avatar_selector = None

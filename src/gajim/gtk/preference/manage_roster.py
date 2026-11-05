@@ -162,20 +162,22 @@ class ManageRoster(Gtk.Box, SignalManager, EventHelper):
         self.register_event("roster-push", ged.GUI2, self._on_roster_push)
         self._client.connect("state-changed", self._on_client_state_changed)
 
-    def do_unroot(self) -> None:
+    def run_destroy(self) -> None:
+        self._client.disconnect_all_from_obj(self)
+        self.unregister_events()
+        self._disconnect_all()
         del self._selection_model
         del self._popover_menu
         del self._model
         del self._actions
         del self._string_filter
-        self._client.disconnect_all_from_obj(self)
-        self.unregister_events()
-        self._disconnect_all()
-        Gtk.Box.do_unroot(self)
+        del self._client
+        app.check_finalize(self)
 
     def do_root(self) -> None:
         Gtk.Box.do_root(self)
-        self._add_actions(self.account)
+        if not self._actions:
+            self._add_actions(self.account)
 
     def _add_actions(self, account: str) -> None:
         self._actions = [
@@ -267,7 +269,8 @@ class ManageRoster(Gtk.Box, SignalManager, EventHelper):
         self, _client: Client, _signal_name: str, state: SimpleClientState
     ) -> None:
         parent = self.get_ancestor(Adw.ApplicationWindow)
-        assert parent is not None
+        if parent is None:
+            return
 
         for actions in self._actions:
             action = parent.lookup_action(actions[0])
@@ -654,10 +657,6 @@ class RosterViewItemLabel(Gtk.Label):
             bind.unbind()
         self.__bindings.clear()
 
-    def do_unroot(self) -> None:
-        Gtk.Label.do_unroot(self)
-        app.check_finalize(self)
-
 
 class RosterViewItemImage(Gtk.Image):
     __gtype_name__ = "RosterViewItemImage"
@@ -706,10 +705,6 @@ class RosterViewItemImage(Gtk.Image):
             bind.unbind()
         self.__bindings.clear()
 
-    def do_unroot(self) -> None:
-        Gtk.Image.do_unroot(self)
-        app.check_finalize(self)
-
 
 class HeaderViewItem(Gtk.Label):
     __gtype_name__ = "HeaderViewItem"
@@ -749,7 +744,3 @@ class HeaderViewItem(Gtk.Label):
         for bind in self.__bindings:
             bind.unbind()
         self.__bindings.clear()
-
-    def do_unroot(self) -> None:
-        Gtk.Label.do_unroot(self)
-        app.check_finalize(self)

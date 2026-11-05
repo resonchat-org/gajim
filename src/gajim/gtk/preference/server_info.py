@@ -69,17 +69,16 @@ class AccountProviderInfoGroup(Adw.PreferencesGroup, SignalManager):
             domain, callback=self._on_last_activity
         )
 
-        self.add(
-            SubPageSetting(
-                account,
-                None,
-                _("Contacts"),
-                SettingType.DIALOG,
-                None,
-                None,
-                subpage=f"{account}-provider-contacts",
-            )
+        self._contacts_page = SubPageSetting(
+            account,
+            None,
+            _("Contacts"),
+            SettingType.DIALOG,
+            None,
+            None,
+            subpage=f"{account}-provider-contacts",
         )
+        self.add(self._contacts_page)
 
         self._connect(
             self._clipboard_button, "clicked", self._on_clipboard_button_clicked
@@ -126,9 +125,10 @@ class AccountProviderInfoGroup(Adw.PreferencesGroup, SignalManager):
 
         self._software_row.set_subtitle(self._software)
 
-    def do_unroot(self) -> None:
+    def run_destroy(self) -> None:
+        self._contacts_page.run_destroy()
         self._disconnect_all()
-        Adw.PreferencesGroup.do_unroot(self)
+        app.check_finalize(self)
 
 
 class AccountProviderContactsGroup(GajimPreferencesGroup):
@@ -253,9 +253,9 @@ class AccountProviderFeaturesGroup(GajimPreferencesGroup):
         self._add_features()
         self.add_copy_button()
 
-    def do_unroot(self) -> None:
-        GajimPreferencesGroup.do_unroot(self)
+    def run_destroy(self) -> None:
         self._features.clear()
+        GajimPreferencesGroup.run_destroy(self)
 
     def _get_clipboard_text(self) -> str:
         string = ""
@@ -416,5 +416,5 @@ class AccountProviderPage(GajimPreferencePage):
             self.set_content(PlaceholderBox(valign=Gtk.Align.CENTER))
             return
 
-        self.add(AccountProviderInfoGroup(account))
+        self.add(self.adopt(AccountProviderInfoGroup(account)))
         self.add(AccountProviderFeaturesGroup(account))

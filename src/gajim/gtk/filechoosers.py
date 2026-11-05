@@ -206,8 +206,7 @@ class FileChooserButton(Gtk.Button, SignalManager):
 
         self.emit("path-picked", paths)
 
-    def do_unroot(self) -> None:
-        Gtk.Button.do_unroot(self)
+    def run_destroy(self) -> None:
         self._disconnect_all()
         app.check_finalize(self)
 

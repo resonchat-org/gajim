@@ -157,9 +157,8 @@ class CertificatePage(Adw.PreferencesPage, SignalManager):
         self._algorithm_row.set_subtitle(self._pk_algorithm)
         self._key_size_row.set_subtitle(self._pk_size)
 
-    def do_unroot(self) -> None:
+    def run_destroy(self) -> None:
         self._disconnect_all()
-        Adw.PreferencesPage.do_unroot(self)
         app.check_finalize(self)
 
     def _on_copy_button_clicked(self, _widget: Gtk.Button) -> None:
