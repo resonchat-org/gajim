@@ -501,11 +501,13 @@ class SwitchSetting(GenericSetting):
 
 
 class EntrySetting(GenericSetting):
-    def __init__(self, *args: Any, **kwargs: Any) -> None:
+    def __init__(self, *args: Any, width: int | None = None, **kwargs: Any) -> None:
         GenericSetting.__init__(self, *args, **kwargs)
 
         self.entry = Gtk.Entry()
         self.entry.set_text(str(self.setting_value))
+        if width is not None:
+            self.entry.set_size_request(width, -1)
         self._changed_handler_id = self._connect(
             self.entry, "changed", self._on_text_change
         )

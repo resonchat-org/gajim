@@ -60,6 +60,7 @@ class AccountGeneralGroup(GajimPreferencesGroup):
                 SettingType.ACCOUNT_CONFIG,
                 "account_label",
                 desc=_("Add a label to distinguish accounts in Gajim"),
+                props={"width": 144},
             ),
             Setting(
                 SettingKind.DROPDOWN,
@@ -543,6 +544,7 @@ class AccountConnectionGroup(GajimPreferencesGroup):
                     "Identifier for this device. "
                     "Don’t change this unless you know what you are doing."
                 ),
+                props={"width": 144},
             ),
             Setting(
                 SettingKind.SWITCH,
