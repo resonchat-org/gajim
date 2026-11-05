@@ -194,14 +194,14 @@ class ContactInfoBuilder(Builder):
     devices_page: Adw.PreferencesPage
 
 class CryptoTrustManagerBuilder(Builder):
-    qr_code_popover: Gtk.Popover
+    qr_code_dialog: Adw.Dialog
     comparing_instructions: Gtk.Label
     our_fingerprint_2: Gtk.Label
     qr_code_image: Gtk.Image
     stack: Gtk.Stack
     our_fingerprint_row: Adw.ActionRow
     copy_button: Gtk.Button
-    qr_menu_button: Gtk.MenuButton
+    qr_code_button: Gtk.Button
     manage_trust_button: Gtk.Button
     list_heading: Gtk.Label
     list_heading_box: Gtk.Box
@@ -646,16 +646,16 @@ class StartChatDialogBuilder(Builder):
     account_select_button: Gtk.Button
 
 class ThemesWindowBuilder(Builder):
-    option_popover: Gtk.Popover
+    option_dialog: Adw.Dialog
     choose_option_listbox: Gtk.ListBox
     placeholder: Gtk.Box
     theme_store: Gtk.ListStore
-    theme_grid: Gtk.Grid
+    theme_grid: Gtk.Box
     theme_treeview: Gtk.TreeView
     theme_treeview_selection: Gtk.TreeSelection
     theme_name_cell_renderer: Gtk.CellRendererText
     option_listbox: Gtk.ListBox
-    add_option_button: Gtk.MenuButton
+    add_option_button: Gtk.Button
     add_theme_button: Gtk.Button
     remove_theme_button: Gtk.Button
 

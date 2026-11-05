@@ -745,7 +745,7 @@ class ThemesGroup(GajimPreferencesGroup):
     def _on_edit_themes(self, _button: Gtk.Button) -> None:
         window = get_app_window("Preferences")
         assert window is not None
-        open_window("Themes", transient=window)
+        open_window("Themes", transient_for=window)
 
     def _on_theme_changed(self, value: str, *args: Any) -> None:
         self.unregister_events()
