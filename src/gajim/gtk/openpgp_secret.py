@@ -4,14 +4,11 @@
 
 from __future__ import annotations
 
-from typing import Literal
-from typing import overload
-
-import logging
 from pathlib import Path
 
 from gi.repository import Adw
 from gi.repository import GLib
+from gi.repository import GObject
 from gi.repository import Gtk
 
 from gajim.common import app
@@ -19,66 +16,85 @@ from gajim.common import passwords
 from gajim.common.helpers import generate_qr_code
 from gajim.plugins.plugins_i18n import _
 
-from gajim.gtk.assistant import Assistant
 from gajim.gtk.assistant import AssistantPage
+from gajim.gtk.const import MIN_WINDOW_WIDTH
 from gajim.gtk.filechoosers import FileChooserButton
 from gajim.gtk.preference.widgets import CopyButton
+from gajim.gtk.util.classes import SignalManager
 from gajim.gtk.util.misc import get_ui_string
 
-log = logging.getLogger("gajim.gtk.openpgp.secret")
 
-
-class OpenPGPSecret(Assistant):
+class OpenPGPSecret(Adw.Dialog, SignalManager):
     def __init__(self, account: str) -> None:
-        Assistant.__init__(
+        Adw.Dialog.__init__(
             self,
-            name="OpenPGPSecret",
-            height=500,
-            transient_for=app.app.get_active_window(),
-            modal=True,
+            content_width=480,
+            content_height=520,
+            follows_content_size=False,
         )
-        self._destroyed: bool = False
+        SignalManager.__init__(self)
+        self.set_size_request(MIN_WINDOW_WIDTH, 480)
 
+        self.set_name("OpenPGPSecret")
         self.account = account
 
-        self.add_button("close", _("Close"))
-        self.add_button(
-            "unlock", _("Unlock"), complete=True, css_class="suggested-action"
+        self._unlock_page = UnlockPage(account)
+        self._share_page = SharePage(account)
+        self._nav = Adw.NavigationView()
+        self._nav.add(self._make_page(self._unlock_page, "unlock"))
+        self._nav.add(self._make_page(self._share_page, "share"))
+        self.set_child(self._nav)
+        self._connect(self, "closed", self._on_closed)
+
+        condition = Adw.BreakpointCondition.parse("max-width: 450px")
+        assert condition is not None
+        narrow = Adw.Breakpoint.new(condition)
+        narrow.add_setter(
+            self._share_page.qr_code_image,
+            "pixel-size",
+            GObject.Value(GObject.TYPE_INT, 180),
         )
+        self.add_breakpoint(narrow)
 
-        self.add_pages(
-            {
-                "unlock": UnlockPage(account),
-                "share": SharePage(account),
-            }
+    def _make_page(self, page: AssistantPage, tag: str) -> Adw.NavigationPage:
+        button = Gtk.Button(label=_("Unlock") if tag == "unlock" else _("Close"))
+        if tag == "unlock":
+            button.add_css_class("suggested-action")
+            self._connect(button, "clicked", self._on_unlock_clicked)
+            self.set_default_widget(button)
+        else:
+            self._connect(button, "clicked", self._on_close_clicked)
+
+        buttons = Gtk.Box(
+            spacing=12,
+            halign=Gtk.Align.END,
+            margin_start=12,
+            margin_end=12,
+            margin_top=6,
+            margin_bottom=12,
         )
+        buttons.append(button)
 
-        self._connect(self, "button-clicked", self._on_assistant_button_clicked)
+        toolbar = Adw.ToolbarView(content=page)
+        toolbar.add_top_bar(Adw.HeaderBar())
+        toolbar.add_bottom_bar(buttons)
+        return Adw.NavigationPage(title=page.title, tag=tag, child=toolbar)
 
-    @overload
-    def get_page(self, name: Literal["unlock"]) -> UnlockPage: ...
+    def _on_unlock_clicked(self, _button: Gtk.Button) -> None:
+        if not self._unlock_page.check_unlock():
+            return
 
-    @overload
-    def get_page(self, name: Literal["share"]) -> SharePage: ...
+        self._share_page.generate()
+        self._nav.push_by_tag("share")
 
-    def get_page(self, name: str) -> AssistantPage:
-        return self._pages[name]
+    def _on_close_clicked(self, _button: Gtk.Button) -> None:
+        self.close()
 
-    def _on_assistant_button_clicked(
-        self, _assistant: Assistant, button_name: str
-    ) -> None:
-        match button_name:
-            case "unlock":
-                if not self.get_page("unlock").check_unlock():
-                    return
-                self.get_page("share").generate()
-                self.show_page("share")
-
-            case "close":
-                self.close()
-
-            case _:
-                raise ValueError(f"Unknown button: {button_name}")
+    def _on_closed(self, _dialog: Adw.Dialog) -> None:
+        self._disconnect_all()
+        self._unlock_page.run_destroy()
+        self._share_page.run_destroy()
+        app.check_finalize(self)
 
 
 @Gtk.Template(string=get_ui_string("openpgp/unlock.ui"))
@@ -119,6 +135,10 @@ class UnlockPage(AssistantPage):
         self._warning_label.set_text(text or "")
         self._warning_box.set_visible(bool(text))
 
+    def run_destroy(self) -> None:
+        self._disconnect_all()
+        app.check_finalize(self)
+
     def get_visible_buttons(self) -> list[str]:
         return ["close", "unlock"]
 
@@ -137,6 +157,10 @@ class SharePage(AssistantPage):
     _hint_label: Gtk.Label = Gtk.Template.Child()
     _qr_code_image: Gtk.Image = Gtk.Template.Child()
 
+    @property
+    def qr_code_image(self) -> Gtk.Image:
+        return self._qr_code_image
+
     def __init__(self, account: str) -> None:
         AssistantPage.__init__(self)
         self.set_valign(Gtk.Align.FILL)
@@ -146,14 +170,14 @@ class SharePage(AssistantPage):
 
         self._client = app.get_client(account)
 
-        file_chooser_button = FileChooserButton(
+        self._file_chooser_button = FileChooserButton(
             path=Path.home() / f"{self._client.account}-private.key",
             mode="save",
             label=_("Export…"),
             icon_name="lucide-file-down-symbolic",
         )
-        self._box.append(file_chooser_button)
-        self._connect(file_chooser_button, "path-picked", self._on_path_picked)
+        self._box.append(self._file_chooser_button)
+        self._connect(self._file_chooser_button, "path-picked", self._on_path_picked)
         self._connect(self._copy_button, "clicked", self._on_copy_clicked)
 
     def generate(self) -> None:
@@ -198,6 +222,11 @@ class SharePage(AssistantPage):
             action_target=GLib.Variant("s", str(paths[0])),
         )
         self._toast_overlay.add_toast(toast)
+
+    def run_destroy(self) -> None:
+        self._disconnect_all()
+        self._file_chooser_button.run_destroy()
+        app.check_finalize(self)
 
     def get_visible_buttons(self) -> list[str]:
         return ["close"]
