@@ -14,7 +14,6 @@ from gi.repository import Gtk
 from gi.repository import Pango
 
 from gajim.common import app
-from gajim.common.i18n import _
 
 from gajim.gtk.settings import GajimPreferencePage
 from gajim.gtk.util.classes import SignalManager
@@ -42,6 +41,9 @@ class SideBarMenuItem(Gtk.ListBoxRow):
         self.action = action
         self.action_param = action_param
         self.user_data = user_data
+        self.parent_item: SideBarMenuItem | None = None
+        for child in children or []:
+            child.parent_item = self
 
         box = Gtk.Box(spacing=12)
         if icon_name is not None:
@@ -84,10 +86,12 @@ class SideBarMenuItem(Gtk.ListBoxRow):
     def append_menu(self, menu: SideBarMenuItem) -> None:
         if self.children is None:
             self.children = []
+        menu.parent_item = self
         self.children.append(menu)
-        self._suffix_image.set_visible(bool(self.children))
+        self._suffix_image.set_visible(True)
 
     def set_label(self, label: str) -> None:
+        self.title = label
         self._label.set_label(label)
 
 
@@ -116,8 +120,7 @@ class SideBarSwitcher(Gtk.Stack, SignalManager):
 
         self._stack: Gtk.Stack | Adw.NavigationView | None = None
         self._menu: list[SideBarMenuItem] = []
-        self._last_visible_child_name = ""
-        self._current_visible_child_name = ""
+        self._submenus: dict[str, Gtk.ListBox] = {}
 
         self._connect(self, "notify::visible-child-name", self._on_child_name_changed)
 
@@ -140,7 +143,7 @@ class SideBarSwitcher(Gtk.Stack, SignalManager):
         self._menu = menu
         self._stack = stack
         self._remove_pages()
-        self._append_menus(menu, "__main", visible=visible)
+        self._append_menus(menu, self._append_page("__main"), visible=visible)
         self.set_visible_child_name("__main")
 
     def set_with_stack(self, stack: Gtk.Stack, visible: bool = True) -> None:
@@ -151,41 +154,56 @@ class SideBarSwitcher(Gtk.Stack, SignalManager):
         self.set_with_menu(stack, menu, visible=visible)
 
     def _append_menus(
-        self, menu: list[SideBarMenuItem], key: str, visible: bool = True
+        self,
+        menu: list[SideBarMenuItem],
+        listbox: Gtk.ListBox,
+        visible: bool = True,
     ) -> None:
-        listbox = self._append_page(key)
-        if key != "__main":
-            menu_item = SideBarMenuItem(
-                "__back", _("Back"), icon_name="lucide-chevron-left-symbolic"
-            )
-            listbox.append(menu_item)
-
         for m in menu:
             if not visible:
                 m.set_visible(False)
             listbox.append(m)
-            if m.children:
-                self._append_menus(m.children, m.key)
+            if not m.children:
+                continue
+
+            nav = self._sidebar_nav()
+            if nav is not None and nav.find_page(m.key) is None:
+                self._add_nav_page(m, visible)
+
+    def _sidebar_nav(self) -> Adw.NavigationView | None:
+        nav = self.get_ancestor(Adw.NavigationView)
+        if isinstance(nav, Adw.NavigationView):
+            return nav
+        return None
+
+    def _root_tag(self) -> str | None:
+        page = self.get_ancestor(Adw.NavigationPage)
+        if isinstance(page, Adw.NavigationPage):
+            return page.get_tag()
+        return None
+
+    def _add_nav_page(self, item: SideBarMenuItem, visible: bool = True) -> None:
+        nav = self._sidebar_nav()
+        assert nav is not None
+        assert item.children
+        listbox = self._new_listbox()
+        self._submenus[item.key] = listbox
+        self._append_menus(item.children, listbox, visible)
+        scrolled = Gtk.ScrolledWindow(
+            hscrollbar_policy=Gtk.PolicyType.NEVER,
+            vscrollbar_policy=Gtk.PolicyType.AUTOMATIC,
+            child=listbox,
+            vexpand=True,
+        )
+        toolbar = Adw.ToolbarView(content=scrolled)
+        toolbar.add_top_bar(Adw.HeaderBar())
+        nav.add(Adw.NavigationPage(title=item.title, tag=item.key, child=toolbar))
 
     def append_menu(self, menu: SideBarMenuItem) -> None:
-        self._append_menus([menu], "__main")
+        self._append_menus([menu], self._append_page("__main"))
         self._menu.append(menu)
 
     def remove_menu(self, key: str) -> None:
-        # This currently only removes a menu item at top level
-
-        def _remove_sub_pages(menu: SideBarMenuItem) -> None:
-            listbox = cast(Gtk.ListBox | None, self.get_child_by_name(menu.key))
-            if listbox is not None:
-                self.remove(listbox)
-
-            if menu.children is None:
-                return
-
-            for c_m in menu.children:
-                if c_m.children:
-                    _remove_sub_pages(c_m)
-
         for m in self._menu:
             if m.key != key:
                 continue
@@ -194,10 +212,7 @@ class SideBarSwitcher(Gtk.Stack, SignalManager):
 
             listbox = cast(Gtk.ListBox, self.get_child_by_name("__main"))
             listbox.remove(m)
-
-            _remove_sub_pages(m)
-
-            self.set_visible_child_name("__main")
+            self._remove_nav_page(m.key)
             return
 
     def _remove_pages(self) -> None:
@@ -205,17 +220,21 @@ class SideBarSwitcher(Gtk.Stack, SignalManager):
         for page in pages:
             self.remove(page)
 
-    def _append_page(self, name: str) -> Gtk.ListBox:
-        listbox = self.get_child_by_name(name)
-        if listbox is not None:
-            return cast(Gtk.ListBox, listbox)
-
+    def _new_listbox(self) -> Gtk.ListBox:
         listbox = Gtk.ListBox(vexpand=True)
         listbox.add_css_class("sidebar-switcher")
         listbox.add_css_class("navigation-sidebar")
         listbox.set_size_request(self.width, -1)
         listbox.set_header_func(self._sidebar_header_func)
         self._connect(listbox, "row-activated", self._on_item_activated)
+        return listbox
+
+    def _append_page(self, name: str) -> Gtk.ListBox:
+        listbox = self.get_child_by_name(name)
+        if listbox is not None:
+            return cast(Gtk.ListBox, listbox)
+
+        listbox = self._new_listbox()
         self.add_named(listbox, name)
         return listbox
 
@@ -225,9 +244,6 @@ class SideBarSwitcher(Gtk.Stack, SignalManager):
         while row := listbox.get_row_at_index(index):
             index += 1
             row = cast(SideBarMenuItem, row)
-            if row.key == "__back":
-                continue
-
             if not row.get_visible():
                 continue
 
@@ -250,6 +266,31 @@ class SideBarSwitcher(Gtk.Stack, SignalManager):
 
             menu.append(SideBarMenuItem(name, title, icon_name=icon_name))
         return menu
+
+    def _open_submenu(self, item: SideBarMenuItem) -> None:
+        nav = self._sidebar_nav()
+        if nav is None:
+            return
+
+        if nav.get_visible_page_tag() != item.key:
+            nav.push_by_tag(item.key)
+
+    def _remove_nav_page(self, key: str) -> None:
+        nav = self._sidebar_nav()
+        if nav is None:
+            return
+
+        listbox = self._submenus.pop(key, None)
+        if listbox is not None:
+            self._disconnect_object(listbox)
+
+        page = nav.find_page(key)
+        if page is None:
+            return
+
+        if nav.get_visible_page() == page:
+            nav.pop()
+        nav.remove(page)
 
     def _find_menu_item_by_key(self, key: str) -> SideBarMenuItem | None:
         def _find(menu: list[SideBarMenuItem]) -> SideBarMenuItem | None:
@@ -275,9 +316,19 @@ class SideBarSwitcher(Gtk.Stack, SignalManager):
         if menu_item is None:
             raise ValueError
 
-        listbox = menu_item.get_parent()
-        assert listbox is not None
-        self.set_visible_child(listbox)
+        if menu_item.children:
+            self._open_submenu(menu_item)
+            return
+
+        parent = menu_item.parent_item
+        nav = self._sidebar_nav()
+        if parent is not None:
+            self._open_submenu(parent)
+        elif nav is not None:
+            root_tag = self._root_tag()
+            visible_tag = nav.get_visible_page_tag()
+            if root_tag and visible_tag not in (None, root_tag):
+                nav.pop_to_tag(root_tag)
 
         GLib.idle_add(self._activate_item, menu_item)
 
@@ -302,12 +353,8 @@ class SideBarSwitcher(Gtk.Stack, SignalManager):
                 item.set_header(ItemHeader(label_text=item.group or "Unknown"))
 
     def _on_child_name_changed(
-        self, stack: Gtk.Stack, _param: GObject.ParamSpec
+        self, _stack: Gtk.Stack, _param: GObject.ParamSpec
     ) -> None:
-        self._last_visible_child_name = self._current_visible_child_name
-        name = stack.get_visible_child_name()
-        assert name is not None
-        self._current_visible_child_name = name
         self._select_first_menu_item()
 
     def _on_item_activated(
@@ -320,13 +367,7 @@ class SideBarSwitcher(Gtk.Stack, SignalManager):
             return
 
         if item.children:
-            self.set_visible_child_full(item.key, Gtk.StackTransitionType.SLIDE_LEFT)
-            return
-
-        if item.key == "__back":
-            self.set_visible_child_full(
-                self._last_visible_child_name, Gtk.StackTransitionType.SLIDE_RIGHT
-            )
+            self._open_submenu(item)
             return
 
         if isinstance(self._stack, Adw.NavigationView):

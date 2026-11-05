@@ -45,6 +45,9 @@ class Setting(NamedTuple):
 
 DEFAULT_WORKSPACE_COLOR = "rgb(191,15,167)"
 
+MIN_WINDOW_WIDTH = 360
+MIN_WINDOW_HEIGHT = 360
+
 MAX_MESSAGE_LENGTH = 1000
 
 # Text with longer words is wrapped by character

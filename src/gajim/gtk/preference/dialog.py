@@ -11,6 +11,7 @@ import logging
 
 from gi.repository import Adw
 from gi.repository import Gdk
+from gi.repository import GObject
 from gi.repository import Gtk
 
 from gajim.common import app
@@ -23,6 +24,8 @@ from gajim.common.setting_values import AllSettingsT
 
 from gajim.gtk.alert import AlertDialog
 from gajim.gtk.alert import DialogResponse
+from gajim.gtk.const import MIN_WINDOW_HEIGHT
+from gajim.gtk.const import MIN_WINDOW_WIDTH
 from gajim.gtk.preference.account import AccountAdvancedPage
 from gajim.gtk.preference.account import AccountArchivingPage
 from gajim.gtk.preference.account import AccountBlockedContactsPage
@@ -131,9 +134,6 @@ class Preferences(GajimAppWindow, EventHelper):  # ty: ignore[invalid-method-ove
 
         self._side_bar_switcher.set_with_menu(self._nav_view, menu)
 
-        for account in app.get_accounts_sorted():
-            self._add_account(account)
-
         scrolled = Gtk.ScrolledWindow(
             hscrollbar_policy=Gtk.PolicyType.NEVER,
             vscrollbar_policy=Gtk.PolicyType.AUTOMATIC,
@@ -143,17 +143,37 @@ class Preferences(GajimAppWindow, EventHelper):  # ty: ignore[invalid-method-ove
         toolbar = Adw.ToolbarView(content=scrolled)
         toolbar.add_top_bar(Adw.HeaderBar())
 
+        self._sidebar_nav = Adw.NavigationView()
+        self._sidebar_nav.add(
+            Adw.NavigationPage(title=_("Preferences"), tag="categories", child=toolbar)
+        )
+
+        for account in app.get_accounts_sorted():
+            self._add_account(account)
+
         sidebar_page = Adw.NavigationPage(
-            title=_("Preferences"), tag="sidebar", child=toolbar
+            title=_("Preferences"), tag="sidebar", child=self._sidebar_nav
         )
 
         content_page = Adw.NavigationPage(
             title=" ", tag="content", child=self._nav_view
         )
 
-        nav = Adw.NavigationSplitView(sidebar=sidebar_page, content=content_page)
+        self._split_view = Adw.NavigationSplitView(
+            sidebar=sidebar_page, content=content_page
+        )
+        self.set_child(self._split_view)
 
-        self.set_child(nav)
+        self.set_size_request(MIN_WINDOW_WIDTH, MIN_WINDOW_HEIGHT)
+        condition = Adw.BreakpointCondition.parse("max-width: 560sp")
+        assert condition is not None
+        narrow_breakpoint = Adw.Breakpoint.new(condition)
+        narrow_breakpoint.add_setter(
+            self._split_view,
+            "collapsed",
+            GObject.Value(GObject.TYPE_BOOLEAN, True),
+        )
+        self.add_breakpoint(narrow_breakpoint)
 
         self._connect(self, "close-request", self._on_close_request)
 
@@ -174,6 +194,8 @@ class Preferences(GajimAppWindow, EventHelper):  # ty: ignore[invalid-method-ove
         self._side_bar_switcher.run_destroy()
         del self._side_bar_switcher
         del self._nav_view
+        del self._split_view
+        del self._sidebar_nav
 
     def _add_page(self, page: GajimPreferencePage) -> None:
         self._pages.append(page)
@@ -222,6 +244,13 @@ class Preferences(GajimAppWindow, EventHelper):  # ty: ignore[invalid-method-ove
             self._nav_view.remove(page)
 
     def _on_prepare(self, switcher: SideBarSwitcher, item: SideBarMenuItem) -> None:
+        if item.children:
+            # Collapsed, the submenu is the whole sidebar, so let the user pick
+            if not self._split_view.get_collapsed():
+                switcher.activate_item(item.children[0].key)
+        elif item.action is None:
+            self._split_view.set_show_content(True)
+
         if not item.user_data:
             return
 
@@ -285,6 +314,9 @@ class Preferences(GajimAppWindow, EventHelper):  # ty: ignore[invalid-method-ove
     ) -> None:
         assert account is not None
         self._account_menu_items[account].set_label(label)
+        page = self._sidebar_nav.find_page(account)
+        if page is not None:
+            page.set_title(label)
 
     def _on_account_state_changed(self, event: AccountCreated | AccountRemoved) -> None:
         if isinstance(event, AccountCreated):
