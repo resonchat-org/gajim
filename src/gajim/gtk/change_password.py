@@ -10,6 +10,7 @@ from typing import overload
 
 import logging
 
+from gi.repository import Adw
 from gi.repository import Gtk
 from nbxmpp.errors import ChangePasswordStanzaError
 from nbxmpp.errors import StanzaError
@@ -21,19 +22,19 @@ from gajim.common import passwords
 from gajim.common.helpers import to_user_string
 from gajim.common.i18n import _
 
-from gajim.gtk.assistant import Assistant
 from gajim.gtk.assistant import AssistantErrorPage
 from gajim.gtk.assistant import AssistantPage
 from gajim.gtk.assistant import AssistantSuccessPage
+from gajim.gtk.assistant import DialogAssistant
 from gajim.gtk.dataform import DataFormWidget
 from gajim.gtk.util.misc import ensure_not_destroyed
 
 log = logging.getLogger("gajim.gtk.change_password")
 
 
-class ChangePassword(Assistant):
+class ChangePassword(DialogAssistant):
     def __init__(self, account: str) -> None:
-        Assistant.__init__(self)
+        DialogAssistant.__init__(self, "ChangePassword", 480, 480)
 
         self.account = account
         self._client = app.get_client(account)
@@ -60,6 +61,7 @@ class ChangePassword(Assistant):
         progress.set_text(_("Trying to change password..."))
 
         self._connect(self, "button-clicked", self._on_button_clicked)
+        self._connect(self, "closed", self._on_closed)
 
     @overload
     def get_page(self, name: Literal["password"]) -> EnterPassword: ...
@@ -76,7 +78,11 @@ class ChangePassword(Assistant):
     def get_page(self, name: str) -> AssistantPage:
         return self._pages[name]
 
-    def _on_button_clicked(self, _assistant: Assistant, button_name: str) -> None:
+    def _on_closed(self, _dialog: Adw.Dialog) -> None:
+        self._destroyed = True
+        self._disconnect_all()
+
+    def _on_button_clicked(self, _assistant: ChangePassword, button_name: str) -> None:
         page = self.get_current_page()
         if button_name == "apply":
             self.show_page("progress", Gtk.StackTransitionType.SLIDE_LEFT)
@@ -119,10 +125,6 @@ class ChangePassword(Assistant):
             password = self.get_page("password").get_password()
             passwords.save_password(self.account, password)
             self.show_page("success")
-
-    def _cleanup(self) -> None:
-        Assistant._cleanup(self)
-        self._destroyed = True
 
 
 class EnterPassword(AssistantPage):
