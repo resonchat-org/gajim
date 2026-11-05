@@ -724,8 +724,8 @@ class WizardSignupPage(AssistantPage):
 
         self._connect(self._entry, "changed", self._set_complete)
 
-    def do_unroot(self) -> None:
-        AssistantPage.do_unroot(self)
+    def run_destroy(self) -> None:
+        AssistantPage.run_destroy(self)
         if self._provider_list_request is not None:
             self._provider_list_request.cancel()
             self._provider_list_request = None
@@ -942,8 +942,8 @@ class WizardAdvancedPage(AssistantPage):
 
         self.update_proxy_list()
 
-    def do_unroot(self) -> None:
-        AssistantPage.do_unroot(self)
+    def run_destroy(self) -> None:
+        AssistantPage.run_destroy(self)
         self._proxies_dropdown.run_destroy()
         self._con_type_dropdown.run_destroy()
 

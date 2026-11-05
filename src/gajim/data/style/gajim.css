@@ -267,6 +267,10 @@ button.flat.link { padding: 0; border: 0; }
     padding: 18px;
 }
 
+.dialog-margin {
+    margin: 18px;
+}
+
 /* Generic sidebar / chatlist elements */
 .account-identifier-bar {
     border-radius: 6px;

@@ -65,10 +65,6 @@ class HistoryExport(Assistant):
 
         self._connect(self, "button-clicked", self._on_button_clicked)
 
-    def _cleanup(self) -> None:
-        self.get_page("start").run_destroy()
-        Assistant._cleanup(self)
-
     @overload
     def get_page(self, name: Literal["error"]) -> AssistantErrorPage: ...
 
@@ -225,6 +221,7 @@ class ExportSettings(AssistantPage):
         self._accounts_dropdown.run_destroy()
         self._chats_dropdown.run_destroy()
         self._directory_button.run_destroy()
+        AssistantPage.run_destroy(self)
 
     def _on_account_changed(self, dropdown: GajimDropDown[str], *args: Any) -> None:
         item = dropdown.get_selected_item()

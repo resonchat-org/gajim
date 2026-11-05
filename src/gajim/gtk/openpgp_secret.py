@@ -135,10 +135,6 @@ class UnlockPage(AssistantPage):
         self._warning_label.set_text(text or "")
         self._warning_box.set_visible(bool(text))
 
-    def run_destroy(self) -> None:
-        self._disconnect_all()
-        app.check_finalize(self)
-
     def get_visible_buttons(self) -> list[str]:
         return ["close", "unlock"]
 
@@ -224,9 +220,8 @@ class SharePage(AssistantPage):
         self._toast_overlay.add_toast(toast)
 
     def run_destroy(self) -> None:
-        self._disconnect_all()
+        AssistantPage.run_destroy(self)
         self._file_chooser_button.run_destroy()
-        app.check_finalize(self)
 
     def get_visible_buttons(self) -> list[str]:
         return ["close"]
