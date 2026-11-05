@@ -95,10 +95,13 @@ class CryptoTrustManager(Gtk.Box, EventHelper, SignalManager):
             self._on_remove_public_keys_clicked,
         )
         self._connect(self._ui.copy_button, "clicked", self._on_copy_button_clicked)
+        self._connect(self._ui.qr_code_button, "clicked", self._on_qr_code_clicked)
 
         self._ui.list.set_sort_func(self._sort_func, None)
         self._ui.list.set_filter_func(self._filter_func)
         self._device_rows: list[DeviceRow] = []
+        self._qr_code_open = False
+        self._connect(self._ui.qr_code_dialog, "closed", self._on_qr_code_closed)
 
         self.register_events(
             [
@@ -114,6 +117,8 @@ class CryptoTrustManager(Gtk.Box, EventHelper, SignalManager):
         self._update()
 
     def run_destroy(self) -> None:
+        if self._qr_code_open:
+            self._ui.qr_code_dialog.close()
         self.unregister_events()
         self._disconnect_all()
         self._ui.list.set_filter_func(None)
@@ -254,7 +259,14 @@ class CryptoTrustManager(Gtk.Box, EventHelper, SignalManager):
         self._ui.qr_code_image.set_from_paintable(
             generate_qr_code(uri) if uri else None
         )
-        self._ui.qr_menu_button.set_visible(bool(uri))
+        self._ui.qr_code_button.set_visible(bool(uri))
+
+    def _on_qr_code_clicked(self, _button: Gtk.Button) -> None:
+        self._qr_code_open = True
+        self._ui.qr_code_dialog.present(app.app.get_active_window())
+
+    def _on_qr_code_closed(self, _dialog: Adw.Dialog) -> None:
+        self._qr_code_open = False
 
     def _on_show_inactive(self, _switch: Gtk.Switch, state: bool) -> None:
         self._ui.list.set_filter_func(None if state else self._filter_func)
