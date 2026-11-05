@@ -10,6 +10,7 @@ from typing import overload
 
 import logging
 
+from gi.repository import Adw
 from gi.repository import GLib
 from gi.repository import Gtk
 from nbxmpp.errors import StanzaError
@@ -23,17 +24,17 @@ from gajim.common.helpers import to_user_string
 from gajim.common.i18n import _
 from gajim.common.util.decorators import event_filter
 
-from gajim.gtk.assistant import Assistant
 from gajim.gtk.assistant import AssistantErrorPage
 from gajim.gtk.assistant import AssistantPage
 from gajim.gtk.assistant import AssistantSuccessPage
+from gajim.gtk.assistant import DialogAssistant
 
 log = logging.getLogger("gajim.gtk.remove_account")
 
 
-class RemoveAccount(Assistant):
+class RemoveAccount(DialogAssistant):
     def __init__(self, account: str) -> None:
-        Assistant.__init__(self)
+        DialogAssistant.__init__(self, "RemoveAccount", 480, 420)
 
         self.account = account
 
@@ -62,6 +63,7 @@ class RemoveAccount(Assistant):
         progress.set_text(_("Trying to remove account..."))
 
         self._connect(self, "button-clicked", self._on_button_clicked)
+        self._connect(self, "closed", self._on_closed)
 
         self.register_events(
             [
@@ -84,6 +86,11 @@ class RemoveAccount(Assistant):
     def get_page(self, name: str) -> AssistantPage:
         return self._pages[name]
 
+    def _on_closed(self, _dialog: Adw.Dialog) -> None:
+        self._destroyed = True
+        self.unregister_events()
+        self._disconnect_all()
+
     @event_filter(["account"])
     def _on_account_connected(self, _event: AccountConnected) -> None:
         self._client = app.get_client(self.account)
@@ -101,7 +108,7 @@ class RemoveAccount(Assistant):
         enabled = self._client is not None and self._client.is_available()
         self.get_page("remove_choice").set_remove_from_server(enabled)
 
-    def _on_button_clicked(self, _assistant: Assistant, button_name: str) -> None:
+    def _on_button_clicked(self, _assistant: RemoveAccount, button_name: str) -> None:
         page = self.get_current_page()
         if button_name == "remove":
             if page == "remove_choice":
@@ -149,10 +156,6 @@ class RemoveAccount(Assistant):
             return
 
         self._account_removed = True
-
-    def _cleanup(self) -> None:
-        Assistant._cleanup(self)
-        self._destroyed = True
 
 
 class RemoveChoice(AssistantPage):
