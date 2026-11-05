@@ -17,6 +17,7 @@ from gajim.common.setting_values import ADVANCED_SETTINGS
 from gajim.common.setting_values import APP_SETTINGS
 
 from gajim.gtk.builder import get_builder
+from gajim.gtk.const import MIN_WINDOW_WIDTH
 from gajim.gtk.window import GajimAppWindow
 
 
@@ -51,6 +52,7 @@ class AdvancedConfig(GajimAppWindow):
         )
 
         self._ui = get_builder("advanced_configuration.ui")
+        self.set_size_request(MIN_WINDOW_WIDTH, -1)
 
         self.set_child(self._ui.box)
 

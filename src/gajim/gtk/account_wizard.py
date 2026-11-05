@@ -49,6 +49,7 @@ from gajim.gtk.assistant import AssistantErrorPage
 from gajim.gtk.assistant import AssistantPage
 from gajim.gtk.assistant import AssistantProgressPage
 from gajim.gtk.assistant import AssistantSuccessPage
+from gajim.gtk.const import MIN_WINDOW_WIDTH
 from gajim.gtk.dataform import DataFormWidget
 from gajim.gtk.dropdown import GajimDropDown
 from gajim.gtk.util.classes import SignalManager
@@ -68,6 +69,7 @@ log = logging.getLogger("gajim.gtk.account_wizard")
 class AccountWizard(Assistant):
     def __init__(self) -> None:
         Assistant.__init__(self, name="AccountWizard", height=500)
+        self.set_size_request(MIN_WINDOW_WIDTH, -1)
         self._client: NBXMPPClient | None = None
         self._method: Literal["login"] | Literal["signup"] = "login"
         self._destroyed: bool = False

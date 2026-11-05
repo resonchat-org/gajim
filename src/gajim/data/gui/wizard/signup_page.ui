@@ -88,7 +88,7 @@
             <property name="spacing">12</property>
             <child>
               <object class="GtkComboBoxText" id="_server_comboboxtext_sign_up">
-                <property name="width-request">300</property>
+                <property name="hexpand">1</property>
                 <property name="has-entry">1</property>
               </object>
             </child>
