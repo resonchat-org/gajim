@@ -31,7 +31,8 @@
                         <property name="orientation">vertical</property>
                         <property name="spacing">24</property>
                         <style>
-                          <class name="py-3"/>
+                          <class name="my-24"/>
+                          <class name="mx-12"/>
                         </style>
                         <child>
                           <placeholder/>
@@ -56,7 +57,17 @@
             <property name="child">
               <object class="GtkViewport">
                 <property name="child">
-                  <object class="AdwClamp" id="encryption_omemo_box">
+                  <object class="AdwClamp">
+                    <child>
+                      <object class="GtkBox" id="encryption_omemo_box">
+                        <property name="orientation">vertical</property>
+                        <property name="vexpand">1</property>
+                        <style>
+                          <class name="my-24"/>
+                          <class name="mx-12"/>
+                        </style>
+                      </object>
+                    </child>
                   </object>
                 </property>
               </object>
@@ -75,7 +86,17 @@
             <property name="child">
               <object class="GtkViewport">
                 <property name="child">
-                  <object class="AdwClamp" id="encryption_openpgp_box">
+                  <object class="AdwClamp">
+                    <child>
+                      <object class="GtkBox" id="encryption_openpgp_box">
+                        <property name="orientation">vertical</property>
+                        <property name="vexpand">1</property>
+                        <style>
+                          <class name="my-24"/>
+                          <class name="mx-12"/>
+                        </style>
+                      </object>
+                    </child>
                   </object>
                 </property>
               </object>
@@ -94,7 +115,8 @@
               <placeholder/>
             </child>
             <style>
-              <class name="p-18"/>
+              <class name="my-24"/>
+              <class name="mx-12"/>
             </style>
           </object>
         </property>
@@ -120,7 +142,8 @@
               <placeholder/>
             </child>
             <style>
-              <class name="p-18"/>
+              <class name="my-24"/>
+              <class name="mx-12"/>
             </style>
           </object>
         </property>
@@ -136,7 +159,8 @@
               <placeholder/>
             </child>
             <style>
-              <class name="p-18"/>
+              <class name="my-24"/>
+              <class name="mx-12"/>
             </style>
           </object>
         </property>

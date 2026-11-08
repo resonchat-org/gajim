@@ -178,8 +178,8 @@ class ContactInfoBuilder(Builder):
     request_stack: Gtk.Stack
     to_subscription_button: Gtk.Button
     remove_history_button: Gtk.Button
-    encryption_omemo_box: Adw.Clamp
-    encryption_openpgp_box: Adw.Clamp
+    encryption_omemo_box: Gtk.Box
+    encryption_openpgp_box: Gtk.Box
     groups_page_stack: Gtk.Stack
     groups_treeview: Gtk.TreeView
     tree_selection: Gtk.TreeSelection
@@ -339,8 +339,8 @@ class GroupchatDetailsBuilder(Builder):
     main_stack: Gtk.Stack
     info_container: Gtk.Box
     settings_box: Gtk.Box
-    encryption_omemo_box: Adw.Clamp
-    encryption_openpgp_box: Adw.Clamp
+    encryption_omemo_box: Gtk.Box
+    encryption_openpgp_box: Gtk.Box
     blocks_box: Gtk.Box
     manage_box: Gtk.Box
     affiliation_box: Gtk.Box
@@ -349,6 +349,7 @@ class GroupchatDetailsBuilder(Builder):
 
 class GroupchatInfoScrolledBuilder(Builder):
     info_clamp: Adw.Clamp
+    info_box: Gtk.Box
     avatar_image: Gtk.Image
     name_box: Gtk.Box
     info_listbox: Gtk.ListBox

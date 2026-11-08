@@ -257,7 +257,8 @@ class ContactInfo(GajimAppWindow, EventHelper):  # ty: ignore[invalid-method-ove
         omemo = self._own(
             CryptoTrustManager("OMEMO", self._bare_contact.account, self._bare_contact)
         )
-        self._ui.encryption_omemo_box.set_child(omemo)
+        omemo.set_vexpand(True)
+        self._ui.encryption_omemo_box.append(omemo)
         self._switcher.set_item_visible("encryption-omemo", True)
 
         openpgp = self._own(
@@ -265,7 +266,8 @@ class ContactInfo(GajimAppWindow, EventHelper):  # ty: ignore[invalid-method-ove
                 "OpenPGP", self._bare_contact.account, self._bare_contact
             )
         )
-        self._ui.encryption_openpgp_box.set_child(openpgp)
+        openpgp.set_vexpand(True)
+        self._ui.encryption_openpgp_box.append(openpgp)
         self._switcher.set_item_visible("encryption-openpgp", True)
 
     def _fill_note_page(self) -> None:

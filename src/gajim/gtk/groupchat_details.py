@@ -214,13 +214,15 @@ class GroupchatDetails(GajimAppWindow):
         omemo = self._own(
             CryptoTrustManager("OMEMO", self._contact.account, self._contact)
         )
-        self._ui.encryption_omemo_box.set_child(omemo)
+        omemo.set_vexpand(True)
+        self._ui.encryption_omemo_box.append(omemo)
         self._switcher.set_item_visible("encryption-omemo", True)
 
         openpgp = self._own(
             CryptoTrustManager("OpenPGP", self._contact.account, self._contact)
         )
-        self._ui.encryption_openpgp_box.set_child(openpgp)
+        openpgp.set_vexpand(True)
+        self._ui.encryption_openpgp_box.append(openpgp)
         self._switcher.set_item_visible("encryption-openpgp", True)
 
     def _add_blocks(self) -> None:

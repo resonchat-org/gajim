@@ -147,6 +147,9 @@ class GroupChatInfoScrolled(Gtk.ScrolledWindow, SignalManager):
 
         if add_padding:
             self._ui.info_clamp.add_css_class("p-3")
+        else:
+            self._ui.info_box.add_css_class("my-24")
+            self._ui.info_box.add_css_class("mx-12")
 
         self._connect(self._ui.address_copy_button, "clicked", self._on_copy_address)
 
