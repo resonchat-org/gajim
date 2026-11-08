@@ -8,7 +8,6 @@ from __future__ import annotations
 from typing import Any
 from typing import cast
 from typing import get_args
-from typing import Protocol
 from typing import TypeVar
 
 import logging
@@ -36,6 +35,7 @@ from gajim.gtk.dropdown import GajimDropDown
 from gajim.gtk.filechoosers import FileChooserButton
 from gajim.gtk.filechoosers import Filter
 from gajim.gtk.preference.widgets import CopyButton
+from gajim.gtk.util.classes import Destroyable
 from gajim.gtk.util.classes import SignalManager
 from gajim.gtk.util.window import open_window
 from gajim.gtk.window import GajimAppWindow
@@ -85,11 +85,7 @@ class SettingsDialog(GajimAppWindow):
         return self._group.get_setting(name)
 
 
-class _Destroyable(Protocol):
-    def run_destroy(self) -> None: ...
-
-
-_AdoptedT = TypeVar("_AdoptedT", bound=_Destroyable)
+_AdoptedT = TypeVar("_AdoptedT", bound=Destroyable)
 
 
 class GajimPreferencesGroup(Adw.PreferencesGroup, SignalManager, EventHelper):
@@ -116,7 +112,7 @@ class GajimPreferencesGroup(Adw.PreferencesGroup, SignalManager, EventHelper):
         self.jid = jid
         self.named_settings: dict[str, GenericSetting] = {}
         self._settings: list[GenericSetting] = []
-        self._adopted: list[_Destroyable] = []
+        self._adopted: list[Destroyable] = []
 
         self.settings_type_map: dict[SettingKind, GenericSetting] = {
             SettingKind.SWITCH: SwitchSetting,
@@ -203,7 +199,7 @@ class GajimPreferencePage(Adw.NavigationPage):
         self.set_child(toolbar)
 
         self._groups: list[GajimPreferencesGroup] = []
-        self._adopted: list[_Destroyable] = []
+        self._adopted: list[Destroyable] = []
 
         for group in groups:
             if not isinstance(group, GajimPreferencesGroup):

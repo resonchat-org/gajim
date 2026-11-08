@@ -136,6 +136,7 @@ class CryptoTrustManager(Gtk.Box, EventHelper, SignalManager):
         rows = self._device_rows
         self._device_rows = []
         for row in rows:
+            self._disconnect_object(row)
             row.run_destroy()
         clear_listbox(self._ui.list)
 

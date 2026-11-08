@@ -59,10 +59,10 @@ class GroupChatInvitation(Gtk.Box, SignalManager):
         self._from = str(event.from_)
         self._password = event.password
 
-        muc_info_box = GroupChatInfoScrolled(account, minimal=True)
-        muc_info_box.set_hexpand(True)
-        muc_info_box.set_from_disco_info(event.info)
-        self._info_box.append(muc_info_box)
+        self._muc_info_box = GroupChatInfoScrolled(account, minimal=True)
+        self._muc_info_box.set_hexpand(True)
+        self._muc_info_box.set_from_disco_info(event.info)
+        self._info_box.append(self._muc_info_box)
 
         contact = self._client.get_module("Contacts").get_contact(event.from_.bare)
         assert isinstance(contact, BareContact | GroupchatContact)
@@ -85,6 +85,7 @@ class GroupChatInvitation(Gtk.Box, SignalManager):
     def do_unroot(self) -> None:
         Gtk.Box.do_unroot(self)
         self._disconnect_all()
+        self._muc_info_box.run_destroy()
         app.check_finalize(self)
 
     def _on_join(self, _button: Gtk.Button) -> None:

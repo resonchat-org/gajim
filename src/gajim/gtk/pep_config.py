@@ -86,6 +86,15 @@ class PEPConfig(GajimAppWindow, EventHelper):  # ty: ignore[invalid-method-overr
 
     def _cleanup(self) -> None:
         self.unregister_events()
+        self._remove_form()
+
+    def _remove_form(self) -> None:
+        if self._dataform_widget is None:
+            return
+
+        self._dataform_widget.run_destroy()
+        self._ui.form_box.remove(self._dataform_widget)
+        self._dataform_widget = None
 
     def _on_client_state_changed(
         self, _client: types.Client, _signal_name: str, state: SimpleClientState
@@ -214,8 +223,7 @@ class PEPConfig(GajimAppWindow, EventHelper):  # ty: ignore[invalid-method-overr
             log.exception("Failed to retrieve config")
             return
 
-        if self._dataform_widget is not None:
-            self._ui.form_box.remove(self._dataform_widget)
+        self._remove_form()
 
         self._result_node = result.node
 

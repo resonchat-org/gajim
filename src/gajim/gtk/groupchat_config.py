@@ -60,13 +60,13 @@ class GroupchatConfig(Gtk.Box, SignalManager):
             self._ui.error_image.set_from_icon_name("lucide-circle-x-symbolic")
             self._ui.stack.set_visible_child_name("error")
 
-    def do_unroot(self) -> None:
+    def run_destroy(self) -> None:
         self._disconnect_all()
-        del self._apply_button
+        self._apply_button.run_destroy()
         if self._data_form_widget is not None:
-            app.check_finalize(self._data_form_widget)
+            self._data_form_widget.run_destroy()
+        del self._apply_button
         del self._data_form_widget
-        Gtk.Box.do_unroot(self)
         app.check_finalize(self)
 
     def _set_form(self, form: Any) -> None:

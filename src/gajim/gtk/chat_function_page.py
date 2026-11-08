@@ -149,6 +149,8 @@ class ChatFunctionPage(Gtk.Box, SignalManager):
 
         if self._widget is not None:
             self._disconnect_object(self._widget)
+        if isinstance(self._widget, DataFormWidget):
+            self._widget.run_destroy()
         container_remove_all(self._content_box)
 
         self._widget = None

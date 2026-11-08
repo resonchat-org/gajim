@@ -325,9 +325,15 @@ class Stage(AssistantPage):
         self._show_form(stage_data.data)
         self.default = stage_data.default
 
+    def run_destroy(self) -> None:
+        AssistantPage.run_destroy(self)
+        self._show_form(None)
+
     def _show_form(self, form: Node | None) -> None:
         if self._dataform_widget is not None:
+            self._dataform_widget.run_destroy()
             self.remove(self._dataform_widget)
+            self._dataform_widget = None
         if form is None:
             return
         form = dataforms.extend_form(node=form)
@@ -423,9 +429,15 @@ class Completed(AssistantPage):
         elif self._severity == AdHocNoteType.ERROR:
             self._set_status(_("Error"))
 
+    def run_destroy(self) -> None:
+        AssistantPage.run_destroy(self)
+        self._show_form(None)
+
     def _show_form(self, form: Node | None) -> None:
         if self._dataform_widget is not None:
+            self._dataform_widget.run_destroy()
             self.remove(self._dataform_widget)
+            self._dataform_widget = None
         if form is None:
             return
 

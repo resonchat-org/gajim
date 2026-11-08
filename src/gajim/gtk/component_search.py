@@ -149,11 +149,19 @@ class SearchForm(AssistantPage):
         self.title = _("Search")
 
         self.complete = False
-        self._dataform_widget = None
+        self._dataform_widget: DataFormWidget | FakeDataFormWidget | None = None
+
+    def run_destroy(self) -> None:
+        AssistantPage.run_destroy(self)
+        self.clear()
 
     def clear(self) -> None:
-        if self._dataform_widget is not None:
-            self.remove(self._dataform_widget)
+        if self._dataform_widget is None:
+            return
+
+        self._dataform_widget.run_destroy()
+        self.remove(self._dataform_widget)
+        self._dataform_widget = None
 
     def process_search_form(self, form: SimpleDataForm | SearchFields) -> None:
         self.clear()

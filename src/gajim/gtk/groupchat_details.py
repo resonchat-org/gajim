@@ -4,6 +4,8 @@
 
 from __future__ import annotations
 
+from typing import TypeVar
+
 from gi.repository import Adw
 from gi.repository import Gtk
 
@@ -24,7 +26,10 @@ from gajim.gtk.groupchat_settings import GroupChatSettings
 from gajim.gtk.sidebar_switcher import SideBarMenuItem
 from gajim.gtk.sidebar_switcher import SideBarSwitcher
 from gajim.gtk.structs import AccountJidParam
+from gajim.gtk.util.classes import Destroyable
 from gajim.gtk.window import GajimAppWindow
+
+_OwnedT = TypeVar("_OwnedT", bound=Destroyable)
 
 
 class GroupchatDetails(GajimAppWindow):
@@ -38,8 +43,7 @@ class GroupchatDetails(GajimAppWindow):
 
         self.account = contact.account
         self._client = app.get_client(contact.account)
-        self._omemo_trust: CryptoTrustManager | None = None
-        self._openpgp_trust: CryptoTrustManager | None = None
+        self._owned: list[Destroyable] = []
 
         self._contact = contact
         self._contact.connect("avatar-update", self._on_avatar_update)
@@ -47,7 +51,7 @@ class GroupchatDetails(GajimAppWindow):
 
         self._ui = get_builder("groupchat_details.ui")
 
-        self._switcher = SideBarSwitcher(width=250)
+        self._switcher = self._own(SideBarSwitcher(width=250))
         self._switcher.set_with_menu(
             self._ui.main_stack,
             [
@@ -144,16 +148,16 @@ class GroupchatDetails(GajimAppWindow):
             self._switcher.activate_item("information")
 
     def _cleanup(self) -> None:
-        self._switcher.run_destroy()
-        self._groupchat_blocks.run_destroy()
-        if self._omemo_trust is not None:
-            self._omemo_trust.run_destroy()
-        if self._openpgp_trust is not None:
-            self._openpgp_trust.run_destroy()
+        for widget in self._owned:
+            widget.run_destroy()
+        self._owned.clear()
         del self._switcher
-        del self._groupchat_blocks
         del self._groupchat_manage
         del self._groupchat_info
+
+    def _own(self, widget: _OwnedT) -> _OwnedT:
+        self._owned.append(widget)
+        return widget
 
     def _on_disco_info_update(
         self, _contact: GroupchatContact, _signal_name: str
@@ -165,17 +169,19 @@ class GroupchatDetails(GajimAppWindow):
         self._groupchat_manage.update_avatar()
 
     def _add_groupchat_manage(self) -> None:
-        self._groupchat_manage = GroupchatManage(self.account, self._contact)
+        self._groupchat_manage = self._own(GroupchatManage(self.account, self._contact))
         self._ui.manage_box.append(self._groupchat_manage)
         self._switcher.set_item_visible("manage", True)
 
     def _add_groupchat_info(self) -> None:
-        self._groupchat_info = GroupChatInfoScrolled(
-            self._contact.account,
-            width=600,
-            edit_mode=True,
-            show_users=False,
-            add_padding=False,
+        self._groupchat_info = self._own(
+            GroupChatInfoScrolled(
+                self._contact.account,
+                width=600,
+                edit_mode=True,
+                show_users=False,
+                add_padding=False,
+            )
         )
         self._connect(
             self._groupchat_info, "name-updated", self._on_contact_name_updated
@@ -187,7 +193,8 @@ class GroupchatDetails(GajimAppWindow):
         self._switcher.set_item_visible("information", True)
 
     def _add_groupchat_settings(self) -> None:
-        self._ui.settings_box.append(GroupChatSettings(self.account, self._contact.jid))
+        settings = self._own(GroupChatSettings(self.account, self._contact.jid))
+        self._ui.settings_box.append(settings)
 
         remove_history_button = Gtk.Button(label=_("Remove History…"))
         remove_history_button.set_halign(Gtk.Align.START)
@@ -204,35 +211,35 @@ class GroupchatDetails(GajimAppWindow):
             self._switcher.set_item_visible("encryption-openpgp", False)
             return
 
-        self._omemo_trust = CryptoTrustManager(
-            "OMEMO", self._contact.account, self._contact
+        omemo = self._own(
+            CryptoTrustManager("OMEMO", self._contact.account, self._contact)
         )
-        self._ui.encryption_omemo_box.set_child(self._omemo_trust)
+        self._ui.encryption_omemo_box.set_child(omemo)
         self._switcher.set_item_visible("encryption-omemo", True)
 
-        self._openpgp_trust = CryptoTrustManager(
-            "OpenPGP", self._contact.account, self._contact
+        openpgp = self._own(
+            CryptoTrustManager("OpenPGP", self._contact.account, self._contact)
         )
-        self._ui.encryption_openpgp_box.set_child(self._openpgp_trust)
+        self._ui.encryption_openpgp_box.set_child(openpgp)
         self._switcher.set_item_visible("encryption-openpgp", True)
 
     def _add_blocks(self) -> None:
-        self._groupchat_blocks = GroupchatBlocks(self._client, self._contact)
-        self._ui.blocks_box.append(self._groupchat_blocks)
+        blocks = self._own(GroupchatBlocks(self._client, self._contact))
+        self._ui.blocks_box.append(blocks)
         self._switcher.set_item_visible("blocks", True)
 
     def _add_affiliations(self) -> None:
-        affiliations = GroupchatAffiliation(self._client, self._contact)
+        affiliations = self._own(GroupchatAffiliation(self._client, self._contact))
         self._ui.affiliation_box.append(affiliations)
         self._switcher.set_item_visible("affiliations", True)
 
     def _add_outcasts(self) -> None:
-        affiliations = GroupchatOutcasts(self._client, self._contact)
-        self._ui.outcasts_box.append(affiliations)
+        outcasts = self._own(GroupchatOutcasts(self._client, self._contact))
+        self._ui.outcasts_box.append(outcasts)
         self._switcher.set_item_visible("outcasts", True)
 
     def _add_configuration(self) -> None:
-        config = GroupchatConfig(self._client, self._contact)
+        config = self._own(GroupchatConfig(self._client, self._contact))
         self._ui.configuration_box.append(config)
         self._switcher.set_item_visible("config", True)
 

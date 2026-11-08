@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 from typing import cast
+from typing import TypeVar
 
 import logging
 from enum import IntEnum
@@ -46,6 +47,7 @@ from gajim.gtk.contact_settings import ContactSettings
 from gajim.gtk.crypto_trust_manager import CryptoTrustManager
 from gajim.gtk.sidebar_switcher import SideBarSwitcher
 from gajim.gtk.structs import AccountJidParam
+from gajim.gtk.util.classes import Destroyable
 from gajim.gtk.util.misc import get_ui_string
 from gajim.gtk.vcard_grid import VCardGrid
 from gajim.gtk.widgets import GajimActionRow
@@ -55,6 +57,7 @@ log = logging.getLogger("gajim.gtk.contact_info")
 
 
 ContactT = BareContact | GroupchatParticipant
+_OwnedT = TypeVar("_OwnedT", bound=Destroyable)
 
 
 class Column(IntEnum):
@@ -99,10 +102,9 @@ class ContactInfo(GajimAppWindow, EventHelper):  # ty: ignore[invalid-method-ove
 
         self._tasks: list[Task] = []
         self._devices: dict[str, DeviceInfo] = {}
-        self._omemo_trust: CryptoTrustManager | None = None
-        self._openpgp_trust: CryptoTrustManager | None = None
+        self._owned: list[Destroyable] = []
 
-        self._switcher = SideBarSwitcher()
+        self._switcher = self._own(SideBarSwitcher())
 
         toolbar = Adw.ToolbarView(content=self._switcher)
         toolbar.add_top_bar(Adw.HeaderBar())
@@ -188,20 +190,19 @@ class ContactInfo(GajimAppWindow, EventHelper):  # ty: ignore[invalid-method-ove
 
         self._devices.clear()
 
-        self._switcher.run_destroy()
+        for widget in self._owned:
+            widget.run_destroy()
+        self._owned.clear()
         del self._switcher
-
-        self._vcard_grid.run_destroy()
         del self._vcard_grid
-
-        if self._omemo_trust is not None:
-            self._omemo_trust.run_destroy()
-        if self._openpgp_trust is not None:
-            self._openpgp_trust.run_destroy()
 
         self._client.disconnect_all_from_obj(self)
         self._disconnect_all()
         self.unregister_events()
+
+    def _own(self, widget: _OwnedT) -> _OwnedT:
+        self._owned.append(widget)
+        return widget
 
     def _on_client_state_changed(
         self, _client: types.Client, _signal_name: str, state: SimpleClientState
@@ -219,13 +220,13 @@ class ContactInfo(GajimAppWindow, EventHelper):  # ty: ignore[invalid-method-ove
         self._sidebar_page.set_title(name)
 
     def _fill_information_page(self) -> None:
-        contact_name_entry = ContactNameEntry(
-            contact=self.contact, editable=self._is_in_roster
+        name_entry = self._own(
+            ContactNameEntry(contact=self.contact, editable=self._is_in_roster)
         )
-        self._connect(contact_name_entry, "name-updated", self._on_contact_name_updated)
-        self._ui.contact_name_controls_box.append(contact_name_entry)
+        self._connect(name_entry, "name-updated", self._on_contact_name_updated)
+        self._ui.contact_name_controls_box.append(name_entry)
 
-        self._vcard_grid = VCardGrid(self.account)
+        self._vcard_grid = self._own(VCardGrid(self.account))
         self._ui.vcard_box.append(self._vcard_grid)
         if self._client.is_available() and self._bare_contact is not None:
             self._client.get_module("VCard4").request_vcard(
@@ -253,16 +254,18 @@ class ContactInfo(GajimAppWindow, EventHelper):  # ty: ignore[invalid-method-ove
         if self._bare_contact is None:
             return
 
-        self._omemo_trust = CryptoTrustManager(
-            "OMEMO", self._bare_contact.account, self._bare_contact
+        omemo = self._own(
+            CryptoTrustManager("OMEMO", self._bare_contact.account, self._bare_contact)
         )
-        self._ui.encryption_omemo_box.set_child(self._omemo_trust)
+        self._ui.encryption_omemo_box.set_child(omemo)
         self._switcher.set_item_visible("encryption-omemo", True)
 
-        self._openpgp_trust = CryptoTrustManager(
-            "OpenPGP", self._bare_contact.account, self._bare_contact
+        openpgp = self._own(
+            CryptoTrustManager(
+                "OpenPGP", self._bare_contact.account, self._bare_contact
+            )
         )
-        self._ui.encryption_openpgp_box.set_child(self._openpgp_trust)
+        self._ui.encryption_openpgp_box.set_child(openpgp)
         self._switcher.set_item_visible("encryption-openpgp", True)
 
     def _fill_note_page(self) -> None:
@@ -304,9 +307,9 @@ class ContactInfo(GajimAppWindow, EventHelper):  # ty: ignore[invalid-method-ove
         if isinstance(self.contact, BareContact):
             # All settings for PM are derived from the groupchat settings
             # so we dont need to show them
-            contact_settings = ContactSettings(self.account, self._bare_contact.jid)
+            settings = self._own(ContactSettings(self.account, self._bare_contact.jid))
             self._ui.settings_box.insert_child_after(
-                contact_settings, self._ui.subscription_box
+                settings, self._ui.subscription_box
             )
 
         params = AccountJidParam(account=self.account, jid=self.contact.jid)

@@ -105,10 +105,11 @@ class GroupchatManage(Gtk.Box, SignalManager):
         self._prepare_subject()
         self._prepare_manage()
 
-    def do_unroot(self) -> None:
-        self._avatar_chooser_button.run_destroy()
+    def run_destroy(self) -> None:
         self._disconnect_all()
-        Gtk.Box.do_unroot(self)
+        self._contact.disconnect_all_from_obj(self)
+        self._avatar_chooser_button.run_destroy()
+        self._avatar_selector.run_destroy()
         del self._avatar_selector
         del self._avatar_chooser_button
         del self._room_config_form

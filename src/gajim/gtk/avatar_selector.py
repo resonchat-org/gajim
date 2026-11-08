@@ -87,13 +87,13 @@ class AvatarSelector(Gtk.Box, SignalManager):
         self._helper_label.set_vexpand(True)
         self.append(self._helper_label)
 
-    def do_unroot(self, *args: Any) -> None:
-        self._file_chooser_button.run_destroy()
+    def run_destroy(self) -> None:
         self._disconnect_all()
-        Gtk.Box.do_unroot(self)
-        app.check_finalize(self)
+        self._file_chooser_button.run_destroy()
+        self._crop_area.run_destroy()
         del self._file_chooser_button
         del self._crop_area
+        app.check_finalize(self)
 
     def reset(self) -> None:
         self._crop_area.reset()
@@ -218,10 +218,9 @@ class CropArea(Gtk.DrawingArea, SignalManager):
         self._connect(motion_controller, "motion", self._on_motion)
         self.add_controller(motion_controller)
 
-    def do_unroot(self, *args: Any) -> None:
+    def run_destroy(self) -> None:
         self._disconnect_all()
         self.set_draw_func(None)
-        Gtk.DrawingArea.do_unroot(self)
         app.check_finalize(self)
 
     def set_min_size(self, width: int, height: int) -> None:

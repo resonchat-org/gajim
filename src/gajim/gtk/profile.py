@@ -170,6 +170,8 @@ class ProfileWindow(GajimAppWindow):
         self._avatar_edit_button.run_destroy()
         del self._avatar_edit_button
         self._running_tasks.clear()
+        if self._avatar_selector is not None:
+            self._avatar_selector.run_destroy()
         self._avatar_selector = None
         self._vcard_grid.run_destroy()
         self._client.disconnect_all_from_obj(self)

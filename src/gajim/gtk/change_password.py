@@ -234,6 +234,18 @@ class NextStage(AssistantPage):
         self.set_valign(Gtk.Align.FILL)
         self.complete = False
         self.title = _("Change Password")
+        self._current_form: DataFormWidget | None = None
+
+    def run_destroy(self) -> None:
+        AssistantPage.run_destroy(self)
+        self._remove_form()
+
+    def _remove_form(self) -> None:
+        if self._current_form is None:
+            return
+
+        self._current_form.run_destroy()
+        self.remove(self._current_form)
         self._current_form = None
 
     def _on_is_valid(self, _widget: Gtk.Widget, is_valid: bool) -> None:
@@ -241,8 +253,7 @@ class NextStage(AssistantPage):
         self.update_page_complete()
 
     def set_form(self, form: SimpleDataForm) -> None:
-        if self._current_form is not None:
-            self.remove(self._current_form)
+        self._remove_form()
         self._current_form = DataFormWidget(form)
         self._connect(self._current_form, "is-valid", self._on_is_valid)
         self._current_form.validate()

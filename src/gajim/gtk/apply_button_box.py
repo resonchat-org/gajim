@@ -34,9 +34,8 @@ class ApplyButtonBox(Gtk.Box, SignalManager):
         self.append(self._status_image)
         self.append(self._spinner)
 
-    def do_unroot(self) -> None:
+    def run_destroy(self) -> None:
         self._disconnect_all()
-        Gtk.Box.do_unroot(self)
         app.check_finalize(self)
 
     def _on_clicked(self, button: Gtk.Button) -> None:

@@ -187,3 +187,4 @@ class WorkspaceDialog(GajimAppWindow):
     def _cleanup(self) -> None:
         # https://gitlab.gnome.org/GNOME/gtk/-/issues/7992
         self._ui.entry.props.enable_emoji_completion = False
+        self._avatar_selector.run_destroy()

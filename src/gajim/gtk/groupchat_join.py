@@ -138,6 +138,7 @@ class GroupchatJoin(GajimAppWindow):
 
     def _cleanup(self) -> None:
         self._destroyed = True
+        self._muc_info_box.run_destroy()
 
 
 class ErrorPage(Gtk.Box):

@@ -526,9 +526,8 @@ class AdrBox(Gtk.Box, SignalManager):
             self._connect(entry, "notify::text", self._on_text_changed, field)
             self.append(entry)
 
-    def do_unroot(self) -> None:
+    def run_destroy(self) -> None:
         self._disconnect_all()
-        Gtk.Box.do_unroot(self)
         app.check_finalize(self)
 
     def _on_text_changed(self, entry: Gtk.Entry, _param: Any, field: str) -> None:
@@ -588,9 +587,8 @@ class ValueTextView(Gtk.TextView, SignalManager):
         self.get_buffer().set_text(prop.value)
         self._connect(self.get_buffer(), "notify::text", self._on_text_changed)
 
-    def do_unroot(self) -> None:
+    def run_destroy(self) -> None:
         self._disconnect_all()
-        Gtk.TextView.do_unroot(self)
         app.check_finalize(self)
 
     def get_text(self) -> str:
@@ -629,9 +627,9 @@ class TypeDropDown(GajimDropDown[str], SignalManager):
 
         self._connect(self, "notify::selected", self._on_selected)
 
-    def do_unroot(self) -> None:
+    def run_destroy(self) -> None:
         self._disconnect_all()
-        Gtk.DropDown.do_unroot(self)
+        GajimDropDown.run_destroy(self)
 
     def _on_selected(
         self, _dropdown: GajimDropDown[str], _param: GObject.ParamSpec
@@ -866,6 +864,11 @@ class MultiLinePropertyGui(VCardPropertyGui):
 
         self._third_column = [self._edit_scrolled, self._read_scrolled]
 
+    def destroy(self) -> None:
+        VCardPropertyGui.destroy(self)
+        self._edit_text_view.run_destroy()
+        self._read_text_view.run_destroy()
+
 
 class DatePropertyGui(VCardPropertyGui):
     def __init__(self, prop: BDayProperty, account: str) -> None:
@@ -951,6 +954,10 @@ class KeyPropertyGui(VCardPropertyGui):
 
         self._third_column = [self._scrolled_window, self._copy_button]
 
+    def destroy(self) -> None:
+        VCardPropertyGui.destroy(self)
+        self._value_text_view.run_destroy()
+
     def _on_copy_clicked(self, _button: Gtk.Button) -> None:
         app.window.get_clipboard().set(self._value_text_view.get_text())
 
@@ -1015,6 +1022,10 @@ class AdrPropertyGui(VCardPropertyGui):
         self._read_widgets.append(self._read_box)
 
         self._third_column = [self._entry_box, self._read_box]
+
+    def destroy(self) -> None:
+        VCardPropertyGui.destroy(self)
+        self._entry_box.run_destroy()
 
     def _on_field_changed(self, _box: Gtk.Box, field: str, value: str) -> None:
         setattr(self._prop, field, [value])

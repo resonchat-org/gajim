@@ -1190,8 +1190,14 @@ class WizardFormPage(AssistantPage):
         if self._current_form is None:
             return
 
+        self._disconnect_object(self._current_form)
+        self._current_form.run_destroy()
         self.remove(self._current_form)
         self._current_form = None
+
+    def run_destroy(self) -> None:
+        AssistantPage.run_destroy(self)
+        self.remove_form()
 
     def focus(self) -> None:
         assert self._current_form is not None

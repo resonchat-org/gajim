@@ -66,13 +66,15 @@ class ContactNameEntry(Gtk.Box, SignalManager):
         self._connect(self._cancel_button, "clicked", self._on_cancel_clicked)
         self._connect(self._reset_button, "clicked", self._on_reset_clicked)
 
+        self._client: types.Client | None = None
         if self._contact is not None:
-            client = app.get_client(self._contact.account)
-            client.connect("state-changed", self._on_client_state_changed)
+            self._client = app.get_client(self._contact.account)
+            self._client.connect("state-changed", self._on_client_state_changed)
 
-    def do_unroot(self) -> None:
-        Gtk.Box.do_unroot(self)
+    def run_destroy(self) -> None:
         self._disconnect_all()
+        if self._client is not None:
+            self._client.disconnect_all_from_obj(self)
         app.check_finalize(self)
 
     def _on_client_state_changed(

@@ -155,9 +155,9 @@ class GroupChatInfoScrolled(Gtk.ScrolledWindow, SignalManager):
 
         self._ui.name_box.append(self._contact_name_entry)
 
-    def do_unroot(self) -> None:
+    def run_destroy(self) -> None:
         self._disconnect_all()
-        Gtk.ScrolledWindow.do_unroot(self)
+        self._contact_name_entry.run_destroy()
         del self._contact_name_entry
         app.check_finalize(self)
 

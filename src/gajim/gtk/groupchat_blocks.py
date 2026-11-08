@@ -199,7 +199,3 @@ class BlockViewItemLabel(Gtk.Label):
         for bind in self.__bindings:
             bind.unbind()
         self.__bindings.clear()
-
-    def do_unroot(self) -> None:
-        Gtk.Label.do_unroot(self)
-        app.check_finalize(self)

@@ -80,9 +80,9 @@ class DataFormWidget(Gtk.ScrolledWindow, SignalManager):
 
         self.set_child(self._form_widget)
 
-    def do_unroot(self) -> None:
-        Gtk.ScrolledWindow.do_unroot(self)
+    def run_destroy(self) -> None:
         self._disconnect_all()
+        self._form_widget.run_destroy()
         del self._form_widget
         app.check_finalize(self)
 
@@ -179,13 +179,12 @@ class FormGrid(Gtk.Grid, SignalManager):
         self._analyse_fields(form_node, options)
         self._parse_form(form_node, options)
 
-    def do_unroot(self) -> None:
+    def run_destroy(self) -> None:
         self._disconnect_all()
         for row in self.rows:
             if isinstance(row, Field):
                 row.destroy()
         self.rows.clear()
-        Gtk.Grid.do_unroot(self)
         app.check_finalize(self)
 
     def _add_row(
@@ -490,7 +489,7 @@ class ListSingleField(Field):
         if self._chat_type_drop_down is not None:
             self._chat_type_drop_down.run_destroy()
         if self._treeview is not None:
-            app.check_finalize(self._treeview)
+            self._treeview.run_destroy()
         del self._treeview
 
     def _setup_dropdown(self, field: NBXMPPListField) -> None:
@@ -574,8 +573,7 @@ class ListSingleTreeView(Gtk.TreeView):
 
         self.set_model(self._store)
 
-    def do_unroot(self) -> None:
-        Gtk.TreeView.do_unroot(self)
+    def run_destroy(self) -> None:
         del self._field
         del self._multi_field
         del self._store
@@ -603,7 +601,7 @@ class ListMultiField(Field):
 
     def destroy(self) -> None:
         Field.destroy(self)
-        app.check_finalize(self._treeview)
+        self._treeview.run_destroy()
         del self._treeview
 
 
@@ -653,8 +651,7 @@ class ListMultiTreeView(Gtk.TreeView, SignalManager):
 
         self.set_model(self._store)
 
-    def do_unroot(self) -> None:
-        Gtk.TreeView.do_unroot(self)
+    def run_destroy(self) -> None:
         self._disconnect_all()
         del self._field
         del self._multi_field
@@ -714,7 +711,7 @@ class JidMultiField(Field):
 
     def destroy(self) -> None:
         Field.destroy(self)
-        app.check_finalize(self._treeview)
+        self._treeview.run_destroy()
         del self._treeview
         del self._scrolled_window
         del self._remove_button
@@ -779,8 +776,7 @@ class JidMultiTreeView(Gtk.TreeView, SignalManager):
 
         self.set_model(self._store)
 
-    def do_unroot(self) -> None:
-        Gtk.TreeView.do_unroot(self)
+    def run_destroy(self) -> None:
         self._disconnect_all()
         del self._field
         del self._multi_field
@@ -955,8 +951,7 @@ class FakeDataFormWidget(Gtk.ScrolledWindow, SignalManager):
             self._add_fields()
         self.set_child(self._grid)
 
-    def do_unroot(self) -> None:
-        Gtk.ScrolledWindow.do_unroot(self)
+    def run_destroy(self) -> None:
         self._disconnect_all()
         app.check_finalize(self._grid)
         del self._grid
@@ -1010,8 +1005,7 @@ class DataFormReportedTable(Gtk.Grid, SignalManager):
         self._build_treeview()
         self._build_scrolled_window()
 
-    def do_unroot(self) -> None:
-        Gtk.Grid.do_unroot(self)
+    def run_destroy(self) -> None:
         self._disconnect_all()
         del self._list_store
         del self._treeview
