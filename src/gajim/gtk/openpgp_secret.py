@@ -135,12 +135,6 @@ class UnlockPage(AssistantPage):
         self._warning_label.set_text(text or "")
         self._warning_box.set_visible(bool(text))
 
-    def get_visible_buttons(self) -> list[str]:
-        return ["close", "unlock"]
-
-    def get_default_button(self) -> str:
-        return "unlock"
-
 
 @Gtk.Template(string=get_ui_string("openpgp/secret_share.ui"))
 class SharePage(AssistantPage):
@@ -222,9 +216,3 @@ class SharePage(AssistantPage):
     def run_destroy(self) -> None:
         AssistantPage.run_destroy(self)
         self._file_chooser_button.run_destroy()
-
-    def get_visible_buttons(self) -> list[str]:
-        return ["close"]
-
-    def get_default_button(self) -> str:
-        return "close"
