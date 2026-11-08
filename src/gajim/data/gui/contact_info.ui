@@ -10,10 +10,6 @@
   <object class="GtkStack" id="main_stack">
     <property name="vexpand">1</property>
     <property name="transition-type">crossfade</property>
-    <property name="width-request">650</property>
-    <style>
-      <class name="mt-12"/>
-    </style>
     <child>
       <object class="GtkStackPage">
         <property name="name">information</property>
@@ -141,7 +137,6 @@
                             </child>
                             <child>
                               <object class="GtkListBox" id="subscription_listbox">
-                                <property name="width-request">400</property>
                                 <property name="selection-mode">none</property>
                                 <style>
                                   <class name="boxed-list"/>
@@ -328,8 +323,7 @@
                     </child>
                     <child>
                       <object class="GtkBox">
-                        <property name="width-request">400</property>
-                        <property name="halign">center</property>
+                        <property name="hexpand">1</property>
                         <property name="orientation">vertical</property>
                         <child>
                           <object class="GtkScrolledWindow">
