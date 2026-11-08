@@ -2,6 +2,8 @@
 #
 # SPDX-License-Identifier: GPL-3.0-only
 
+from collections.abc import Mapping
+
 from gi.repository import Adw
 from gi.repository import Gdk
 from gi.repository import GObject
@@ -21,6 +23,16 @@ _PROXY_TYPES: tuple[tuple[str, str], ...] = (
     ("http", "HTTP"),
     ("socks5", "SOCKS5"),
 )
+
+# Shown while no proxy is selected
+_NO_PROXY: Mapping[str, object] = {
+    "type": "http",
+    "host": "",
+    "port": "",
+    "useauth": False,
+    "user": "",
+    "pass": "",
+}
 
 
 @Gtk.Template(string=get_ui_string("manage_proxies.ui"))
@@ -135,28 +147,13 @@ class ManageProxies(Adw.Dialog, SignalManager):
     def _on_proxy_selected(
         self, _list: Gtk.ListBox, row: Gtk.ListBoxRow | None
     ) -> None:
-        self._block_signal = True
-        self._proxyname_entry.set_text("")
-        self._proxyhost_entry.set_text("")
-        self._proxyport_entry.set_text("")
-        self._proxyuser_entry.set_text("")
-        self._proxypass_entry.set_text("")
-        self._useauth_switch.set_active(False)
-        self._proxyuser_entry.set_sensitive(False)
-        self._proxypass_entry.set_sensitive(False)
-        self._select_type("http")
-
-        if not isinstance(row, Adw.ActionRow):
-            self._proxy_group.set_sensitive(False)
-            self._settings_group.set_sensitive(False)
-            self._remove_proxy_button.set_sensitive(False)
-            self._block_signal = False
-            return
-
-        name = row.get_title()
-        settings = app.settings.get_proxy_settings(name)
+        name = row.get_title() if isinstance(row, Adw.ActionRow) else ""
+        settings: Mapping[str, object] = _NO_PROXY
+        if name:
+            settings = app.settings.get_proxy_settings(name)
         useauth = bool(settings["useauth"])
 
+        self._block_signal = True
         self._proxyname_entry.set_text(name)
         self._proxyhost_entry.set_text(str(settings["host"]))
         self._proxyport_entry.set_text(str(settings["port"]))
@@ -164,12 +161,13 @@ class ManageProxies(Adw.Dialog, SignalManager):
         self._proxypass_entry.set_text(str(settings["pass"]))
         self._select_type(str(settings["type"]))
         self._useauth_switch.set_active(useauth)
+        self._block_signal = False
+
         self._proxyuser_entry.set_sensitive(useauth)
         self._proxypass_entry.set_sensitive(useauth)
-        self._proxy_group.set_sensitive(True)
-        self._settings_group.set_sensitive(True)
-        self._remove_proxy_button.set_sensitive(True)
-        self._block_signal = False
+        self._proxy_group.set_sensitive(bool(name))
+        self._settings_group.set_sensitive(bool(name))
+        self._remove_proxy_button.set_sensitive(bool(name))
 
     def _on_key_pressed(
         self,
