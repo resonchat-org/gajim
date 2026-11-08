@@ -103,7 +103,7 @@ class Themes(Adw.Dialog, SignalManager):
         narrow.add_setter(
             self._ui.theme_grid,
             "orientation",
-            GObject.Value(Gtk.Orientation, Gtk.Orientation.VERTICAL),
+            GObject.Value(Gtk.Orientation.__gtype__, Gtk.Orientation.VERTICAL),
         )
         self.add_breakpoint(narrow)
         self._option_open = False
