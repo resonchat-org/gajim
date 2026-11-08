@@ -10,6 +10,7 @@ import logging
 
 from gi.repository import Gtk
 from nbxmpp.errors import StanzaError
+from nbxmpp.modules.dataforms import SimpleDataForm
 from nbxmpp.task import Task
 
 from gajim.common import app
@@ -19,7 +20,7 @@ from gajim.common.modules.contacts import GroupchatContact
 
 from gajim.gtk.apply_button_box import ApplyButtonBox
 from gajim.gtk.builder import get_builder
-from gajim.gtk.dataform import DataFormWidget
+from gajim.gtk.dataform_page import DataFormPage
 from gajim.gtk.util.classes import SignalManager
 
 log = logging.getLogger("gajim.gtk.groupchat_config")
@@ -32,7 +33,7 @@ class GroupchatConfig(Gtk.Box, SignalManager):
 
         self._contact = contact
         self._client = client
-        self._data_form_widget: DataFormWidget | None = None
+        self._data_form_widget: DataFormPage | None = None
         self_contact = self._contact.get_self()
         assert self_contact is not None
 
@@ -42,7 +43,10 @@ class GroupchatConfig(Gtk.Box, SignalManager):
 
         self._apply_button = ApplyButtonBox(_("Apply"), self._on_apply)
         self._apply_button.set_halign(Gtk.Align.END)
-        self._apply_button.add_css_class("m-18")
+        self._apply_button.set_margin_top(12)
+        self._apply_button.set_margin_end(12)
+        self._apply_button.set_margin_bottom(12)
+        self._apply_button.set_margin_start(12)
 
         self._ui.config_box.append(self._apply_button)
 
@@ -69,10 +73,9 @@ class GroupchatConfig(Gtk.Box, SignalManager):
         del self._data_form_widget
         app.check_finalize(self)
 
-    def _set_form(self, form: Any) -> None:
-        self._data_form_widget = DataFormWidget(form)
+    def _set_form(self, form: SimpleDataForm) -> None:
+        self._data_form_widget = DataFormPage(form)
         self._connect(self._data_form_widget, "is-valid", self._on_is_valid)
-        self._data_form_widget.add_css_class("p-12")
         self._ui.config_box.prepend(self._data_form_widget)
         self._ui.stack.set_visible_child_name("config")
 

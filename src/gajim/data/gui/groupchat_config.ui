@@ -35,6 +35,8 @@
         <property name="child">
           <object class="GtkBox" id="config_box">
             <property name="orientation">vertical</property>
+            <property name="hexpand">1</property>
+            <property name="vexpand">1</property>
             <child>
               <placeholder/>
             </child>
