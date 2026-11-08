@@ -8,9 +8,9 @@ from typing import Any
 from typing import cast
 from typing import Literal
 from typing import overload
+from typing import TYPE_CHECKING
 
 from collections.abc import Callable
-from enum import IntEnum
 
 from gi.repository import Adw
 from gi.repository import GObject
@@ -24,12 +24,6 @@ from gajim.gtk.const import MIN_WINDOW_HEIGHT
 from gajim.gtk.const import MIN_WINDOW_WIDTH
 from gajim.gtk.util.classes import SignalManager
 from gajim.gtk.window import GajimAppWindow
-
-
-class AssistantKind(IntEnum):
-    WINDOW = 0
-    INLINE = 1
-
 
 _ASSISTANT_SIGNALS = {
     "button-clicked": (
@@ -45,9 +39,17 @@ _ASSISTANT_SIGNALS = {
 }
 
 
-class AssistantController:
+class AssistantController(SignalManager):
+    if TYPE_CHECKING:
+        # Provided by the GObject the controller is mixed into
+        def emit(self, signal_name: str, /, *args: object) -> Any: ...
+        def set_title(self, title: str, /) -> None: ...
+        def set_default_widget(
+            self, default_widget: Gtk.Widget | None = None, /
+        ) -> None: ...
+
     def setup_assistant(
-        self, kind: AssistantKind, *, transition_duration: int = 200
+        self, padding_class: str, *, transition_duration: int = 200
     ) -> None:
         self._pages: dict[str, AssistantPage] = {}
         self._buttons: dict[str, tuple[Gtk.Button, bool]] = {}
@@ -56,9 +58,6 @@ class AssistantController:
         self._last_page_name: str | None = None
 
         self._ui = get_builder("assistant.ui")
-        padding_class = (
-            "window-padding" if kind is AssistantKind.WINDOW else "dialog-margin"
-        )
         self._ui.main_box.add_css_class(padding_class)
 
         toolbar_view = Adw.ToolbarView(content=self._ui.main_box)
@@ -66,7 +65,7 @@ class AssistantController:
         self._set_assistant_widget(toolbar_view)
 
         self._ui.stack.set_transition_duration(transition_duration)
-        self._connect(  # ty: ignore[unresolved-attribute]
+        self._connect(
             self._ui.stack, "notify::visible-child-name", self._on_visible_child_name
         )
 
@@ -75,7 +74,7 @@ class AssistantController:
 
     def show_first_page(self) -> None:
         page_name = self._ui.stack.get_visible_child_name()
-        self.emit("page-changed", page_name)  # ty: ignore[unresolved-attribute]
+        self.emit("page-changed", page_name)
 
     def _update_page_complete(self, *args: Any) -> None:
         page_widget = cast(AssistantPage, self._ui.stack.get_visible_child())
@@ -85,7 +84,7 @@ class AssistantController:
 
     def update_title(self) -> None:
         page_widget = cast(AssistantPage, self._ui.stack.get_visible_child())
-        self.set_title(page_widget.title)  # ty: ignore[unresolved-attribute]
+        self.set_title(page_widget.title)
 
     def _hide_buttons(self) -> None:
         for button, _complete in self._buttons.values():
@@ -120,7 +119,7 @@ class AssistantController:
 
     def set_default_button(self, button_name: str) -> None:
         button, _complete = self._buttons[button_name]
-        self.set_default_widget(button)  # ty: ignore[unresolved-attribute]
+        self.set_default_widget(button)
 
     def add_button(
         self,
@@ -130,7 +129,7 @@ class AssistantController:
         complete: bool = False,
     ) -> None:
         button = Gtk.Button(label=label, visible=False)
-        self._connect(button, "clicked", self.__on_button_clicked)  # ty: ignore[unresolved-attribute]
+        self._connect(button, "clicked", self.__on_button_clicked)
         if css_class is not None:
             button.add_css_class(css_class)
         self._buttons[name] = (button, complete)
@@ -139,9 +138,7 @@ class AssistantController:
     def add_pages(self, pages: dict[str, AssistantPage]):
         for name, widget in pages.items():
             self._pages[name] = widget
-            self._connect(  # ty: ignore[unresolved-attribute]
-                widget, "update-page-complete", self._update_page_complete
-            )
+            self._connect(widget, "update-page-complete", self._update_page_complete)
             self._ui.stack.add_named(widget, name)
 
     @overload
@@ -197,13 +194,13 @@ class AssistantController:
 
         self.update_title()
         self._set_buttons_visible()
-        self.emit("page-changed", self._get_current_page_name)  # ty: ignore[unresolved-attribute]
+        self.emit("page-changed", self._get_current_page_name)
 
     def __on_button_clicked(self, button: Gtk.Button) -> None:
         for button_name, button_data in self._buttons.items():
             button_ = button_data[0]
             if button_ == button:
-                self.emit("button-clicked", button_name)  # ty: ignore[unresolved-attribute]
+                self.emit("button-clicked", button_name)
                 return
 
     def _release_pages(self) -> None:
@@ -212,7 +209,7 @@ class AssistantController:
         self._pages.clear()
 
 
-class DialogAssistant(Adw.Dialog, SignalManager, EventHelper, AssistantController):
+class DialogAssistant(Adw.Dialog, EventHelper, AssistantController):
     __gsignals__ = _ASSISTANT_SIGNALS.copy()
 
     def __init__(self, name: str, content_width: int, content_height: int) -> None:
@@ -226,7 +223,7 @@ class DialogAssistant(Adw.Dialog, SignalManager, EventHelper, AssistantControlle
         EventHelper.__init__(self)
         self.set_size_request(MIN_WINDOW_WIDTH, MIN_WINDOW_HEIGHT)
         self.set_name(name)
-        self.setup_assistant(AssistantKind.INLINE)
+        self.setup_assistant("dialog-margin")
         # Connected before any subclass handler, so it runs first
         self._connect(self, "closed", self._on_dialog_closed)
 
@@ -259,9 +256,7 @@ class Assistant(GajimAppWindow, EventHelper, AssistantController):  # ty: ignore
         )
 
         EventHelper.__init__(self)
-        self.setup_assistant(
-            AssistantKind.WINDOW, transition_duration=transition_duration
-        )
+        self.setup_assistant("window-padding", transition_duration=transition_duration)
 
     def _set_assistant_widget(self, toolbar: Adw.ToolbarView) -> None:
         self.set_content(toolbar)
