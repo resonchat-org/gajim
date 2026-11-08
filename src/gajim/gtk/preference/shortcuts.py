@@ -7,6 +7,7 @@ from __future__ import annotations
 from typing import cast
 
 from collections.abc import Callable
+from functools import partial
 
 from gi.repository import Adw
 from gi.repository import Gdk
@@ -78,12 +79,8 @@ class ShortcutsPage(GajimPreferencePage, SignalManager):
 
     def _on_activated(self, row: ShortcutRow) -> None:
         parent = cast(Gtk.Window, self.get_root())
-        shortcut = row.shortcut
         self._editor = KeyEntryDialog(
-            parent,
-            lambda response_id, accelerators: self._on_shortcut_edited(
-                shortcut, response_id, accelerators
-            ),
+            parent, partial(self._on_shortcut_edited, row.shortcut)
         )
 
     def _on_shortcut_edited(
