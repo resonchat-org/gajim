@@ -264,7 +264,7 @@ class CryptoTrustManager(Gtk.Box, EventHelper, SignalManager):
 
     def _on_qr_code_clicked(self, _button: Gtk.Button) -> None:
         self._qr_code_open = True
-        self._ui.qr_code_dialog.present(app.app.get_active_window())
+        self._ui.qr_code_dialog.present(self)
 
     def _on_qr_code_closed(self, _dialog: Adw.Dialog) -> None:
         self._qr_code_open = False

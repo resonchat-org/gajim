@@ -221,7 +221,7 @@ class Themes(Adw.Dialog, SignalManager):
 
     def _on_add_option_clicked(self, _button: Gtk.Button) -> None:
         self._option_open = True
-        self._ui.option_dialog.present(app.app.get_active_window())
+        self._ui.option_dialog.present(self)
 
     def _clear_options(self) -> None:
         listbox = self._ui.option_listbox
