@@ -45,6 +45,8 @@ from gajim.gtk.builder import get_builder
 from gajim.gtk.contact_name_entry import ContactNameEntry
 from gajim.gtk.contact_settings import ContactSettings
 from gajim.gtk.crypto_trust_manager import CryptoTrustManager
+from gajim.gtk.sidebar_switcher import SideBarMenuItem
+from gajim.gtk.sidebar_switcher import SideBarSplitView
 from gajim.gtk.sidebar_switcher import SideBarSwitcher
 from gajim.gtk.structs import AccountJidParam
 from gajim.gtk.util.classes import Destroyable
@@ -104,25 +106,43 @@ class ContactInfo(GajimAppWindow, EventHelper):  # ty: ignore[invalid-method-ove
         self._devices: dict[str, DeviceInfo] = {}
         self._owned: list[Destroyable] = []
 
-        self._switcher = self._own(SideBarSwitcher())
-
-        toolbar = Adw.ToolbarView(content=self._switcher)
-        toolbar.add_top_bar(Adw.HeaderBar())
-
-        self._sidebar_page = Adw.NavigationPage(
-            title=self.contact.name, tag="sidebar", child=toolbar
+        self._switcher = self._own(SideBarSwitcher(self.contact.name))
+        self._switcher.set_menu(
+            [
+                SideBarMenuItem(
+                    "information", _("Information"), icon_name="lucide-user-symbolic"
+                ),
+                SideBarMenuItem(
+                    "settings", _("Settings"), icon_name="lucide-settings-symbolic"
+                ),
+                SideBarMenuItem(
+                    "encryption-omemo",
+                    _("Encryption (OMEMO)"),
+                    icon_name="lucide-lock-symbolic",
+                ),
+                SideBarMenuItem(
+                    "encryption-openpgp",
+                    _("Encryption (OpenPGP)"),
+                    icon_name="lucide-lock-symbolic",
+                ),
+                SideBarMenuItem(
+                    "groups", _("Groups"), icon_name="lucide-users-symbolic"
+                ),
+                SideBarMenuItem(
+                    "notes", _("Notes"), icon_name="lucide-notebook-tabs-symbolic"
+                ),
+                SideBarMenuItem(
+                    "devices",
+                    _("Devices"),
+                    icon_name="lucide-monitor-smartphone-symbolic",
+                ),
+            ],
+            visible=False,
         )
-
-        toolbar = Adw.ToolbarView(content=self._ui.main_stack)
-        toolbar.add_top_bar(Adw.HeaderBar())
-
-        content_page = Adw.NavigationPage(title=" ", tag="content", child=toolbar)
-
-        nav = Adw.NavigationSplitView(sidebar=self._sidebar_page, content=content_page)
-
-        self.set_child(nav)
-
-        self._switcher.set_with_stack(self._ui.main_stack, visible=False)
+        self._split_view = self._own(
+            SideBarSplitView(self._switcher, self._ui.nav_view)
+        )
+        self.set_child(self._split_view)
 
         self._load_avatar()
 
@@ -136,7 +156,7 @@ class ContactInfo(GajimAppWindow, EventHelper):  # ty: ignore[invalid-method-ove
         if page is not None:
             self._switcher.activate_item(page)
         else:
-            self._switcher.activate_item("information")
+            self._switcher.activate_item("information", reveal=False)
 
         self._connect(
             self._ui.tree_selection, "changed", self._on_group_selection_changed
@@ -193,6 +213,7 @@ class ContactInfo(GajimAppWindow, EventHelper):  # ty: ignore[invalid-method-ove
         for widget in self._owned:
             widget.run_destroy()
         self._owned.clear()
+        del self._split_view
         del self._switcher
         del self._vcard_grid
 
@@ -217,7 +238,7 @@ class ContactInfo(GajimAppWindow, EventHelper):  # ty: ignore[invalid-method-ove
             self._ui.notes_page_stack.set_visible_child_name("offline")
 
     def _on_contact_name_updated(self, _widget: ContactNameEntry, name: str) -> None:
-        self._sidebar_page.set_title(name)
+        self._split_view.set_title(name)
 
     def _fill_information_page(self) -> None:
         name_entry = self._own(

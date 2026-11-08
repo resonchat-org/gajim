@@ -6,7 +6,6 @@ from __future__ import annotations
 
 from typing import TypeVar
 
-from gi.repository import Adw
 from gi.repository import Gtk
 
 from gajim.common import app
@@ -24,6 +23,7 @@ from gajim.gtk.groupchat_manage import GroupchatManage
 from gajim.gtk.groupchat_outcasts import GroupchatOutcasts
 from gajim.gtk.groupchat_settings import GroupChatSettings
 from gajim.gtk.sidebar_switcher import SideBarMenuItem
+from gajim.gtk.sidebar_switcher import SideBarSplitView
 from gajim.gtk.sidebar_switcher import SideBarSwitcher
 from gajim.gtk.structs import AccountJidParam
 from gajim.gtk.util.classes import Destroyable
@@ -51,9 +51,8 @@ class GroupchatDetails(GajimAppWindow):
 
         self._ui = get_builder("groupchat_details.ui")
 
-        self._switcher = self._own(SideBarSwitcher(width=250))
-        self._switcher.set_with_menu(
-            self._ui.main_stack,
+        self._switcher = self._own(SideBarSwitcher(self._contact.name, width=250))
+        self._switcher.set_menu(
             [
                 SideBarMenuItem(
                     "information",
@@ -113,21 +112,10 @@ class GroupchatDetails(GajimAppWindow):
             visible=False,
         )
 
-        toolbar = Adw.ToolbarView(content=self._switcher)
-        toolbar.add_top_bar(Adw.HeaderBar())
-
-        self._sidebar_page = Adw.NavigationPage(
-            title=self._contact.name, tag="sidebar", child=toolbar
+        self._split_view = self._own(
+            SideBarSplitView(self._switcher, self._ui.nav_view)
         )
-
-        toolbar = Adw.ToolbarView(content=self._ui.main_stack)
-        toolbar.add_top_bar(Adw.HeaderBar())
-
-        content_page = Adw.NavigationPage(title=" ", tag="content", child=toolbar)
-
-        nav = Adw.NavigationSplitView(sidebar=self._sidebar_page, content=content_page)
-
-        self.set_child(nav)
+        self.set_child(self._split_view)
 
         self._groupchat_manage: GroupchatManage | None = None
 
@@ -145,12 +133,13 @@ class GroupchatDetails(GajimAppWindow):
         if page is not None:
             self._switcher.activate_item(page)
         else:
-            self._switcher.activate_item("information")
+            self._switcher.activate_item("information", reveal=False)
 
     def _cleanup(self) -> None:
         for widget in self._owned:
             widget.run_destroy()
         self._owned.clear()
+        del self._split_view
         del self._switcher
         del self._groupchat_manage
         del self._groupchat_info
@@ -246,4 +235,4 @@ class GroupchatDetails(GajimAppWindow):
         self._switcher.set_item_visible("config", True)
 
     def _on_contact_name_updated(self, _widget: ContactNameEntry, name: str) -> None:
-        self._sidebar_page.set_title(name)
+        self._split_view.set_title(name)

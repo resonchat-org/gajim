@@ -160,7 +160,7 @@ class ChatListRowBuilder(Builder):
 
 class ContactInfoBuilder(Builder):
     groups_model: Gtk.ListStore
-    main_stack: Gtk.Stack
+    nav_view: Adw.NavigationView
     vcard_scrolled: Gtk.ScrolledWindow
     avatar_image: Gtk.Image
     contact_name_controls_box: Gtk.Box
@@ -336,7 +336,7 @@ class GroupchatConfigBuilder(Builder):
     error_label: Gtk.Label
 
 class GroupchatDetailsBuilder(Builder):
-    main_stack: Gtk.Stack
+    nav_view: Adw.NavigationView
     info_container: Gtk.Box
     settings_box: Gtk.Box
     encryption_omemo_box: Gtk.Box
