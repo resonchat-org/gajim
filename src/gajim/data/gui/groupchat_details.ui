@@ -3,11 +3,9 @@
   <requires lib="gtk" version="4.0"/>
   <object class="GtkStack" id="main_stack">
     <property name="vexpand">1</property>
+    <property name="hhomogeneous">0</property>
+    <property name="vhomogeneous">0</property>
     <property name="transition-type">crossfade</property>
-    <property name="width-request">650</property>
-    <style>
-      <class name="mt-12"/>
-    </style>
     <child>
       <object class="GtkStackPage">
         <property name="name">information</property>

@@ -178,7 +178,7 @@ class BlockViewItemLabel(Gtk.Label):
         Gtk.Label.__init__(
             self,
             ellipsize=Pango.EllipsizeMode.END,
-            width_chars=20,
+            max_width_chars=20,
             xalign=0,
         )
 

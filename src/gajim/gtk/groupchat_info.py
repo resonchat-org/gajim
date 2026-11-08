@@ -11,6 +11,7 @@ from gi.repository import Adw
 from gi.repository import Gdk
 from gi.repository import GObject
 from gi.repository import Gtk
+from gi.repository import Pango
 from nbxmpp import JID
 from nbxmpp.namespaces import Namespace
 from nbxmpp.structs import DiscoInfo
@@ -132,9 +133,10 @@ class GroupChatInfoScrolled(Gtk.ScrolledWindow, SignalManager):
         else:
             self.set_vexpand(True)
             self.set_hexpand(True)
-            self.set_propagate_natural_width(True)
-            self.set_min_content_height(400)
             self.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+            if width > 0:
+                self.set_propagate_natural_width(True)
+                self.set_min_content_height(400)
 
         self._account = account
         self._contact: GroupchatContact | None = None
@@ -310,6 +312,10 @@ class GroupChatInfoScrolled(Gtk.ScrolledWindow, SignalManager):
         button = Gtk.LinkButton(
             uri=contact.to_iri(XmppUriQuery.MESSAGE.value), label=str(contact)
         )
+        label = button.get_child()
+        assert isinstance(label, Gtk.Label)
+        label.set_ellipsize(Pango.EllipsizeMode.END)
+        label.set_hexpand(True)
         button.add_css_class("link-button")
         self._connect(button, "activate-link", self._on_activate_contact_link)
         return button

@@ -99,7 +99,7 @@ class GroupchatManage(Gtk.Box, SignalManager):
         )
 
         self._avatar_selector = AvatarSelector()
-        self._avatar_selector.set_size_request(500, 500)
+        self._avatar_selector.set_size_request(-1, 300)
         self._ui.avatar_selector_grid.attach(self._avatar_selector, 0, 1, 1, 1)
 
         self._prepare_subject()

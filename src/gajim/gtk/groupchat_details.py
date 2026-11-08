@@ -177,7 +177,7 @@ class GroupchatDetails(GajimAppWindow):
         self._groupchat_info = self._own(
             GroupChatInfoScrolled(
                 self._contact.account,
-                width=600,
+                width=-1,
                 edit_mode=True,
                 show_users=False,
                 add_padding=False,

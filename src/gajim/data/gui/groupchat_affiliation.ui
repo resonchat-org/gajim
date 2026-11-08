@@ -38,7 +38,7 @@
         <property name="focusable">1</property>
         <property name="hexpand">1</property>
         <property name="vexpand">1</property>
-        <property name="hscrollbar-policy">never</property>
+        <property name="hscrollbar-policy">automatic</property>
         <property name="has-frame">1</property>
         <property name="child">
           <object class="GtkTreeView" id="affiliation_treeview">
