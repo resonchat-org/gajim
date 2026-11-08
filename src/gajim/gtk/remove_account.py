@@ -10,7 +10,6 @@ from typing import overload
 
 import logging
 
-from gi.repository import Adw
 from gi.repository import GLib
 from gi.repository import Gtk
 from nbxmpp.errors import StanzaError
@@ -43,7 +42,6 @@ class RemoveAccount(DialogAssistant):
         except KeyError:
             self._client = None
 
-        self._destroyed = False
         self._account_removed = False
 
         self.add_button("remove", _("Remove"), "destructive-action")
@@ -63,7 +61,6 @@ class RemoveAccount(DialogAssistant):
         progress.set_text(_("Trying to remove account..."))
 
         self._connect(self, "button-clicked", self._on_button_clicked)
-        self._connect(self, "closed", self._on_closed)
 
         self.register_events(
             [
@@ -85,11 +82,6 @@ class RemoveAccount(DialogAssistant):
 
     def get_page(self, name: str) -> AssistantPage:
         return self._pages[name]
-
-    def _on_closed(self, _dialog: Adw.Dialog) -> None:
-        self._destroyed = True
-        self.unregister_events()
-        self._disconnect_all()
 
     @event_filter(["account"])
     def _on_account_connected(self, _event: AccountConnected) -> None:

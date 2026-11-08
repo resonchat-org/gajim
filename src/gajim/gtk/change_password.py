@@ -10,7 +10,6 @@ from typing import overload
 
 import logging
 
-from gi.repository import Adw
 from gi.repository import Gtk
 from nbxmpp.errors import ChangePasswordStanzaError
 from nbxmpp.errors import StanzaError
@@ -38,7 +37,6 @@ class ChangePassword(DialogAssistant):
 
         self.account = account
         self._client = app.get_client(account)
-        self._destroyed = False
 
         cur_password = passwords.get_password(self.account)
         assert cur_password is not None
@@ -61,7 +59,6 @@ class ChangePassword(DialogAssistant):
         progress.set_text(_("Trying to change password..."))
 
         self._connect(self, "button-clicked", self._on_button_clicked)
-        self._connect(self, "closed", self._on_closed)
 
     @overload
     def get_page(self, name: Literal["password"]) -> EnterPassword: ...
@@ -77,10 +74,6 @@ class ChangePassword(DialogAssistant):
 
     def get_page(self, name: str) -> AssistantPage:
         return self._pages[name]
-
-    def _on_closed(self, _dialog: Adw.Dialog) -> None:
-        self._destroyed = True
-        self._disconnect_all()
 
     def _on_button_clicked(self, _assistant: ChangePassword, button_name: str) -> None:
         page = self.get_current_page()

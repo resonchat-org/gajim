@@ -12,7 +12,6 @@ from datetime import datetime
 from datetime import timedelta
 from datetime import UTC
 
-from gi.repository import Adw
 from gi.repository import GLib
 from gi.repository import Gtk
 from nbxmpp.errors import MalformedStanzaError
@@ -40,7 +39,6 @@ class HistorySyncAssistant(DialogAssistant):
         DialogAssistant.__init__(self, "HistorySyncAssistant", 520, 440)
 
         self.account = account
-        self._closed = False
         self._client = app.get_client(account)
 
         self._timedelta: timedelta | None = None
@@ -77,7 +75,6 @@ class HistorySyncAssistant(DialogAssistant):
         success_page.set_heading(_("Finished"))
 
         self._connect(self, "button-clicked", self._on_button_clicked)
-        self._connect(self, "closed", self._on_closed)
 
         # pylint: disable=line-too-long
         self.register_events(
@@ -91,11 +88,6 @@ class HistorySyncAssistant(DialogAssistant):
         if mam_start == ArchiveState.ALL:
             success_page.set_text(_("Gajim is fully synchronized with the archive."))
             self.show_page("success")
-
-    def _on_closed(self, _dialog: Adw.Dialog) -> None:
-        self._closed = True
-        self.unregister_events()
-        self._disconnect_all()
 
     def get_active_query_id(self) -> str | None:
         return self._query_id
@@ -158,7 +150,7 @@ class HistorySyncAssistant(DialogAssistant):
         )
 
     def _received_count(self, task: Task) -> None:
-        if self._closed:
+        if self._destroyed:
             return
 
         try:
@@ -175,7 +167,7 @@ class HistorySyncAssistant(DialogAssistant):
 
     @event_filter(["account"])
     def _received_finished(self, event: ArchivingIntervalFinished) -> None:
-        if self._closed or event.query_id != self._query_id:
+        if self._destroyed or event.query_id != self._query_id:
             return
         self._query_id = None
         log.info("Query finished")

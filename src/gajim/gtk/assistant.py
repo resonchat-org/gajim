@@ -223,15 +223,20 @@ class DialogAssistant(Adw.Dialog, EventHelper, AssistantController):
         EventHelper.__init__(self)
         self.set_size_request(MIN_WINDOW_WIDTH, MIN_WINDOW_HEIGHT)
         self.set_name(name)
+        self._destroyed = False
         self.setup_assistant("dialog-margin")
-        # Connected before any subclass handler, so it runs first
-        self._connect(self, "closed", self._on_dialog_closed)
+        # Runs after any handler a subclass connects to "closed"
+        self._connect_after(self, "closed", self._on_dialog_closed)
 
     def _set_assistant_widget(self, toolbar: Adw.ToolbarView) -> None:
         self.set_child(toolbar)
 
     def _on_dialog_closed(self, _dialog: Adw.Dialog) -> None:
+        self._destroyed = True
+        self.unregister_events()
+        self._disconnect_all()
         self._release_pages()
+        app.check_finalize(self)
 
 
 class Assistant(GajimAppWindow, EventHelper, AssistantController):  # ty: ignore[invalid-method-override]
