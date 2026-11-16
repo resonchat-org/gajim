@@ -248,6 +248,111 @@ class CorrectionsTest(unittest.TestCase):
         self.assertEqual(message.corrections[0].text, "first correction")
         self.assertEqual(message.corrections[1].text, "second correction")
 
+    def test_correction_of_future_message_groupchat(self) -> None:
+        """A correction must not be joined with a message that was
+        sent after the correction itself, even if the id of the
+        message matches the referenced id of the correction.
+        """
+        # Original message
+        m = self._create_base_message()
+        message_pk = self._archive.insert_object(m)
+
+        # Correction of the original message
+        m = self._create_base_message()
+        m.text = "first correction"
+        m.id = "messageid2"
+        m.timestamp = datetime.fromtimestamp(1, UTC)
+        m.correction_id = "messageid1"
+
+        self._archive.insert_object(m)
+
+        # New message that re-uses the id of the original message, but
+        # was sent after the correction. A client is allowed to send
+        # messages with ids that are not unique over time.
+        m = self._create_base_message()
+        m.text = "new message"
+        m.id = "messageid1"
+        m.timestamp = datetime.fromtimestamp(2, UTC)
+
+        new_message_pk = self._archive.insert_object(m)
+
+        # Correction sent after the new message, referencing the
+        # same id. It must only be joined with the new message,
+        # not with the original message
+        m = self._create_base_message()
+        m.text = "second correction"
+        m.id = "messageid3"
+        m.timestamp = datetime.fromtimestamp(3, UTC)
+        m.correction_id = "messageid1"
+
+        self._archive.insert_object(m)
+
+        message = self._archive.get_message_with_pk(message_pk)
+
+        assert message is not None
+        assert message.corrections
+
+        self.assertEqual(len(message.corrections), 1)
+        self.assertEqual(message.corrections[0].text, "first correction")
+
+        new_message = self._archive.get_message_with_pk(new_message_pk)
+
+        assert new_message is not None
+        assert new_message.corrections
+
+        self.assertEqual(len(new_message.corrections), 1)
+        self.assertEqual(new_message.corrections[0].text, "second correction")
+
+    def test_correction_of_future_message_single_chat(self) -> None:
+        """Same test for a single chat."""
+        m = self._create_base_message()
+        m.type = MessageType.CHAT
+        message_pk = self._archive.insert_object(m)
+
+        m = self._create_base_message()
+        m.type = MessageType.CHAT
+        m.text = "first correction"
+        m.id = "messageid2"
+        m.timestamp = datetime.fromtimestamp(1, UTC)
+        m.correction_id = "messageid1"
+
+        self._archive.insert_object(m)
+
+        m = self._create_base_message()
+        m.type = MessageType.CHAT
+        m.text = "new message"
+        m.id = "messageid1"
+        m.timestamp = datetime.fromtimestamp(2, UTC)
+
+        new_message_pk = self._archive.insert_object(m)
+
+        m = self._create_base_message()
+        m.type = MessageType.CHAT
+        m.text = "second correction"
+        m.id = "messageid3"
+        m.timestamp = datetime.fromtimestamp(3, UTC)
+        m.correction_id = "messageid1"
+
+        self._archive.insert_object(m)
+
+        message = self._archive.get_message_with_pk(message_pk)
+
+        assert message is not None
+        assert message.corrections
+
+        self.assertEqual(len(message.corrections), 1)
+        self.assertEqual(message.corrections[0].text, "first correction")
+
+        new_message = self._archive.get_message_with_pk(new_message_pk)
+
+        assert new_message is not None
+        assert new_message.corrections
+
+        self.assertEqual(len(new_message.corrections), 1)
+        self.assertEqual(
+            new_message.corrections[0].text, "second correction"
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

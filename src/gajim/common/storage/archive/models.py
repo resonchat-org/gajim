@@ -708,6 +708,21 @@ class Retraction(MappedAsDataclass, Base, UtilMixin, kw_only=True):
     )
 
 
+# Alias of the message table, used to look up messages
+# with the same id, sent between a message and its correction
+_SAME_ID_MESSAGE = sa.table(
+    "message",
+    sa.column("id"),
+    sa.column("resource"),
+    sa.column("direction"),
+    sa.column("timestamp"),
+    sa.column("pk"),
+    sa.column("fk_remote_pk"),
+    sa.column("fk_account_pk"),
+    sa.column("fk_occupant_pk"),
+).alias("message_same_id")
+
+
 class Message(MappedAsDataclass, Base, UtilMixin, kw_only=True):
     __tablename__ = "message"
 
@@ -789,6 +804,37 @@ class Message(MappedAsDataclass, Base, UtilMixin, kw_only=True):
                     foreign(resource) == sa_remote(resource),
                 ),
                 else_=1,
+            ),
+            foreign(timestamp) <= sa_remote(timestamp),
+            # Clients can re-use message ids over time, so multiple
+            # messages may share the id referenced by the correction.
+            # Join only the message that has been sent last before the
+            # correction.
+            ~sa.exists()  # There must not exists a newer same-id message.
+            .where(
+                _SAME_ID_MESSAGE.c.id == foreign(id),
+                _SAME_ID_MESSAGE.c.fk_remote_pk == foreign(fk_remote_pk),
+                _SAME_ID_MESSAGE.c.fk_account_pk == foreign(fk_account_pk),
+                sa.or_(
+                    sa.and_(
+                        _SAME_ID_MESSAGE.c.fk_occupant_pk.is_(None),
+                        foreign(fk_occupant_pk).is_(None),
+                    ),
+                    _SAME_ID_MESSAGE.c.fk_occupant_pk == foreign(fk_occupant_pk),
+                ),
+                _SAME_ID_MESSAGE.c.direction == foreign(direction),
+                _SAME_ID_MESSAGE.c.timestamp > foreign(timestamp),
+                _SAME_ID_MESSAGE.c.timestamp <= sa_remote(timestamp),
+                expr.case(
+                    (
+                        sa.and_(
+                            foreign(type) == 2,  # Groupchat
+                            foreign(fk_occupant_pk).is_(None),
+                        ),
+                        _SAME_ID_MESSAGE.c.resource == foreign(resource),
+                    ),
+                    else_=1,
+                ),
             ),
         ),
         join_depth=1,
