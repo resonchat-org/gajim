@@ -84,9 +84,6 @@ class ChatBanner(Gtk.Box, EventHelper, SignalManager):
 
         self._avatar_button.set_create_popup_func(self._on_avatar_clicked)
 
-        hide_roster = app.settings.get("hide_groupchat_occupants_list")
-        self._set_toggle_roster_button_icon(hide_roster)
-
         self._connect(self._copy_jid_button, "clicked", self._on_copy_jid_clicked)
         self._connect(
             self._toggle_roster_button, "clicked", self._on_toggle_roster_clicked
@@ -95,10 +92,6 @@ class ChatBanner(Gtk.Box, EventHelper, SignalManager):
             self._share_menu_button, "notify::active", self._on_share_activated
         )
         self._chat_menu_button.set_create_popup_func(self._set_chat_menu)
-
-        app.settings.connect_signal(
-            "hide_groupchat_occupants_list", self._set_toggle_roster_button_icon
-        )
 
     def clear(self) -> None:
         self._disconnect_signals()
@@ -421,13 +414,12 @@ class ChatBanner(Gtk.Box, EventHelper, SignalManager):
         self._share_popover.popdown()
 
     def _on_toggle_roster_clicked(self, _button: Gtk.Button) -> None:
-        state = app.settings.get("hide_groupchat_occupants_list")
-        app.settings.set("hide_groupchat_occupants_list", not state)
+        app.window.get_layout().toggle_roster()
 
-    def _set_toggle_roster_button_icon(self, hide_roster: bool, *args: Any) -> None:
+    def set_roster_open(self, roster_open: bool) -> None:
         icon = (
             "lucide-chevron-right-symbolic"
-            if not hide_roster
+            if roster_open
             else "lucide-chevron-left-symbolic"
         )
         self._toggle_roster_image.set_from_icon_name(icon)
