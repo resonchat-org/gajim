@@ -15,7 +15,6 @@ from gi.repository import Gio
 from gi.repository import GObject
 from gi.repository import Gtk
 from nbxmpp.namespaces import Namespace
-from nbxmpp.structs import Mention
 
 from gajim.common import app
 from gajim.common import ged
@@ -177,15 +176,9 @@ class NicknameCompletionProvider(BaseCompletionProvider):
             return False
 
         scale = app.window.get_scale_factor()
-        client = app.get_client(contact.account)
-        permissions = client.get_module("MUC").get_mention_permissions(contact.jid)
-        own = contact.get_self()
-        role = own.role.value if own is not None else "none"
         participants = list(contact.get_participants())
         disco = contact.get_disco()
         revision = (
-            permissions,
-            role,
             frozenset(disco.features) if disco is not None else frozenset[str](),
             tuple(
                 (
@@ -221,15 +214,11 @@ class NicknameCompletionProvider(BaseCompletionProvider):
                 ("@moderators", "moderators", False),
                 ("@participants", "participants", False),
                 ("@visitors", "visitors", False),
-                ("@owners", "owner", False),
-                ("@admins", "admin", False),
-                ("@members", "member", False),
+                ("@owners", "owners", False),
+                ("@admins", "admins", False),
+                ("@members", "members", False),
                 ("@unaffiliated", "none", False),
             ):
-                if permissions is not None and not permissions.allows(
-                    Mention(group=Namespace.MENTIONS + "#" + group), role, 1
-                ):
-                    continue
                 self._list_store.append(
                     NicknameCompletionListItem(
                         nickname=label,
@@ -238,38 +227,12 @@ class NicknameCompletionProvider(BaseCompletionProvider):
                     )
                 )
 
-            if (
-                disco is not None
-                and disco.muc_is_nonanonymous
-                and (
-                    permissions is None
-                    or permissions.allows(
-                        Mention(
-                            group=Namespace.MENTIONS + "#server",
-                            uri="xmpp:" + client.jid.domain,
-                        ),
-                        role,
-                        1,
-                    )
-                )
-            ):
-                self._list_store.append(
-                    NicknameCompletionListItem(
-                        nickname="@server",
-                        group=Namespace.MENTIONS + "#server",
-                        uri="xmpp:" + client.jid.domain,
-                    )
-                )
             hats: dict[str, str] = {}
             for participant in participants:
                 if participant.hats is not None:
                     for hat in participant.hats.get_hats():
                         hats[hat.uri] = hat.title
             for uri, title in sorted(hats.items()):
-                if permissions is not None and not permissions.allows(
-                    Mention(group=Namespace.MENTIONS + "#hats", uri=uri), role, 1
-                ):
-                    continue
                 self._list_store.append(
                     NicknameCompletionListItem(
                         nickname="@" + title,

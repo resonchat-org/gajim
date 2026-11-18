@@ -2,11 +2,12 @@
 #
 # SPDX-License-Identifier: GPL-3.0-only
 
+from typing import Any
+
 import dataclasses
 import json
 import unittest
 
-from nbxmpp.modules.mentions import MentionPermissions
 from nbxmpp.namespaces import Namespace
 from nbxmpp.protocol import JID
 from nbxmpp.structs import Mention
@@ -38,15 +39,11 @@ class MentionsTest(unittest.TestCase):
         mention: Mention,
         *,
         groups: bool = True,
-        permissions: MentionPermissions | None = None,
-        sender_role: str | None = None,
     ) -> MentionDecision:
         return resolve_mentions(
             MentionsData((mention,), 1),
             self.context,
             groups=groups,
-            permissions=permissions,
-            sender_role=sender_role,
         )
 
     def test_identity_not_spelling(self):
@@ -58,16 +55,14 @@ class MentionsTest(unittest.TestCase):
         self.assertTrue(self.decide(mention).notify)
         self.assertFalse(self.decide(Mention(occupant_id="another-alice")).addressed)
 
-    def test_private_jid_is_not_a_room_identity(self):
-        self.assertFalse(
-            self.decide(Mention(jid=JID.from_string("alice@example.test"))).addressed
+    def test_old_jid_and_noping_api_are_not_supported(self):
+        cases: tuple[dict[str, Any], ...] = (
+            {"jid": self.context.own_jid},
+            {"occupant_id": "alice", "noping": True},
         )
-        self.assertTrue(self.decide(Mention(jid=self.context.occupant_jid)).addressed)
-
-    def test_no_ping_is_distinct_from_addressing(self):
-        decision = self.decide(Mention(occupant_id="stable-alice", noping=True))
-        self.assertTrue(decision.addressed)
-        self.assertFalse(decision.notify)
+        for values in cases:
+            with self.subTest(values=values), self.assertRaises(TypeError):
+                Mention(**values)
 
     def test_active(self):
         self.context = dataclasses.replace(self.context, active=False)
@@ -82,16 +77,13 @@ class MentionsTest(unittest.TestCase):
             ("moderators", None, True),
             ("participants", None, False),
             ("visitors", None, False),
-            ("owner", None, True),
-            ("admin", None, False),
-            ("member", None, False),
+            ("owners", None, True),
+            ("admins", None, False),
+            ("members", None, False),
             ("none", None, False),
             ("hats", "urn:example:reader", True),
             ("hats", "urn:other", False),
             ("space", "xmpp:space@example.test", False),
-            ("server", "xmpp:example.test", True),
-            ("server", "xmpp:other.test", False),
-            ("channel", "xmpp:other-room@example.test", False),
         ):
             with self.subTest(group=group, uri=uri):
                 mention = Mention(group=Namespace.MENTIONS + "#" + group, uri=uri)
@@ -107,36 +99,16 @@ class MentionsTest(unittest.TestCase):
             self.decide(Mention(occupant_id="stable-alice"), groups=False).notify
         )
 
-    def test_permissions_and_original_count(self):
-        data = MentionsData((Mention(occupant_id="stable-alice"),), 9)
-        permissions = MentionPermissions(2, (("individual", "participants"),))
-        self.assertFalse(
-            resolve_mentions(
-                data, self.context, permissions=permissions, sender_role="moderator"
-            ).notify
-        )
-        self.assertFalse(
-            resolve_mentions(
-                MentionsData(data.mentions, 1), self.context, permissions=permissions
-            ).notify
-        )
-
-    def test_unknown_modifier_never_guesses_notification_intent(self):
-        self.assertFalse(
-            self.decide(
-                Mention(
-                    occupant_id="stable-alice", unknown_modifiers=("{urn:custom}quiet",)
-                )
-            ).notify
-        )
+    def test_unknown_group_does_not_notify(self):
+        self.assertFalse(self.decide(Mention(group="urn:example:unknown")).notify)
 
     def test_json_round_trip(self):
         mentions = (
             Mention(
-                jid=JID.from_string("room@example.test/Alice"),
+                occupant_id="stable-alice",
                 begin=0,
                 end=5,
-                noping=True,
+                active=True,
             ),
         )
         self.assertEqual(

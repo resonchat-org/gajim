@@ -22,17 +22,13 @@ from gi.repository import GLib
 from nbxmpp.const import Affiliation
 from nbxmpp.const import InviteType
 from nbxmpp.const import StatusCode
-from nbxmpp.errors import BaseError
 from nbxmpp.errors import StanzaError
 from nbxmpp.modules.dataforms import SimpleDataForm
-from nbxmpp.modules.mentions import MentionPermissions
-from nbxmpp.modules.mentions import parse_permissions
 from nbxmpp.modules.muc.util import MucInfoResult
 from nbxmpp.namespaces import Namespace
 from nbxmpp.protocol import JID
 from nbxmpp.protocol import Message
 from nbxmpp.protocol import Presence
-from nbxmpp.simplexml import Node
 from nbxmpp.structs import AffiliationResult
 from nbxmpp.structs import CommonError
 from nbxmpp.structs import CommonResult
@@ -98,13 +94,6 @@ class MUC(BaseModule):
         BaseModule.__init__(self, con)
 
         self.handlers = [
-            StanzaHandler(
-                name="message",
-                typ="groupchat",
-                ns=Namespace.DATA,
-                callback=self._on_mention_permissions,
-                priority=30,
-            ),
             StanzaHandler(
                 name="presence",
                 callback=self._on_muc_user_presence,
@@ -199,101 +188,6 @@ class MUC(BaseModule):
             list
         )
         self._sent_voice_requests: dict[JID, list[str]] = defaultdict(list)
-        self._mention_permissions: dict[JID, MentionPermissions] = {}
-        self._mention_forms: dict[JID, Node] = {}
-        self._mention_requests: set[JID] = set()
-        self._mention_refresh: set[JID] = set()
-
-    def get_mention_permissions(self, room_jid: JID) -> MentionPermissions | None:
-        permissions = self._mention_permissions.get(room_jid)
-        if permissions is not None:
-            return permissions
-        info = app.storage.cache.get_last_disco_info(room_jid)
-        if info is not None and Namespace.MENTIONS in info.features:
-            # Do not treat a permissions-aware room as unrestricted while loading.
-            return MentionPermissions(0, ())
-        return None
-
-    def request_mention_permissions(self, room_jid: JID) -> None:
-        if room_jid in self._mention_requests:
-            return
-        self._mention_requests.add(room_jid)
-        self._nbxmpp("Mentions").request_permissions(
-            room_jid, callback=self._on_mention_permissions_received, user_data=room_jid
-        )
-
-    def request_mention_config(self, room_jid: JID, **kwargs: Any) -> Any:
-        return self._nbxmpp("Mentions").request_permissions(room_jid, **kwargs)
-
-    def set_mention_config(
-        self, room_jid: JID, form: SimpleDataForm, **kwargs: Any
-    ) -> Any:
-        return self._nbxmpp("Mentions").set_permissions(room_jid, form, **kwargs)
-
-    def _on_mention_permissions_received(self, task: Task) -> None:
-        room_jid = task.get_user_data()
-        self._mention_requests.discard(room_jid)
-        try:
-            result = task.finish()
-            if result.jid != room_jid or result.form is None:
-                return
-            if room_jid in self._mention_refresh:
-                # A broadcast overtook this snapshot; fetch the current policy
-                # instead of replacing a newer update with the older IQ result.
-                self._mention_refresh.discard(room_jid)
-                self._mention_forms.pop(room_jid, None)
-                self._mention_permissions.pop(room_jid, None)
-                self.request_mention_permissions(room_jid)
-                return
-            self._mention_permissions[room_jid] = parse_permissions(result.form)
-            self._mention_forms[room_jid] = Node(node=result.form)
-        except (BaseError, ValueError) as error:
-            self._log.warning(
-                "Unable to load mention permissions for %s: %s", room_jid, error
-            )
-
-    def _on_mention_permissions(
-        self,
-        _client: types.NBXMPPClient,
-        _stanza: Message,
-        properties: MessageProperties,
-    ) -> None:
-        jid = properties.from_
-        if jid is None or not jid.is_bare or jid not in self._mucs:
-            return
-        forms: list[Node] = properties.forms or []
-        for update in forms:
-            if update.getAttr("type") != "result":
-                continue
-            fields = update.getTags("field", namespace=Namespace.DATA)
-            if not any(
-                f.getAttr("var") == "FORM_TYPE"
-                and f.getTagData("value") == Namespace.MENTIONS
-                for f in fields
-            ):
-                continue
-            if jid in self._mention_requests:
-                self._mention_refresh.add(jid)
-            previous = self._mention_forms.get(jid)
-            if previous is None:
-                self.request_mention_permissions(jid)
-                return
-            merged = Node(node=previous)
-            names = [field.getAttr("var") for field in fields]
-            if None in names or len(names) != len(set(names)):
-                return
-            for field in fields:
-                name = field.getAttr("var")
-                assert name is not None
-                for old in merged.getTags("field", attrs={"var": name}):
-                    merged.delChild(old)
-                merged.addChild(node=Node(node=field))
-            try:
-                permissions = parse_permissions(merged)
-            except ValueError:
-                return
-            self._mention_permissions[jid] = permissions
-            self._mention_forms[jid] = merged
 
     def _on_resume_failed(self, _client: types.Client, _signal_name: str) -> None:
         self._reset_presence()
@@ -302,10 +196,6 @@ class MUC(BaseModule):
         self, _client: types.Client, _signal_name: str, state: ClientState
     ) -> None:
         if state.is_disconnected:
-            self._mention_permissions.clear()
-            self._mention_forms.clear()
-            self._mention_requests.clear()
-            self._mention_refresh.clear()
             self._reset_presence()
 
     @property
@@ -1245,8 +1135,6 @@ class MUC(BaseModule):
 
         disco_info = app.storage.cache.get_last_disco_info(muc_data.jid)
         assert disco_info is not None
-        if Namespace.MENTIONS in disco_info.features:
-            self.request_mention_permissions(muc_data.jid)
         if disco_info.has_mam_2:
             self._con.get_module("MAM").request_archive_on_muc_join(muc_data.jid)
 

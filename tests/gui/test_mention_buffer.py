@@ -71,15 +71,14 @@ class MentionBufferTest(unittest.TestCase):
         self.buffer.undo()
         self.assertEqual(self.tracker.get_mentions(), (self.alice,))
 
-    def test_no_ping_and_remove_are_undoable_without_changing_text(self):
+    def test_remove_is_undoable_without_changing_text(self):
         self.buffer.place_cursor(self.buffer.get_iter_at_offset(3))
         self.tracker.change_at_cursor()
-        self.assertTrue(self.tracker.get_mentions()[0].noping)
+        self.assertEqual(self.tracker.get_mentions(), ())
         self.assertTrue(self.tracker.restore_annotation(redo=False))
-        self.assertFalse(self.tracker.get_mentions()[0].noping)
+        self.assertEqual(self.tracker.get_mentions(), (self.alice,))
         self.assertTrue(self.tracker.restore_annotation(redo=True))
-        self.assertTrue(self.tracker.get_mentions()[0].noping)
-        self.tracker.change_at_cursor(remove=True)
+        self.assertEqual(self.tracker.get_mentions(), ())
         self.assertEqual(self.tracker.get_mentions(), ())
         self.assertEqual(self.buffer.get_text(*self.buffer.get_bounds(), True), "Alice")
 
@@ -148,11 +147,11 @@ class MentionBufferTest(unittest.TestCase):
             buffer.end_user_action()
             buffer.place_cursor(buffer.get_iter_at_offset(2))
             tracker.change_at_cursor()
-            self.assertTrue(tracker.get_mentions()[0].noping)
+            self.assertEqual(tracker.get_mentions(), ())
             self.assertTrue(view.activate_action("text.undo", None))
-            self.assertFalse(tracker.get_mentions()[0].noping)
+            self.assertEqual(tracker.get_mentions(), (self.alice,))
             self.assertTrue(view.activate_action("text.redo", None))
-            self.assertTrue(tracker.get_mentions()[0].noping)
+            self.assertEqual(tracker.get_mentions(), ())
             self.assertEqual(buffer.get_text(*buffer.get_bounds(), True), "Alice")
         finally:
             tracker.close()

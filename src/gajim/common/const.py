@@ -848,18 +848,18 @@ SASL_ERRORS = {
 
 COMMON_FEATURES = [
     Namespace.MENTIONS,
+    Namespace.MARKUP,
     *(
         Namespace.MENTIONS + "#" + suffix
         for suffix in (
             "channel",
-            "server",
             "associations",
             "moderators",
             "participants",
             "visitors",
-            "owner",
-            "admin",
-            "member",
+            "owners",
+            "admins",
+            "members",
             "none",
             "hats",
         )

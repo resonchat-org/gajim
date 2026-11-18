@@ -19,7 +19,6 @@ from gi.repository import Gtk
 from gi.repository import GtkSource
 from gi.repository import Pango
 from nbxmpp.namespaces import Namespace
-from nbxmpp.protocol import JID
 from nbxmpp.structs import Mention
 
 from gajim.common import app
@@ -101,7 +100,7 @@ class MessageInputTextView(GtkSource.View, EventHelper):
         self._text_buffer_manager = TextBufferManager(self)
         self._text_buffer_manager.connect("buffer-changed", self._on_buffer_changed)
         mention_actions = Gio.SimpleActionGroup()
-        for name in ("toggle-ping", "remove", "remove-all"):
+        for name in ("remove", "remove-all"):
             action = Gio.SimpleAction.new(name, None)
             action.connect("activate", self._on_mention_action)
             mention_actions.add_action(action)
@@ -236,7 +235,6 @@ class MessageInputTextView(GtkSource.View, EventHelper):
     def _update_extra_menu(self) -> None:
         menu = get_message_input_extra_context_menu()
         mentions = Gio.Menu()
-        mentions.append(_("Toggle Notification for Mention"), "mention.toggle-ping")
         mentions.append(_("Remove Mention, Keep Text"), "mention.remove")
         menu.append_section(_("Mention at Cursor"), mentions)
         menu.append(_("Remove All Mentions, Keep Text"), "mention.remove-all")
@@ -252,7 +250,7 @@ class MessageInputTextView(GtkSource.View, EventHelper):
             if action.get_name() == "remove-all":
                 buffer.remove_all()
             else:
-                buffer.change_at_cursor(remove=action.get_name() == "remove")
+                buffer.change_at_cursor()
 
     def _on_buffer_changed(self, _text_buffer_manager: TextBufferManager) -> None:
         buf = self.get_buffer()
@@ -356,20 +354,13 @@ class MessageInputTextView(GtkSource.View, EventHelper):
         self._text_buffer_manager.get_mention_buffer().set_mentions(mentions)
 
     def _add_mention(self, name: str, occupant_id: str, jid: str, offset: int) -> None:
-        if not occupant_id and not jid:
+        if not occupant_id or not isinstance(self._contact, GroupchatContact):
             return
-        if isinstance(self._contact, GroupchatContact):
-            disco = self._contact.get_disco()
-            if (
-                disco is not None
-                and Namespace.OCCUPANT_ID in disco.features
-                and not occupant_id
-            ):
-                # In XEP-0421 rooms a missing identity is not a JID fallback.
-                return
+        disco = self._contact.get_disco()
+        if disco is None or Namespace.OCCUPANT_ID not in disco.features:
+            return
         mention = Mention(
             occupant_id=occupant_id or None,
-            jid=JID.from_string(jid) if not occupant_id else None,
             begin=offset,
             end=offset + len(name),
         )

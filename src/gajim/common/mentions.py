@@ -6,9 +6,7 @@ from typing import Any
 
 import dataclasses
 from dataclasses import dataclass
-from urllib.parse import unquote
 
-from nbxmpp.modules.mentions import MentionPermissions
 from nbxmpp.namespaces import Namespace
 from nbxmpp.protocol import JID
 from nbxmpp.structs import Mention
@@ -19,9 +17,6 @@ def serialize_mentions(mentions: tuple[Mention, ...]) -> list[dict[str, Any]]:
     result: list[dict[str, Any]] = []
     for mention in mentions:
         values = {f.name: getattr(mention, f.name) for f in dataclasses.fields(mention)}
-        if mention.jid is not None:
-            values["jid"] = str(mention.jid)
-        values["unknown_modifiers"] = list(mention.unknown_modifiers)
         result.append(values)
     return result
 
@@ -31,9 +26,6 @@ def deserialize_mentions(values: list[dict[str, Any]]) -> tuple[Mention, ...]:
     for value in values:
         value = dict(value)
         try:
-            if value.get("jid") is not None:
-                value["jid"] = JID.from_string(value["jid"])
-            value["unknown_modifiers"] = tuple(value.get("unknown_modifiers", ()))
             mentions.append(Mention(**value))
         except (ValueError, TypeError):
             continue
@@ -151,39 +143,26 @@ class MentionDocument:
 
 
 def _is_target(mention: Mention, context: MentionContext) -> bool:
+    if context.room_jid is None:
+        return False
     if mention.occupant_id is not None:
         return (
             context.occupant_id is not None
             and mention.occupant_id == context.occupant_id
         )
-    if mention.jid is not None:
-        if context.room_jid is not None:
-            return context.occupant_jid == mention.jid
-        return context.own_jid.bare_match(mention.jid)
     if mention.group is None or not mention.group.startswith(Namespace.MENTIONS + "#"):
         return False
     group = mention.group.removeprefix(Namespace.MENTIONS + "#")
-    if group == "server":
-        return mention.uri == "xmpp:" + context.own_jid.domain
-    if mention.uri is not None and group != "hats":
-        if not mention.uri.startswith("xmpp:") or context.room_jid is None:
-            return False
-        try:
-            room = JID.from_string(unquote(mention.uri[5:]))
-        except ValueError:
-            return False
-        if room != context.room_jid:
-            return False
-    if context.room_jid is None:
-        return False
     if group == "channel":
         return True
     if group == "hats":
         return mention.uri in context.hats
     if group in {"moderators", "participants", "visitors"}:
         return context.role == group[:-1]
-    if group in {"owner", "admin", "member", "none"}:
-        return context.affiliation == group
+    if group in {"owners", "admins", "members"}:
+        return context.affiliation == group[:-1]
+    if group == "none":
+        return context.affiliation == "none"
     return False
 
 
@@ -192,23 +171,16 @@ def resolve_mentions(
     context: MentionContext,
     *,
     groups: bool = True,
-    permissions: MentionPermissions | None = None,
-    sender_role: str | None = None,
 ) -> MentionDecision:
     addressed = notify = False
     for mention in data.mentions:
-        if mention.unknown_modifiers or not _is_target(mention, context):
+        if not _is_target(mention, context):
             continue
         addressed = True
-        if mention.noping or (mention.active and not context.active):
+        if mention.active and not context.active:
             continue
         if mention.group is not None and not groups:
             continue
-        if permissions is not None:
-            if sender_role is None or not permissions.allows(
-                mention, sender_role, data.count
-            ):
-                continue
         notify = True
     return MentionDecision(addressed, notify)
 

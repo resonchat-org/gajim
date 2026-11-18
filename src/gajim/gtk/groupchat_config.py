@@ -9,9 +9,7 @@ from typing import Any
 import logging
 
 from gi.repository import Gtk
-from nbxmpp.errors import BaseError
-from nbxmpp.modules.mentions import parse_permissions
-from nbxmpp.namespaces import Namespace
+from nbxmpp.errors import StanzaError
 from nbxmpp.task import Task
 
 from gajim.common import app
@@ -28,15 +26,12 @@ log = logging.getLogger("gajim.gtk.groupchat_config")
 
 
 class GroupchatConfig(Gtk.Box, SignalManager):
-    def __init__(
-        self, client: Client, contact: GroupchatContact, *, mentions: bool = False
-    ) -> None:
+    def __init__(self, client: Client, contact: GroupchatContact) -> None:
         Gtk.Box.__init__(self)
         SignalManager.__init__(self)
 
         self._contact = contact
         self._client = client
-        self._mentions = mentions
         self._data_form_widget: DataFormWidget | None = None
         self_contact = self._contact.get_self()
         assert self_contact is not None
@@ -55,20 +50,9 @@ class GroupchatConfig(Gtk.Box, SignalManager):
 
         if self._own_affiliation.is_owner:
             self._ui.stack.set_visible_child_name("loading")
-            module = self._client.get_module("MUC")
-            request = (
-                module.request_mention_config if mentions else module.request_config
+            self._client.get_module("MUC").request_config(
+                self._contact.jid, callback=self._on_config_received
             )
-            request(self._contact.jid, callback=self._on_config_received)
-            disco = contact.get_disco()
-            if (
-                not mentions
-                and disco is not None
-                and Namespace.MENTIONS in disco.features
-            ):
-                section = Gtk.Expander(label=_("Explicit Mention Permissions"))
-                section.set_child(GroupchatConfig(client, contact, mentions=True))
-                self._ui.config_box.append(section)
         else:
             self._ui.error_label.set_text(
                 _("You need Owner permission to change the configuration")
@@ -97,17 +81,12 @@ class GroupchatConfig(Gtk.Box, SignalManager):
         if not self._data_form_widget.was_modified():
             self._apply_button.set_button_state(False)
         else:
-            if self._mentions and is_valid:
-                try:
-                    parse_permissions(self._data_form_widget.get_submit_form())
-                except ValueError:
-                    is_valid = False
             self._apply_button.set_button_state(is_valid)
 
     def _on_config_received(self, task: Task) -> None:
         try:
             result = task.finish()
-        except BaseError as error:
+        except StanzaError as error:
             self._ui.error_label.set_text(str(error))
             self._ui.error_image.set_from_icon_name("lucide-circle-x-symbolic")
             self._ui.stack.set_visible_child_name("error")
@@ -119,18 +98,12 @@ class GroupchatConfig(Gtk.Box, SignalManager):
     def _on_apply(self, button: Gtk.Button) -> None:
         assert self._data_form_widget is not None
         form = self._data_form_widget.get_submit_form()
-        if self._mentions:
-            try:
-                parse_permissions(form)
-            except ValueError as error:
-                self._apply_button.set_error(str(error))
-                return
 
         self._data_form_widget.set_sensitive(False)
 
-        module = self._client.get_module("MUC")
-        submit = module.set_mention_config if self._mentions else module.set_config
-        submit(self._contact.jid, form, callback=self._on_finished)
+        self._client.get_module("MUC").set_config(
+            self._contact.jid, form, callback=self._on_finished
+        )
 
     def _on_finished(self, task: Task) -> None:
         assert self._data_form_widget is not None
@@ -139,12 +112,8 @@ class GroupchatConfig(Gtk.Box, SignalManager):
 
         try:
             task.finish()
-        except BaseError as error:
+        except StanzaError as error:
             self._apply_button.set_error(str(error))
             return
 
         self._apply_button.set_success()
-        if self._mentions:
-            self._client.get_module("MUC").request_mention_permissions(
-                self._contact.jid
-            )

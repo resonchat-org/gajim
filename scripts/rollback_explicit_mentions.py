@@ -28,7 +28,6 @@ TARGET_VERSION = 20
 MENTION_COLUMNS = {
     "pk": "INTEGER",
     "fk_message_pk": "INTEGER",
-    "jid": "TEXT",
     "occupant_id": "TEXT",
     "group": "TEXT",
     "uri": "TEXT",
@@ -36,8 +35,6 @@ MENTION_COLUMNS = {
     "end": "INTEGER",
     "language": "TEXT",
     "active": "BOOLEAN",
-    "noping": "BOOLEAN",
-    "unknown_modifiers": "JSON",
 }
 
 

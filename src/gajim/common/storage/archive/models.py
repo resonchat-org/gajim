@@ -245,7 +245,6 @@ class Mention(MappedAsDataclass, Base, UtilMixin, kw_only=True):
     fk_message_pk: Mapped[int] = mapped_column(
         ForeignKey("message.pk", ondelete="CASCADE"), init=False
     )
-    jid: Mapped[JID | None] = mapped_column(JIDType, default=None)
     occupant_id: Mapped[str | None] = mapped_column(default=None)
     group: Mapped[str | None] = mapped_column(default=None)
     uri: Mapped[str | None] = mapped_column(default=None)
@@ -253,20 +252,16 @@ class Mention(MappedAsDataclass, Base, UtilMixin, kw_only=True):
     end: Mapped[int | None] = mapped_column(default=None)
     language: Mapped[str | None] = mapped_column(default=None)
     active: Mapped[bool] = mapped_column(default=False)
-    noping: Mapped[bool] = mapped_column(default=False)
-    unknown_modifiers: Mapped[list[str]] = mapped_column(sa.JSON, default_factory=list)
 
     @classmethod
     def from_nbxmpp(cls, mention: MentionData) -> Mention:
         values = {f.name: getattr(mention, f.name) for f in dataclasses.fields(mention)}
-        values["unknown_modifiers"] = list(mention.unknown_modifiers)
         return cls(**values)
 
     def to_nbxmpp(self) -> MentionData:
         values = {
             f.name: getattr(self, f.name) for f in dataclasses.fields(MentionData)
         }
-        values["unknown_modifiers"] = tuple(self.unknown_modifiers)
         return MentionData(**values)
 
 

@@ -179,15 +179,10 @@ def message_has_mention(message: Message, contact: GroupchatContact) -> bool:
         hats=frozenset(h.uri for h in hats),
         active=client.status in {"online", "chat"},
     )
-    sender = (
-        contact.get_resource(message.resource) if message.resource is not None else None
-    )
     return resolve_mentions(
         data,
         context,
         groups=contact.settings.get("mention_groups"),
-        permissions=client.get_module("MUC").get_mention_permissions(contact.jid),
-        sender_role=sender.role.value if sender is not None else None,
     ).notify
 
 

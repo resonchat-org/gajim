@@ -53,8 +53,8 @@ class MentionsRollbackTest(unittest.TestCase):
                 INSERT INTO message(pk, fk_account_pk, fk_remote_pk, type,
                                     direction, timestamp, state, id, text, correction_id)
                     VALUES(2, 1, 1, 3, 1, 43, 1, 'correction', 'Hello again', 'original');
-                INSERT INTO mention(fk_message_pk, occupant_id, active, noping, unknown_modifiers)
-                    VALUES(1, 'alice', 0, 1, '[]');
+                INSERT INTO mention(fk_message_pk, occupant_id, active)
+                    VALUES(1, 'alice', 1);
             """)
             connection.execute(
                 "INSERT INTO contact(pk, fk_account_pk, fk_remote_pk, timestamp, draft) VALUES(1, 1, 1, 42, ?)",
@@ -215,7 +215,7 @@ class MentionsRollbackTest(unittest.TestCase):
     def test_unknown_schema_extensions_are_not_dropped(self):
         statements = [
             "ALTER TABLE mention ADD COLUMN future TEXT",
-            "CREATE INDEX extra_mention_index ON mention(jid)",
+            "CREATE INDEX extra_mention_index ON mention(occupant_id)",
             "CREATE VIEW mention_view AS SELECT mention_count FROM message",
             "CREATE TABLE extension(ref INTEGER REFERENCES mention(pk))",
         ]

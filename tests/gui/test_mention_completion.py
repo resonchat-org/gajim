@@ -7,7 +7,6 @@ from unittest.mock import Mock
 from unittest.mock import patch
 
 from nbxmpp.const import Role
-from nbxmpp.modules.mentions import MentionPermissions
 from nbxmpp.namespaces import Namespace
 from nbxmpp.protocol import JID
 
@@ -25,7 +24,6 @@ class MentionCompletionTest(unittest.TestCase):
     def setUp(self) -> None:
         self.enterContext(patch.object(app, "storage", app.Storage()))
         self.client = Mock()
-        self.client.get_module.return_value.get_mention_permissions.return_value = None
         self.client.jid = JID.from_string("alice@example.test")
         self.window = Mock()
         self.window.get_scale_factor.return_value = 1
@@ -193,12 +191,10 @@ class MentionCompletionTest(unittest.TestCase):
         assert item is not None
         self.assertEqual(item.occupant_id, "stable-alice")
 
-    def test_changed_permissions_invalidate_suggestions(self) -> None:
+    def test_group_suggestions_do_not_use_legacy_permission_forms(self) -> None:
         self.assertTrue(self.provider.populate("@everyone", self.contact))
-        self.client.get_module.return_value.get_mention_permissions.return_value = (
-            MentionPermissions(0, ())
-        )
-        self.assertFalse(self.provider.populate("@everyone", self.contact))
+        self.assertTrue(self.provider.populate("@everyone", self.contact))
+        self.client.get_module.assert_not_called()
 
     def test_semi_anonymous_room_does_not_offer_server_mention(self) -> None:
         self.assertFalse(self.provider.populate("@server", self.contact))
@@ -211,3 +207,21 @@ class MentionCompletionTest(unittest.TestCase):
             view, "Alice", "", "room@example.test/Alice", 0
         )
         view.set_mentions.assert_not_called()
+
+    def test_plain_room_jid_never_creates_a_new_format_mention(self) -> None:
+        view = Mock(spec=MessageInputTextView)
+        view._contact = self.contact
+        view.get_mentions.return_value = ()
+        self.contact.get_disco.return_value.features = set()
+        MessageInputTextView._add_mention(  # pyright: ignore[reportPrivateUsage]
+            view, "Alice", "stable-alice", "room@example.test/Alice", 0
+        )
+        view.set_mentions.assert_not_called()
+
+    def test_completion_uses_plural_affiliation_type(self) -> None:
+        items = self._items("@owners")
+        self.assertEqual(items[0].group, Namespace.MENTIONS + "#owners")
+
+    def test_server_mention_is_absent_also_in_nonanonymous_rooms(self) -> None:
+        self.contact.get_disco.return_value.muc_is_nonanonymous = True
+        self.assertFalse(self.provider.populate("@server", self.contact))

@@ -55,7 +55,7 @@ class MentionsArchiveTest(unittest.TestCase):
         )
 
     def test_round_trip_and_wire_count(self):
-        original = MentionData(occupant_id="alice", begin=6, end=11, noping=True)
+        original = MentionData(occupant_id="alice", begin=6, end=11, active=True)
         message = self.message()
         message.mention_count = 3
         message.mentions = [mod.Mention.from_nbxmpp(original)]
@@ -132,7 +132,7 @@ class MentionsArchiveTest(unittest.TestCase):
             archive.init()
             message = self.message()
             message.mention_count = 1
-            message.mentions = [mod.Mention(occupant_id="alice", noping=True)]
+            message.mentions = [mod.Mention(occupant_id="alice", active=True)]
             pk = archive.insert_object(message)
             archive.shutdown()
             reopened = MessageArchiveStorage(path=path)
@@ -143,7 +143,7 @@ class MentionsArchiveTest(unittest.TestCase):
                 data = loaded.get_mentions()
                 assert data is not None
                 self.assertEqual(
-                    data.mentions, (MentionData(occupant_id="alice", noping=True),)
+                    data.mentions, (MentionData(occupant_id="alice", active=True),)
                 )
             finally:
                 reopened.shutdown()

@@ -915,6 +915,12 @@ class ChatStack(Gtk.Stack, EventHelper, SignalManager):
         assert contact is not None
 
         mentions = self._message_action_box.get_mentions()
+        if mentions and not isinstance(contact, GroupchatContact):
+            InformationAlertDialog(
+                _("Mention Not Supported"),
+                _("Intentional mentions require a group chat with occupant IDs."),
+            )
+            return False
         if len(mentions) > MAX_MENTIONS:
             InformationAlertDialog(
                 _("Too Many Mentions"),
@@ -923,6 +929,7 @@ class ChatStack(Gtk.Stack, EventHelper, SignalManager):
             return False
         if (
             mentions
+            and isinstance(contact, GroupchatContact)
             and contact.settings.get("encryption") == "OMEMO"
             and not contact.settings.get("send_omemo_mentions")
         ):
@@ -963,23 +970,6 @@ class ChatStack(Gtk.Stack, EventHelper, SignalManager):
         client = app.get_client(contact.account)
 
         encryption = contact.settings.get("encryption")
-        if mentions and isinstance(contact, GroupchatContact):
-            permissions = client.get_module("MUC").get_mention_permissions(contact.jid)
-            own = contact.get_self()
-            if permissions is not None and (
-                own is None
-                or any(
-                    not permissions.allows(mention, own.role.value, len(mentions))
-                    for mention in mentions
-                )
-            ):
-                InformationAlertDialog(
-                    _("Mention Not Allowed"),
-                    _(
-                        "The room's mention permissions do not allow these mentions. Remove them or wait until the permissions have loaded."
-                    ),
-                )
-                return False
         if mentions and encryption not in {"", "OMEMO", "OpenPGP"}:
             InformationAlertDialog(
                 _("Explicit Mentions"),

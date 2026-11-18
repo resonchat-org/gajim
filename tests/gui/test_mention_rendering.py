@@ -7,7 +7,6 @@ from unittest.mock import Mock
 
 from gi.repository import Gtk
 from nbxmpp.namespaces import Namespace
-from nbxmpp.protocol import JID
 from nbxmpp.structs import Mention
 
 from gajim.common import app
@@ -68,7 +67,7 @@ class MentionRenderingTest(unittest.TestCase):
 
     def test_hidden_targets_remain_inspectable(self) -> None:
         button = MentionsButton(
-            (Mention(occupant_id="alice", noping=True),), "hello", Mock()
+            (Mention(occupant_id="alice", active=True),), "hello", Mock()
         )
         popover = button.get_popover()
         assert popover is not None
@@ -89,9 +88,9 @@ class MentionRenderingTest(unittest.TestCase):
             ("moderators", "Moderators"),
             ("participants", "Participants"),
             ("visitors", "Visitors"),
-            ("owner", "Owners"),
-            ("admin", "Administrators"),
-            ("member", "Members"),
+            ("owners", "Owners"),
+            ("admins", "Administrators"),
+            ("members", "Members"),
             ("none", "Unaffiliated Participants"),
         ):
             with self.subTest(group=group):
@@ -115,12 +114,6 @@ class MentionRenderingTest(unittest.TestCase):
 
     def test_group_scope_is_visible_and_preserved_in_tooltip(self) -> None:
         for group, uri, expected in (
-            (
-                "channel",
-                "xmpp:other@conference.example.test",
-                "Everyone in the Group Chat (other@conference.example.test)",
-            ),
-            ("server", "xmpp:example.test", "Users on Server (example.test)"),
             (
                 "hats",
                 "https://example.test/hats/support",
@@ -154,23 +147,17 @@ class MentionRenderingTest(unittest.TestCase):
             Mention(
                 group=target,
                 active=True,
-                noping=True,
-                unknown_modifiers=("{urn:example:modifiers}future",),
             )
         )
         self.assertEqual(
             label.get_text(),
-            "Active Participants (Without Notification, Unsupported Modifier)",
+            "Active Participants",
         )
         self.assertEqual(label.get_tooltip_text(), target)
 
-    def test_individual_range_and_jid_keep_identity_tooltips(self) -> None:
+    def test_individual_range_keeps_identity_tooltip(self) -> None:
         for mention, target in (
             (Mention(occupant_id="stable-alice", begin=0, end=5), "stable-alice"),
-            (
-                Mention(jid=JID.from_string("alice@example.test"), begin=0, end=5),
-                "alice@example.test",
-            ),
         ):
             with self.subTest(target=target):
                 label = self._target_label(mention, "Alice")

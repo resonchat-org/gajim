@@ -18,7 +18,6 @@ class NickCompletionTest(unittest.TestCase):
         app.window = MagicMock()
         app.window.get_scale_factor = MagicMock(return_value=1)
         app.get_client = MagicMock()
-        app.get_client.return_value.get_module.return_value.get_mention_permissions.return_value = None
         app.storage.archive = MagicMock()
         app.storage.archive.get_recent_muc_nicks = MagicMock(
             return_value=["Harry", "Joe", "Bhuga"]

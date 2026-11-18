@@ -2,7 +2,6 @@
 #
 # SPDX-License-Identifier: GPL-3.0-only
 
-import dataclasses
 import weakref
 from collections.abc import Callable
 
@@ -33,12 +32,10 @@ def _get_group_label(mention: Mention) -> str:
         )
     if group in {"moderators", "participants", "visitors"}:
         return get_uf_role(group[:-1], plural=True)
-    if group in {"owner", "admin", "member"}:
-        return get_uf_affiliation(group, plural=True)
+    if group in {"owners", "admins", "members"}:
+        return get_uf_affiliation(group[:-1], plural=True)
     if group == "none":
         return _("Unaffiliated Participants")
-    if group == "server":
-        return _("Users on Server")
     if group == "hats":
         return _("Participants with Hat")
     return _("Unknown Group")
@@ -65,11 +62,7 @@ class MentionsButton(Gtk.MenuButton):
             margin_end=12,
         )
         for mention in mentions:
-            target = (
-                str(mention.jid)
-                if mention.jid is not None
-                else (mention.occupant_id or mention.group or "")
-            )
+            target = mention.occupant_id or mention.group or ""
             label = target
             if mention.group is not None:
                 # Sender-chosen text must not disguise a group's actual audience.
@@ -87,12 +80,8 @@ class MentionsButton(Gtk.MenuButton):
                 if participant is not None:
                     label = participant.name
             modifiers: list[str] = []
-            if mention.noping:
-                modifiers.append(_("Without Notification"))
             if mention.active and mention.group != Namespace.MENTIONS + "#channel":
                 modifiers.append(_("Active Participants Only"))
-            if mention.unknown_modifiers:
-                modifiers.append(_("Unsupported Modifier"))
             if modifiers:
                 label += " (" + ", ".join(modifiers) + ")"
             content.append(
@@ -150,7 +139,7 @@ class MentionBuffer:
             self._document.annotate(())
             self._paint()
 
-    def change_at_cursor(self, *, remove: bool = False) -> None:
+    def change_at_cursor(self) -> None:
         offset = self._buffer.get_iter_at_mark(self._buffer.get_insert()).get_offset()
         mentions: list[Mention] = []
         for mention in self.get_mentions():
@@ -159,10 +148,7 @@ class MentionBuffer:
                 and mention.end is not None
                 and mention.begin <= offset <= mention.end
             ):
-                if not remove:
-                    mentions.append(
-                        dataclasses.replace(mention, noping=not mention.noping)
-                    )
+                continue
             else:
                 mentions.append(mention)
         if tuple(mentions) != self.get_mentions():

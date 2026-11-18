@@ -360,7 +360,6 @@ AllGroupChatSettingsT = str | int | bool
 
 
 BoolContactSettings = Literal[
-    "send_omemo_mentions",
     "send_marker",
     "enable_link_preview",
 ]
@@ -436,7 +435,6 @@ ACCOUNT_SETTINGS = {
         "openpgp_backup_secret_key": True,
     },
     "contact": {
-        "send_omemo_mentions": False,
         "enable_link_preview": HAS_APP_DEFAULT,
         "encryption": HAS_ACCOUNT_DEFAULT,
         "mute_until": "",

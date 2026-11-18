@@ -11,7 +11,6 @@ from unittest.mock import patch
 from gi.repository import Gtk
 from nbxmpp.const import Role
 from nbxmpp.modules.mentions import MAX_MENTIONS
-from nbxmpp.modules.mentions import MentionPermissions
 from nbxmpp.protocol import JID
 from nbxmpp.structs import Mention
 
@@ -42,7 +41,6 @@ class MentionConsentTest(unittest.TestCase):
         self.enterContext(patch.object(app, "account_is_connected", return_value=True))
         self.client = Mock()
         self.muc = Mock()
-        self.muc.get_mention_permissions.return_value = None
         self.omemo = Mock()
         self.omemo.check_send_preconditions.return_value = True
         contacts = Mock()
@@ -161,13 +159,12 @@ class MentionConsentTest(unittest.TestCase):
         self.client.send_message.assert_not_called()
         self.box.reset_state_after_send.assert_not_called()
 
-    def test_retry_still_obeys_room_permissions(self) -> None:
+    def test_retry_no_longer_requests_legacy_permission_forms(self) -> None:
         dialog = self.ask()
-        self.muc.get_mention_permissions.return_value = MentionPermissions(0, ())
         dialog.emit("response", "yes")
-        self.client.send_message.assert_not_called()
-        self.box.reset_state_after_send.assert_not_called()
-        self.information.assert_called_once()
+        self.client.send_message.assert_called_once()
+        self.muc.assert_not_called()
+        self.assertEqual(self.muc.mock_calls, [])
 
     def test_changed_conversation_does_not_send(self) -> None:
         dialog = self.ask()
@@ -228,7 +225,7 @@ class MentionConsentTest(unittest.TestCase):
         row.switch.set_active(False)
         self.assertFalse(self.contact.settings.get("send_omemo_mentions"))
 
-    def test_contact_setting_is_available_and_scoped(self) -> None:
+    def test_one_to_one_chat_cannot_send_mentions_or_request_consent(self) -> None:
         contact = Mock(spec=BareContact)
         contact.account = "test"
         contact.jid = JID.from_string("alice@example.test")
@@ -238,14 +235,13 @@ class MentionConsentTest(unittest.TestCase):
         contact.settings.set("encryption", "OMEMO")
         self.contact = contact
         self.stack._current_contact = contact
-        self.ask().emit("response", "yes")
+        self.stack._on_send_message()
         group = ContactSettings("test", contact.jid)
-        row = group.get_setting("send_omemo_mentions")
-        assert isinstance(row, SwitchSetting)
-        self.assertTrue(row.switch.get_active())
-        row.switch.set_active(False)
-        self.assertFalse(contact.settings.get("send_omemo_mentions"))
-        self.client.send_message.assert_called_once()
+        with self.assertRaises(KeyError):
+            group.get_setting("send_omemo_mentions")
+        self.assertEqual(self.dialogs, [])
+        self.information.assert_called_once()
+        self.client.send_message.assert_not_called()
 
 
 if __name__ == "__main__":

@@ -13,6 +13,7 @@ from nbxmpp.protocol import Message
 from nbxmpp.structs import Mention
 from nbxmpp.structs import OMEMOMessage
 
+from gajim.common.modules.contacts import GroupchatContact
 from gajim.common.modules.message import build_message_stanza
 from gajim.common.modules.omemo import ALLOWED_TAGS
 from gajim.common.modules.omemo import OMEMO
@@ -22,13 +23,14 @@ from gajim.common.structs import ReplyData
 
 class MentionMessagesTest(unittest.TestCase):
     def setUp(self) -> None:
-        self.contact = Mock()
+        self.contact = Mock(spec=GroupchatContact)
+        self.contact.settings = Mock()
         self.contact.jid = JID.from_string("room@example.test")
         self.contact.type_string = "groupchat"
         self.own_jid = JID.from_string("alice@example.test/device")
         self.mentions = (
             Mention(occupant_id="alice", begin=0, end=5),
-            Mention(occupant_id="bob", begin=6, end=9, noping=True),
+            Mention(occupant_id="bob", begin=6, end=9, active=True),
         )
 
     def message(
@@ -80,4 +82,28 @@ class MentionMessagesTest(unittest.TestCase):
     def test_omemo_guard_refuses_metadata_without_consent(self) -> None:
         self.contact.settings.get.return_value = False
         with self.assertRaisesRegex(ValueError, "consent"):
+            OMEMO.encrypt_message(Mock(), self.message())
+
+    def test_outgoing_wire_uses_markup_spans_only(self) -> None:
+        stanza = build_message_stanza(self.message(), self.own_jid)
+        self.assertEqual(stanza.getTags("mention", namespace=Namespace.MENTIONS), [])
+        markup = stanza.getTag("markup", namespace=Namespace.MARKUP)
+        assert markup is not None
+        first = markup.getTags("span", namespace=Namespace.MARKUP)[0]
+        self.assertEqual(first.getAttr("start"), "0")
+        self.assertEqual(first.getAttr("end"), "5")
+        node = first.getTag("mention", namespace=Namespace.MENTIONS)
+        assert node is not None
+        self.assertEqual(node.getAttr("type"), Namespace.MENTIONS + "#occupant")
+        self.assertEqual(node.getAttr("target"), "alice")
+
+    def test_one_to_one_omemo_path_rejects_mentions_before_reading_consent(
+        self,
+    ) -> None:
+        from gajim.common.modules.contacts import BareContact
+
+        self.contact = Mock(spec=BareContact)
+        self.contact.jid = JID.from_string("bob@example.test")
+        self.contact.type_string = "chat"
+        with self.assertRaisesRegex(ValueError, "group chat"):
             OMEMO.encrypt_message(Mock(), self.message())

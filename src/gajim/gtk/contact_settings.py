@@ -31,17 +31,6 @@ class ContactSettings(GajimPreferencesGroup):
 
         settings: list[Setting] = [
             Setting(
-                SettingKind.SWITCH,
-                _("Send Explicit Mentions with OMEMO"),
-                SettingType.CONTACT,
-                "send_omemo_mentions",
-                name="send_omemo_mentions",
-                desc=_(
-                    "The message stays encrypted, but mentioned identities are "
-                    "visible outside the encrypted message body"
-                ),
-            ),
-            Setting(
                 SettingKind.DROPDOWN,
                 _("Send Chat State"),
                 SettingType.CONTACT,
