@@ -1110,6 +1110,16 @@ class MUC(BaseModule):
             room.notify("room-subject", muc_subject)
 
         if muc_data.state == MUCJoinedState.JOINING:
+            if not app.account_is_connected(self._account):
+                # The connection can be lost while the room is joined, e.g.
+                # when Gajim is quit or the network goes away. The follow-up
+                # requests can't be sent then, and the room is joined again
+                # after reconnecting.
+                self._log.info(
+                    "Account not connected, skip join completion: %s", room_jid
+                )
+                raise nbxmpp.NodeProcessed
+
             self._room_join_complete(muc_data)
             self._request_affiliation_list(muc_data.jid)
             room.notify("room-joined")
