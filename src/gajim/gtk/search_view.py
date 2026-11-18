@@ -39,7 +39,9 @@ from gajim.gtk.builder import get_builder
 from gajim.gtk.conversation.message_widget import MessageWidget
 from gajim.gtk.dropdown import GajimDropDown
 from gajim.gtk.util.classes import SignalManager
+from gajim.gtk.util.misc import check_finalize
 from gajim.gtk.util.misc import convert_py_to_glib_datetime
+from gajim.gtk.util.misc import iterate_listbox_children
 
 log = logging.getLogger("gajim.gtk.search_view")
 
@@ -57,6 +59,12 @@ class SearchView(Gtk.Box, SignalManager, EventHelper):
 
     __gsignals__ = {
         "hide-search": (GObject.SignalFlags.RUN_FIRST, None, ()),
+        "message-activated": (
+            GObject.SignalFlags.RUN_LAST,
+            None,
+            (str, GObject.TYPE_PYOBJECT),
+        ),
+        "pop-out": (GObject.SignalFlags.RUN_FIRST, None, ()),
     }
 
     def __init__(self) -> None:
@@ -109,6 +117,7 @@ class SearchView(Gtk.Box, SignalManager, EventHelper):
         self._connect(self._ui.next_day_button, "clicked", self._on_next_date_selected)
         self._connect(self._ui.last_day_button, "clicked", self._on_last_date_selected)
         self._connect(self._ui.close_button, "clicked", self._on_hide_clicked)
+        self._connect(self._ui.pop_out_button, "clicked", self._on_pop_out_clicked)
         self._connect(self._ui.search_button, "clicked", self._on_search_button_clicked)
         self._connect(self._ui.search_entry, "changed", self._on_search_entry_changed)
         self._connect(self._ui.search_entry, "activate", self._on_search)
@@ -121,8 +130,13 @@ class SearchView(Gtk.Box, SignalManager, EventHelper):
     def run_destroy(self) -> None:
         self._disconnect_all()
         self.unregister_events()
+        self._remove_results()
         self._search_filters.run_destroy()
         app.check_finalize(self)
+
+    def set_popped_out(self, popped_out: bool) -> None:
+        self._ui.pop_out_button.set_visible(not popped_out)
+        self._ui.close_button.set_visible(not popped_out)
 
     def _on_account_state(self, _event: Any) -> None:
         self._clear()
@@ -143,6 +157,9 @@ class SearchView(Gtk.Box, SignalManager, EventHelper):
         self.emit("hide-search")
         self._clear()
 
+    def _on_pop_out_clicked(self, _button: Gtk.Button) -> None:
+        self.emit("pop-out")
+
     def _clear(self) -> None:
         self._last_search_string = ""
         self._ui.search_entry.set_text("")
@@ -151,11 +168,17 @@ class SearchView(Gtk.Box, SignalManager, EventHelper):
         self._search_filters.unhighlight_from_entry()
         self._clear_results()
 
-    def _clear_results(self) -> None:
-        # Unset the header_func to reduce load when clearing
+    def _remove_results(self) -> None:
+        self._results_iterator = None
         self._ui.results_listbox.set_header_func(None)
 
+        for row in iterate_listbox_children(self._ui.results_listbox):
+            assert isinstance(row, ResultRow)
+            row.run_destroy()
         self._ui.results_listbox.remove_all()
+
+    def _clear_results(self) -> None:
+        self._remove_results()
         # Set placeholder again, otherwise it won't be shown
         self._ui.results_listbox.set_placeholder(self._ui.status_page)
 
@@ -340,7 +363,7 @@ class SearchView(Gtk.Box, SignalManager, EventHelper):
     def _on_edge_reached(
         self, _scrolledwin: Gtk.ScrolledWindow, pos: Gtk.PositionType
     ) -> None:
-        if pos != Gtk.PositionType.BOTTOM:
+        if pos != Gtk.PositionType.BOTTOM or self._results_iterator is None:
             return
 
         self._add_results()
@@ -446,7 +469,7 @@ class SearchView(Gtk.Box, SignalManager, EventHelper):
 
     def _on_row_activated(self, _listbox: Gtk.ListBox, row: ResultRow) -> None:
         search_all = self._ui.search_checkbutton.get_active()
-        app.window.scroll_to_message(row.account, row.message)
+        self.emit("message-activated", row.account, row.message)
         self._ui.search_checkbutton.set_active(search_all)
 
     def set_focus(self) -> None:
@@ -546,9 +569,8 @@ class ResultRow(Gtk.ListBoxRow):
 
         GLib.timeout_add(100, self.remove_css_class, "opacity-0")
 
-    def do_unroot(self) -> None:
-        Gtk.ListBoxRow.do_unroot(self)
-        app.check_finalize(self)
+    def run_destroy(self) -> None:
+        check_finalize(self)
 
     def _get_client(self, account_jid: str) -> Client:
         for client in app.get_clients():

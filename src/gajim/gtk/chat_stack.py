@@ -199,6 +199,17 @@ class ChatStack(Gtk.Stack, EventHelper, SignalManager):
         assert self._search_view is not None
         return self._search_view
 
+    def undock_search(self) -> SearchView:
+        search_view = self.get_search_view()
+        self._search_page.remove(search_view)
+        search_view.set_popped_out(True)
+        return search_view
+
+    def dock_search(self) -> None:
+        search_view = self.get_search_view()
+        search_view.set_popped_out(False)
+        self._search_page.append(search_view)
+
     def get_layout_context(self) -> Context:
         return Context(
             has_chat=self._content_page != "empty",
