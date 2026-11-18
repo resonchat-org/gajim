@@ -282,9 +282,17 @@ class GajimApplication(Adw.Application, CoreApplication):
         self._shortcut_manager.install_shortcuts(window, ["app"])
 
     def start_shutdown(self) -> None:
+        if self._shutdown_started:
+            return
+
+        self._shutdown_started = True
         app.window.start_shutdown()
         app.app.systray.shutdown()
         CoreApplication._start_shutdown(self)
+
+    def _finish_shutdown(self) -> None:
+        app.window.get_chat_stack().run_destroy()
+        super()._finish_shutdown()
 
     def _shutdown_complete(self) -> None:
         CoreApplication._shutdown_complete(self)
