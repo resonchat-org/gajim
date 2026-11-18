@@ -21,6 +21,8 @@ from gi.repository import Gtk
 from gajim.common import app
 from gajim.common.i18n import _
 
+from gajim.gtk.search_window import SearchWindow
+
 if TYPE_CHECKING:
     from gajim.gtk.chat_stack import ChatStack
     from gajim.gtk.main_stack import MainStack
@@ -232,6 +234,7 @@ class MainWindowLayout:
         self._chat_page = main_stack.get_chat_page()
         self._chat_stack = self._chat_page.get_chat_stack()
         self._roster_paned = self._chat_stack.get_chat_control().get_roster_paned()
+        self._search_window: SearchWindow | None = None
 
         self._policies: dict[Band, BandPolicy] = {
             Band.DOUBLE: LayoutWide(),
@@ -276,6 +279,7 @@ class MainWindowLayout:
         self._chat_stack.connect("content-changed", self._on_content_changed)
         search_view = self._chat_stack.get_search_view()
         search_view.connect("hide-search", self._on_hide_search)
+        search_view.connect("pop-out", self._on_pop_out_search)
 
         for signal in ("notify::position", "notify::max-position"):
             self._chat_page.connect(signal, self._on_chat_list_paned)
@@ -336,15 +340,21 @@ class MainWindowLayout:
         app.settings.set("hide_groupchat_occupants_list", not self._intent.roster)
 
     def show_search(self) -> None:
+        if self._search_window is not None:
+            self._search_window.present()
+            return
         search_view = self._chat_stack.get_search_view()
         contact = self._chat_stack.get_chat_control().get_contact()
         if contact is not None:
             search_view.set_context(contact.account, contact.jid)
 
+        self._show_docked_search()
+        search_view.set_focus()
+
+    def _show_docked_search(self) -> None:
         self._set(
             search=True, single_column=SingleColumn.CHAT_STACK, roster_cover=False
         )
-        search_view.set_focus()
 
     def hide_search(self) -> bool:
         if not self._intent.search:
@@ -363,6 +373,9 @@ class MainWindowLayout:
 
     def is_roster_open(self) -> bool:
         return self._shown.roster != RosterMode.HIDDEN
+
+    def is_search_popped_out(self) -> bool:
+        return self._search_window is not None
 
     def _on_focus_mode_changed(
         self, action: Gio.SimpleAction, _pspec: GObject.ParamSpec
@@ -423,6 +436,17 @@ class MainWindowLayout:
 
     def _on_hide_search(self, *_args: object) -> None:
         self.hide_search()
+
+    def _on_pop_out_search(self, *_args: object) -> None:
+        self._search_window = SearchWindow(
+            self._chat_stack.get_search_view(), self._on_search_docked
+        )
+        self.show_chat_stack()
+
+    def _on_search_docked(self, show: bool) -> None:
+        self._search_window = None
+        if show:
+            self._show_docked_search()
 
     def _set(self, **changes: object) -> None:
         self._intent = replace(self._intent, **changes)

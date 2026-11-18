@@ -57,6 +57,7 @@ class SearchView(Gtk.Box, SignalManager, EventHelper):
 
     __gsignals__ = {
         "hide-search": (GObject.SignalFlags.RUN_FIRST, None, ()),
+        "pop-out": (GObject.SignalFlags.RUN_FIRST, None, ()),
     }
 
     def __init__(self) -> None:
@@ -109,6 +110,7 @@ class SearchView(Gtk.Box, SignalManager, EventHelper):
         self._connect(self._ui.next_day_button, "clicked", self._on_next_date_selected)
         self._connect(self._ui.last_day_button, "clicked", self._on_last_date_selected)
         self._connect(self._ui.close_button, "clicked", self._on_hide_clicked)
+        self._connect(self._ui.pop_out_button, "clicked", self._on_pop_out_clicked)
         self._connect(self._ui.search_button, "clicked", self._on_search_button_clicked)
         self._connect(self._ui.search_entry, "changed", self._on_search_entry_changed)
         self._connect(self._ui.search_entry, "activate", self._on_search)
@@ -123,6 +125,10 @@ class SearchView(Gtk.Box, SignalManager, EventHelper):
         self.unregister_events()
         self._search_filters.run_destroy()
         app.check_finalize(self)
+
+    def set_popped_out(self, popped_out: bool) -> None:
+        self._ui.pop_out_button.set_visible(not popped_out)
+        self._ui.close_button.set_visible(not popped_out)
 
     def _on_account_state(self, _event: Any) -> None:
         self._clear()
@@ -142,6 +148,9 @@ class SearchView(Gtk.Box, SignalManager, EventHelper):
     def _on_hide_clicked(self, _button: Gtk.Button) -> None:
         self.emit("hide-search")
         self._clear()
+
+    def _on_pop_out_clicked(self, _button: Gtk.Button) -> None:
+        self.emit("pop-out")
 
     def _clear(self) -> None:
         self._last_search_string = ""
