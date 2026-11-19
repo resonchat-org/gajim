@@ -12,6 +12,7 @@ from gi.repository import GLib
 from gi.repository import GObject
 from gi.repository import Gtk
 from nbxmpp.modules.dataforms import BooleanField
+from nbxmpp.modules.dataforms import DataField
 from nbxmpp.modules.dataforms import JidMultiField
 from nbxmpp.modules.dataforms import ListMultiField
 from nbxmpp.modules.dataforms import ListSingleField
@@ -27,6 +28,21 @@ from gajim.gtk.util.classes import SignalManager
 
 
 class DataFormRow(SignalManager):
+    def __init__(self) -> None:
+        SignalManager.__init__(self)
+        self._validation_icon = Gtk.Image(
+            icon_name="lucide-circle-alert-symbolic",
+            valign=Gtk.Align.CENTER,
+            visible=False,
+        )
+        cast(Adw.ActionRow, self).add_suffix(self._validation_icon)
+
+    def set_validation(self, is_valid: bool, error: str) -> None:
+        # Fields without an error are invalid because they are required but empty
+        self._validation_icon.set_visible(not is_valid)
+        self._validation_icon.set_tooltip_text(error or _("Required"))
+        self._validation_icon.set_css_classes(["error" if error else "warning"])
+
     def run_destroy(self) -> None:
         self._disconnect_all()
         app.check_finalize(self)
@@ -294,7 +310,8 @@ class DataFormPage(Adw.PreferencesPage, SignalManager):
                 continue
 
             row = row_cls(cast(Any, field))
-            self._connect(row, "field-changed", self._emit_valid)
+            row.set_validation(*field.is_valid())
+            self._connect(row, "field-changed", self._on_field_changed, field)
             self._group.add(row)
             self._group_has_rows = True
             self._rows.append(row)
@@ -338,5 +355,9 @@ class DataFormPage(Adw.PreferencesPage, SignalManager):
         text = make_href_markup(text)
         self._group.set_description(f"{description}\n{text}" if description else text)
 
-    def _emit_valid(self, *_args: Any) -> None:
+    def _on_field_changed(self, row: DataFormRowsT, field: DataField) -> None:
+        row.set_validation(*field.is_valid())
+        self._emit_valid()
+
+    def _emit_valid(self) -> None:
         self.emit("is-valid", self._form.is_valid())
