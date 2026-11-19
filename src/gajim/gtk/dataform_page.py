@@ -8,6 +8,7 @@ from typing import Any
 from typing import cast
 
 from gi.repository import Adw
+from gi.repository import Gdk
 from gi.repository import GLib
 from gi.repository import GObject
 from gi.repository import Gtk
@@ -16,12 +17,16 @@ from nbxmpp.modules.dataforms import DataField
 from nbxmpp.modules.dataforms import JidMultiField
 from nbxmpp.modules.dataforms import ListMultiField
 from nbxmpp.modules.dataforms import ListSingleField
+from nbxmpp.modules.dataforms import Media
 from nbxmpp.modules.dataforms import SimpleDataForm
 from nbxmpp.modules.dataforms import StringField
 from nbxmpp.modules.dataforms import TextMultiField
+from nbxmpp.modules.dataforms import Uri
 
 from gajim.common import app
 from gajim.common.i18n import _
+from gajim.common.util.image import load_image
+from gajim.common.util.image import MAX_DATAFORM_PIXELS
 from gajim.common.util.text import make_href_markup
 
 from gajim.gtk.util.classes import SignalManager
@@ -260,6 +265,20 @@ class TextMultiRow(Adw.ExpanderRow, DataFormRow):
         self.emit("field-changed")
 
 
+class ImageMediaRow(Adw.PreferencesRow):
+    def __init__(self, uri: Uri) -> None:
+        Adw.PreferencesRow.__init__(self, activatable=False)
+
+        image = Gtk.Image(pixel_size=170, margin_top=12, margin_bottom=12)
+        image.add_css_class("preview-image")
+        cid = uri.uri_data.split(":")[1].split("@")[0]
+        if (data := app.bob_cache.get(cid)) is not None:
+            pixbuf = load_image(data, size=170, max_image_pixels=MAX_DATAFORM_PIXELS)
+            if pixbuf is not None:
+                image.set_from_paintable(Gdk.Texture.new_for_pixbuf(pixbuf))
+        self.set_child(image)
+
+
 DataFormRowsT = (
     BooleanRow
     | TextSingleRow
@@ -309,11 +328,17 @@ class DataFormPage(Adw.PreferencesPage, SignalManager):
             if row_cls is None:
                 continue
 
+            if field.media is not None:
+                uri = self._get_image_uri(field.type_, field.media)
+                if uri is None:
+                    # Without the media the field cannot be filled in
+                    continue
+                self._add_row(ImageMediaRow(uri))
+
             row = row_cls(cast(Any, field))
             row.set_validation(*field.is_valid())
             self._connect(row, "field-changed", self._on_field_changed, field)
-            self._group.add(row)
-            self._group_has_rows = True
+            self._add_row(row)
             self._rows.append(row)
 
         self._original_hash = hash(str(form))
@@ -335,6 +360,22 @@ class DataFormPage(Adw.PreferencesPage, SignalManager):
 
     def reset_form_hash(self) -> None:
         self._original_hash = hash(str(self._form))
+
+    @staticmethod
+    def _get_image_uri(type_: str, media: Media) -> Uri | None:
+        if type_ not in ("text-single", "text-private", "text-multi"):
+            return None
+
+        for uri in media.uris:
+            if (uri.type_ or "").startswith("image/") and uri.uri_data.startswith(
+                "cid:"
+            ):
+                return uri
+        return None
+
+    def _add_row(self, row: Gtk.Widget) -> None:
+        self._group.add(row)
+        self._group_has_rows = True
 
     def _new_group(self, title: str = "") -> None:
         self._group = Adw.PreferencesGroup(title=GLib.markup_escape_text(title))
