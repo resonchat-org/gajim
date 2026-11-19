@@ -105,3 +105,38 @@ TEST_DATA_FORM_XML = """
   </field>
 </x>
 """  # noqa: E501
+
+
+TEST_SINGLE_CHOICE_DATA_FORM_XML = """
+<x xmlns='jabber:x:data' type='form'>
+  <title>Available Commands</title>
+  <field type='hidden'
+         var='FORM_TYPE'>
+    <value>jabber:bot</value>
+  </field>
+  <field type='list-single'
+         label='Select a command'
+         var='command'>
+    <required/>
+    <option label='Ping'><value>ping</value></option>
+    <option label='Uptime'><value>uptime</value></option>
+    <option label='Restart'><value>restart</value></option>
+  </field>
+</x>
+"""
+
+
+TEST_READ_ONLY_DATA_FORM_XML = """
+<x xmlns='jabber:x:data' type='result'>
+  <title>Bot Status</title>
+  <field type='list-multi'
+         label='Enabled features'
+         var='features'>
+    <option label='Contests'><value>contests</value></option>
+    <option label='News'><value>news</value></option>
+    <option label='Polls'><value>polls</value></option>
+    <value>news</value>
+    <value>polls</value>
+  </field>
+</x>
+"""
