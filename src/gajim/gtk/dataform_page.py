@@ -14,6 +14,7 @@ from gi.repository import GObject
 from gi.repository import Gtk
 from nbxmpp.modules.dataforms import BooleanField
 from nbxmpp.modules.dataforms import DataField
+from nbxmpp.modules.dataforms import FieldT
 from nbxmpp.modules.dataforms import JidMultiField
 from nbxmpp.modules.dataforms import ListMultiField
 from nbxmpp.modules.dataforms import ListSingleField
@@ -265,6 +266,32 @@ class TextMultiRow(Adw.ExpanderRow, DataFormRow):
         self.emit("field-changed")
 
 
+class ReadOnlyRow(Adw.ActionRow):
+    def __init__(self, field: FieldT) -> None:
+        Adw.ActionRow.__init__(
+            self,
+            title=field.label,
+            subtitle=self._get_value_text(field),
+            subtitle_selectable=True,
+            tooltip_text=field.description,
+            use_markup=False,
+        )
+        self.add_css_class("property")
+
+    @staticmethod
+    def _get_value_text(field: FieldT) -> str:
+        match field:
+            case BooleanField():
+                return _("Yes") if field.value else _("No")
+            case ListMultiField():
+                options = dict(field.iter_options())
+                return "\n".join(options.get(value, value) for value in field.values)
+            case ListSingleField():
+                return dict(field.iter_options()).get(field.value, field.value)
+            case _:
+                return field.value
+
+
 class ImageMediaRow(Adw.PreferencesRow):
     def __init__(self, uri: Uri) -> None:
         Adw.PreferencesRow.__init__(self, activatable=False)
@@ -305,7 +332,14 @@ class DataFormPage(Adw.PreferencesPage, SignalManager):
         "is-valid": (GObject.SignalFlags.RUN_LAST, None, (bool,)),
     }
 
-    def __init__(self, form: SimpleDataForm) -> None:
+    def __init__(
+        self,
+        form: SimpleDataForm,
+        *,
+        read_only: bool = False,
+        hide_fallback_fields: bool = False,
+        entry_activates_default: bool = False,
+    ) -> None:
         Adw.PreferencesPage.__init__(
             self,
             hexpand=True,
@@ -328,6 +362,10 @@ class DataFormPage(Adw.PreferencesPage, SignalManager):
             if row_cls is None:
                 continue
 
+            # ejabberd adds fallback fields to registration forms (XEP-0077)
+            if hide_fallback_fields and "fallback" in field.var:
+                continue
+
             if field.media is not None:
                 uri = self._get_image_uri(field.type_, field.media)
                 if uri is None:
@@ -335,7 +373,13 @@ class DataFormPage(Adw.PreferencesPage, SignalManager):
                     continue
                 self._add_row(ImageMediaRow(uri))
 
+            if read_only:
+                self._add_row(ReadOnlyRow(field))
+                continue
+
             row = row_cls(cast(Any, field))
+            if entry_activates_default and isinstance(row, Adw.EntryRow):
+                row.set_activates_default(True)
             row.set_validation(*field.is_valid())
             self._connect(row, "field-changed", self._on_field_changed, field)
             self._add_row(row)
