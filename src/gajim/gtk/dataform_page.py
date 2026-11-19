@@ -135,6 +135,50 @@ class ListSingleRow(Adw.ComboRow, DataFormRow):
         self.emit("field-changed")
 
 
+class ListSingleChoiceRow(Adw.ExpanderRow, DataFormRow):
+    __gsignals__ = {
+        "field-changed": (GObject.SignalFlags.RUN_LAST, None, ()),
+        "option-activated": (GObject.SignalFlags.RUN_LAST, None, ()),
+    }
+
+    def __init__(self, field: ListSingleField) -> None:
+        Adw.ExpanderRow.__init__(
+            self,
+            title=field.label,
+            subtitle=field.description,
+            use_markup=False,
+            expanded=True,
+        )
+        DataFormRow.__init__(self)
+        self._field = field
+
+        group: Gtk.CheckButton | None = None
+        for value, label in field.iter_options():
+            check = Gtk.CheckButton(active=value == field.value, group=group)
+            group = group or check
+            self._connect(check, "toggled", self._on_toggled, value)
+
+            gesture = Gtk.GestureClick(propagation_phase=Gtk.PropagationPhase.CAPTURE)
+            self._connect(gesture, "pressed", self._on_pressed)
+
+            row = Adw.ActionRow(title=label, use_markup=False)
+            row.add_prefix(check)
+            row.set_activatable_widget(check)
+            row.add_controller(gesture)
+            self.add_row(row)
+
+    def _on_toggled(self, check: Gtk.CheckButton, value: str) -> None:
+        if check.get_active():
+            self._field.value = value
+            self.emit("field-changed")
+
+    def _on_pressed(
+        self, _gesture: Gtk.GestureClick, n_press: int, _x: float, _y: float
+    ) -> None:
+        if n_press == 2:
+            self.emit("option-activated")
+
+
 class ListMultiRow(Adw.ExpanderRow, DataFormRow):
     __gsignals__ = {
         "field-changed": (GObject.SignalFlags.RUN_LAST, None, ()),
@@ -310,6 +354,7 @@ DataFormRowsT = (
     BooleanRow
     | TextSingleRow
     | ListSingleRow
+    | ListSingleChoiceRow
     | ListMultiRow
     | JidMultiRow
     | TextMultiRow
@@ -353,12 +398,19 @@ class DataFormPage(Adw.PreferencesPage, SignalManager):
         self._rows: list[DataFormRowsT] = []
         self._new_group(form.title or "")
 
+        # A form asking for one choice, like an ad-hoc command list, is
+        # completed by activating an option
+        row_classes = ROW_CLASSES
+        fields = [field for field in form.iter_fields() if field.type_ in ROW_CLASSES]
+        if len(fields) == 1 and fields[0].type_ == "list-single":
+            row_classes = ROW_CLASSES | {"list-single": ListSingleChoiceRow}
+
         for field in form.iter_fields():
             if field.type_ == "fixed":
                 self._add_fixed(cast(StringField, field).value)
                 continue
 
-            row_cls = ROW_CLASSES.get(field.type_)
+            row_cls = row_classes.get(field.type_)
             if row_cls is None:
                 continue
 
@@ -382,6 +434,8 @@ class DataFormPage(Adw.PreferencesPage, SignalManager):
                 row.set_activates_default(True)
             row.set_validation(*field.is_valid())
             self._connect(row, "field-changed", self._on_field_changed, field)
+            if isinstance(row, ListSingleChoiceRow):
+                self._connect(row, "option-activated", self._on_option_activated)
             self._add_row(row)
             self._rows.append(row)
 
@@ -443,6 +497,9 @@ class DataFormPage(Adw.PreferencesPage, SignalManager):
     def _on_field_changed(self, row: DataFormRowsT, field: DataField) -> None:
         row.set_validation(*field.is_valid())
         self._emit_valid()
+
+    def _on_option_activated(self, _row: ListSingleChoiceRow) -> None:
+        cast(Gtk.Window, self.get_root()).activate_default()
 
     def _emit_valid(self) -> None:
         self.emit("is-valid", self._form.is_valid())
