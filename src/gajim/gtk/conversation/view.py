@@ -61,6 +61,8 @@ from gajim.gtk.conversation.rows.muc_subject import MUCSubject
 from gajim.gtk.conversation.rows.scroll_hint import ScrollHintRow
 from gajim.gtk.conversation.rows.user_status import UserStatus
 from gajim.gtk.conversation.rows.widgets import MessageRowActions
+from gajim.gtk.conversation.viewport import get_viewport_geometry
+from gajim.gtk.conversation.viewport import ViewportGeometry
 from gajim.gtk.structs import SelectMessageParam
 from gajim.gtk.util.misc import check_finalize
 from gajim.gtk.util.misc import iterate_listbox_children
@@ -1217,6 +1219,9 @@ class ConversationView(Gtk.ScrolledWindow):
         self._dm_rows[displayed_id] = row
         self._list_box.append(row)
 
+    def get_viewport_geometry(self, widget: Gtk.Widget) -> ViewportGeometry | None:
+        return get_viewport_geometry(widget, self)
+
     def _insert_message(self, message: BaseRow) -> None:
         self._list_box.append(message)
 
@@ -1322,19 +1327,15 @@ class ConversationView(Gtk.ScrolledWindow):
         self._update_message_row_actions(row)
 
     def _update_message_row_actions(self, row: MessageRow) -> None:
-        try:
-            success, point = row.compute_point(self, Graphene.Point.zero())
-        except GLib.Error:
+        geometry = self.get_viewport_geometry(row)
+        if geometry is None:
             return
 
-        if not success:
-            return
-
-        if point.y + row.get_height() < 0 or point.y > self.get_height():
+        if not geometry.is_visible:
             self._message_row_actions.hide_actions()
             return
 
-        self._message_row_actions.update(point.y, row)
+        self._message_row_actions.update(geometry.top, row)
 
     def remove_message(self, pk: int) -> None:
         row = self._get_row_by_pk(pk)
