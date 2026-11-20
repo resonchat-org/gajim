@@ -82,6 +82,9 @@ class ChatControl(EventHelper):
         self._scrolled_view.connect("notify::at-bottom", self._on_at_bottom_changed)
         self._scrolled_view.connect("request-history", self._request_history)
         self._scrolled_view.connect("read-up-to", self._on_read_up_to)
+        self._scrolled_view.connect(
+            "new-messages-available", self._on_new_messages_available
+        )
         self._ui.conv_view_overlay.set_child(self._scrolled_view)
 
         self._groupchat_state = GroupchatState()
@@ -188,6 +191,7 @@ class ChatControl(EventHelper):
         log.info("Clear")
 
         self._leave_contact()
+        self._reset_position_jumps()
         self._contact = None
         self._client = None
         self._scrolled_view.clear()
@@ -258,6 +262,7 @@ class ChatControl(EventHelper):
     ) -> None:
         log.info("Switch to %s (%s)", contact.jid, contact.account)
         self._leave_contact()
+        self._reset_position_jumps()
 
         self._contact = contact
 
@@ -468,6 +473,17 @@ class ChatControl(EventHelper):
         self._scrolled_view.flush_read_tracking()
         self._contact.disconnect_all_from_obj(self)
 
+    def _reset_position_jumps(self) -> None:
+        self._jump_to_end_button.reset()
+
+    def _on_new_messages_available(
+        self, _view: ConversationView, available: bool
+    ) -> None:
+        if available:
+            self._jump_to_end_button.show_new_messages()
+        else:
+            self._jump_to_end_button.show_end()
+
     def _on_reaction_updated(self, event: events.ReactionUpdated) -> None:
         if not self._is_event_processable(event):
             return
@@ -608,6 +624,10 @@ class ChatControl(EventHelper):
         self.scroll_to_message(pk, dt.datetime.fromtimestamp(timestamp, dt.UTC))
 
     def _on_jump_to_end(self, _button: Gtk.Button) -> None:
+        if self._contact is not None and self._scrolled_view.jump_to_new_messages(
+            self._contact.account, self._contact.jid
+        ):
+            return
         self.reset_view()
 
     def _allow_add_message(self) -> bool:

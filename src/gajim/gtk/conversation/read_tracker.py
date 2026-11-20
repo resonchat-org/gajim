@@ -227,6 +227,7 @@ class ReadTracker:
             row.orig_stanza_id,
             row.message_id,
         )
+        self._markers.clear_new_messages_target()
         self._on_read_up_to(row.orig_stanza_id, row.message_id or "")
 
     def _cancel_all(self) -> None:
