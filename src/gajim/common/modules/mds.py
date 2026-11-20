@@ -128,6 +128,18 @@ class MDS(BaseModule):
                 contact.jid,
             )
 
+    def queue_remote_displayed(
+        self, jid: JID, marker_id: str, *, by: JID | None = None
+    ) -> None:
+        """Apply the marker, or queue it until its message is in the archive.
+
+        XEP-0333 marker ids may be a message-id, MDS needs the stanza-id.
+        """
+        if self._try_apply_remote_marker(jid, marker_id, by):
+            return
+
+        self._queue_remote(jid, marker_id, by)
+
     def _queue_remote(self, jid: JID, marker_id: str, by: JID | None) -> None:
         pending = _PendingRemote(
             marker_id=marker_id,
