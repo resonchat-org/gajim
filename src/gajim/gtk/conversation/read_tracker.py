@@ -59,6 +59,34 @@ class ReadTracker:
         if self._idle_id is None:
             self._idle_id = GLib.idle_add(self._on_idle)
 
+    def flush(self) -> None:
+        """Publish the newest message with a running dwell, then cancel timers."""
+        self._cancel_idle()
+        self._flush_in_flight_dwell()
+        self._cancel_dwells()
+
+    def _flush_in_flight_dwell(self) -> None:
+        if not self._dwell:
+            return
+
+        best: MessageRow | None = None
+        for pk in self._dwell:
+            row = self._view.get_message_row_by_pk(pk)
+            if (
+                row is None
+                or row.direction != ChatDirection.INCOMING
+                or row.orig_stanza_id is None
+            ):
+                continue
+            if best is None or (row.timestamp, row.orig_pk) > (
+                best.timestamp,
+                best.orig_pk,
+            ):
+                best = row
+
+        if best is not None:
+            self._emit_read_up_to(best)
+
     def _on_idle(self) -> bool:
         self._idle_id = None
         self._update_dwell()
