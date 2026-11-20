@@ -156,11 +156,39 @@ class MDS(BaseModule):
         read_states = app.storage.archive.get_last_read_ids(self._account)
         self._queue_local_ahead_publishes(read_states, archive_jid)
         self._publish_pending(archive_jid)
+        self._reconcile_unread(read_states, archive_jid)
 
     def _publish_pending(self, archive_jid: JID | None) -> None:
         for jid, pending in list(self._pending_publish.items()):
             if self._in_scope(pending.archive_jid, archive_jid):
                 self._publish_remote(jid, self._chat_contact(jid), pending)
+
+    def _reconcile_unread(
+        self, read_states: list[tuple[JID, str]], archive_jid: JID | None = None
+    ) -> None:
+        """Recompute unread counts from the stored read states.
+
+        Read states and MAM messages arrive in any order during catch-up, so
+        counts are only reliable once it finished.
+        """
+        mam = self._client.get_module("MAM")
+        own_archive = self._client.jid
+
+        for jid, stanza_id in read_states:
+            contact = self._chat_contact(jid)
+            if contact is not None:
+                contact_archive = mam.get_archive_jid(contact)
+            elif archive_jid is not None and jid == archive_jid:
+                contact_archive = jid
+            else:
+                contact_archive = own_archive
+
+            if not self._in_scope(contact_archive, archive_jid):
+                continue
+            if not mam.is_archive_catch_up_finished(contact_archive):
+                continue
+
+            self._emit_read_state(jid, stanza_id)
 
     def _flush_pending_remote(self, archive_jid: JID | None = None) -> None:
         for pending_jid, pending in list(self._pending_remote.items()):
