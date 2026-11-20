@@ -1321,7 +1321,9 @@ class MainWindow(Adw.ApplicationWindow, EventHelper):  # ty: ignore[invalid-meth
         assert contact is not None
 
         if control.view_is_at_bottom():
-            self.mark_as_read(contact.account, contact.jid, send_marker=True)
+            self.mark_as_read(contact.account, contact.jid)
+
+        control.get_conversation_view().schedule_read_tracking()
 
     def get_preferred_ft_method(self, contact: types.ChatContactT) -> str | None:
         httpupload_enabled = app.window.get_action_enabled("send-file-httpupload")
