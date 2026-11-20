@@ -56,6 +56,14 @@ class ViewportGeometry:
     def is_visible(self) -> bool:
         return self.visibility != Visibility.OUTSIDE
 
+    def offset_to(self, y: float) -> float:
+        """Scroll distance that moves the top to y."""
+        return self.top - y
+
+    def offset_to_center(self) -> float:
+        """Scroll distance that centers the widget in the visible area."""
+        return self.top - (self.viewport_height - self.height) / 2
+
 
 def get_viewport_geometry(
     widget: Gtk.Widget, scrolled: Gtk.ScrolledWindow
