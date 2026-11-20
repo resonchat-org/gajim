@@ -1490,17 +1490,40 @@ class MainWindow(Adw.ApplicationWindow, EventHelper):  # ty: ignore[invalid-meth
             self.add_chat(event.account, event.jid, "chat")
 
     def _on_read_state_sync(self, event: events.ReadStateSync) -> None:
-        last_message = app.storage.archive.get_last_conversation_row(
-            event.account, event.jid, incl_related_data=False
+        marker_state = app.storage.archive.get_marker_message_and_unread_count(
+            event.account,
+            event.jid,
+            event.marker_id,
         )
+        if marker_state is None:
+            last_message = app.storage.archive.get_last_conversation_row(
+                event.account, event.jid, incl_related_data=False
+            )
+            if last_message is None:
+                return
+            if event.marker_id not in (last_message.id, last_message.stanza_id):
+                return
+            unread_after = 0
+        else:
+            unread_after = marker_state[1]
 
-        if last_message is None:
+        if unread_after == 0:
+            self.mark_as_read(event.account, event.jid)
+            app.storage.cache.reset_unread_count(event.account, event.jid)
             return
 
-        if event.marker_id not in (last_message.id, last_message.stanza_id):
+        current = self.get_chat_unread_count(
+            event.account, event.jid, include_silent=True
+        )
+        if not current:
             return
 
-        self.mark_as_read(event.account, event.jid)
+        chat_list_stack = self._chat_page.get_chat_list_stack()
+        chat_list_stack.lower_chat_unread_count(
+            event.account,
+            event.jid,
+            min(unread_after, current),
+        )
 
     def _on_call_started(self, event: events.CallStarted) -> None:
         # Make sure there is only one window
