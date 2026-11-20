@@ -182,6 +182,14 @@ class ChatList(Gtk.ListBox, EventHelper, SignalManager):
             chat.reset_unread()
             app.ged.raise_event(events.ChatRead(account=account, jid=jid))
 
+    def reset_unread(self, account: str, jid: JID) -> None:
+        chat = self._chats.get((account, jid))
+        if chat is None:
+            return
+
+        chat.reset_unread()
+        app.ged.raise_event(events.ChatRead(account=account, jid=jid))
+
     def toggle_chat_pinned(self, account: str, jid: JID) -> None:
         row = self._chats[(account, jid)]
 

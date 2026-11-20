@@ -242,6 +242,7 @@ class ChatListStack(Gtk.Stack, EventHelper):
             _remove(unregister=response_id == "leave_perm")
 
         def _remove(unregister: bool = False) -> None:
+            chat_list.reset_unread(account, jid)
             chat_list.remove_chat(account, jid)
             self.store_open_chats(workspace_id)
             self.emit("chat-removed", account, jid, type_, unregister)
