@@ -230,7 +230,7 @@ class ChatListStack(Gtk.Stack, EventHelper):
     def _mark_as_read(
         self, _action: Gio.SimpleAction, params: structs.AccountJidParam
     ) -> None:
-        self.mark_as_read(params.account, params.jid)
+        app.window.mark_as_read(params.account, params.jid, send_marker=True)
 
     def remove_chat(self, workspace_id: str, account: str, jid: JID) -> None:
         chat_list = self._chat_lists[workspace_id]

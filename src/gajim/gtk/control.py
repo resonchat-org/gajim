@@ -515,7 +515,9 @@ class ChatControl(EventHelper):
             return
 
         if app.window.is_chat_active(self._contact.account, self._contact.jid):
-            app.window.mark_as_read(self._contact.account, self._contact.jid)
+            app.window.mark_as_read(
+                self._contact.account, self._contact.jid, send_marker=True
+            )
 
     @actionmethod
     def _on_activate_message_selection(
