@@ -87,6 +87,7 @@ class _ScrollTarget:
     align: _ScrollAlign
     highlight: bool
     y_offset: float = 0.0
+    first_incoming: bool = False
 
     @classmethod
     def center(cls, pk: int) -> _ScrollTarget:
@@ -95,6 +96,10 @@ class _ScrollTarget:
     @classmethod
     def top(cls, pk: int, y_offset: float = 0.0) -> _ScrollTarget:
         return cls(pk, _ScrollAlign.TOP, highlight=False, y_offset=y_offset)
+
+    @classmethod
+    def first_incoming_after(cls, pk: int) -> _ScrollTarget:
+        return cls(pk, _ScrollAlign.TOP, highlight=False, first_incoming=True)
 
 
 class ConversationView(Gtk.ScrolledWindow):
@@ -108,6 +113,11 @@ class ConversationView(Gtk.ScrolledWindow):
             GObject.SignalFlags.RUN_LAST,
             None,
             (str, str),
+        ),
+        "new-messages-available": (
+            GObject.SignalFlags.RUN_LAST,
+            None,
+            (bool,),
         ),
     }
 
@@ -150,7 +160,11 @@ class ConversationView(Gtk.ScrolledWindow):
         # Ctrl/Cmd + Click toggle a row.
         self._list_box.set_activate_on_single_click(False)
 
-        self._markers = ConversationMarkers(self, self._list_box)
+        self._markers = ConversationMarkers(
+            self,
+            self._list_box,
+            lambda available: self.emit("new-messages-available", available),
+        )
 
         # Keeps track of the number of rows shown in ConversationView
         self._row_count: int = 0
@@ -1338,6 +1352,11 @@ class ConversationView(Gtk.ScrolledWindow):
                 yield row, geometry
             row = row.get_next_sibling()
 
+    def set_new_messages_target(
+        self, timestamp: datetime, pk: int, *, available: bool = False
+    ) -> None:
+        self._markers.set_new_messages_target(timestamp, pk, available=available)
+
     def flush_read_tracking(self) -> None:
         self._markers.pause_fades()
         self._read_tracker.flush()
@@ -1471,6 +1490,8 @@ class ConversationView(Gtk.ScrolledWindow):
         if row is None:
             return
 
+        self._markers.message_removed(row.orig_pk)
+
         self._remove_from_maps(row)
         index = row.get_index()
         self._remove_row(row)
@@ -1535,6 +1556,20 @@ class ConversationView(Gtk.ScrolledWindow):
         """Must be called after switch_contact()."""
         target = _ScrollTarget.top(pk, y_offset)
         self._load_conversation_around(account, jid, timestamp, target, reset=False)
+
+    def jump_to_new_messages(self, account: str, jid: JID) -> bool:
+        new_messages_target = self._markers.new_messages_target
+        if new_messages_target is None:
+            return False
+
+        timestamp, pk = new_messages_target
+        self._markers.clear_new_messages_target()
+        target = _ScrollTarget.first_incoming_after(pk)
+        if pk in self._orig_pk_row_map:
+            self._scroll_to_target(target)
+        else:
+            self._load_conversation_around(account, jid, timestamp, target, reset=True)
+        return True
 
     def _load_conversation_around(
         self,
@@ -1613,7 +1648,11 @@ class ConversationView(Gtk.ScrolledWindow):
         func(*args)
 
     def _scroll_to_target(self, target: _ScrollTarget) -> None:
-        row = self._find_row_by_pk(target.pk)
+        row: BaseRow | None = (
+            self.find_first_incoming_after(target.pk)
+            if target.first_incoming
+            else self._find_row_by_pk(target.pk)
+        )
         if row is None:
             return
 

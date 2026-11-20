@@ -6,6 +6,9 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from collections.abc import Callable
+from datetime import datetime
+
 from gi.repository import Gtk
 
 from gajim.common.helpers import idle_add_once
@@ -18,27 +21,61 @@ if TYPE_CHECKING:
 
 
 class ConversationMarkers(Gtk.Overlay):
-    """Floats the read marker over the message list."""
+    """Floats the read marker over the message list.
+
+    Also keeps the target of the "new messages" button and reports whether
+    new messages are available below the viewport.
+    """
 
     __gtype_name__ = "ConversationMarkers"
 
-    def __init__(self, view: ConversationView, list_box: Gtk.ListBox) -> None:
+    def __init__(
+        self,
+        view: ConversationView,
+        list_box: Gtk.ListBox,
+        on_new_messages_available: Callable[[bool], None],
+    ) -> None:
         Gtk.Overlay.__init__(self)
         self.set_child(list_box)
 
         self._view = view
         self._list_box = list_box
+        self._on_new_messages_available = on_new_messages_available
 
         self._read_marker: ReadMarkerOverlay | None = None
         self._faded_markers: list[MarkerOverlay] = []
         self._unseen_read_marker_pk: int | None = None
         self._unseen_boundary_y: float | None = None
+        self._new_messages_target: tuple[datetime, int] | None = None
+        self._new_messages_available = False
 
     def reset(self) -> None:
         self._unseen_read_marker_pk = None
         self._unseen_boundary_y = None
+        self._new_messages_target = None
+        self._set_new_messages_available(False)
         for marker in (self._read_marker, *self._faded_markers):
             self._remove(marker)
+
+    @property
+    def new_messages_target(self) -> tuple[datetime, int] | None:
+        return self._new_messages_target
+
+    def set_new_messages_target(
+        self, timestamp: datetime, pk: int, *, available: bool = False
+    ) -> None:
+        self._new_messages_target = timestamp, pk
+        self._set_new_messages_available(available)
+
+    def clear_new_messages_target(self) -> None:
+        self._new_messages_target = None
+        self._unseen_read_marker_pk = None
+        self._unseen_boundary_y = None
+        self._set_new_messages_available(False)
+
+    def message_removed(self, pk: int) -> None:
+        if self._new_messages_target is not None and self._new_messages_target[1] == pk:
+            self.clear_new_messages_target()
 
     def has_read_marker(self) -> bool:
         return self._read_marker is not None
@@ -47,12 +84,16 @@ class ConversationMarkers(Gtk.Overlay):
         return self._unseen_read_marker_pk is not None
 
     def show_read_marker(self, after_pk: int) -> None:
+        reference = self._view.get_message_row_by_pk(after_pk)
+        assert reference is not None
+
         self._remove(self._read_marker)
         marker = ReadMarkerOverlay(self.dismiss_read_marker)
         self._add(marker, after_pk)
         self._read_marker = marker
         self._unseen_read_marker_pk = after_pk
         self._unseen_boundary_y = None
+        self._new_messages_target = reference.timestamp, after_pk
 
     def dismiss_read_marker(self) -> None:
         marker = self._read_marker
@@ -162,3 +203,14 @@ class ConversationMarkers(Gtk.Overlay):
         if not self._view.get_content_point_geometry(self._unseen_boundary_y).is_below:
             self._unseen_read_marker_pk = None
             self._unseen_boundary_y = None
+            if self._new_messages_available:
+                self.clear_new_messages_target()
+            return
+
+        self._set_new_messages_available(True)
+
+    def _set_new_messages_available(self, available: bool) -> None:
+        if self._new_messages_available == available:
+            return
+        self._new_messages_available = available
+        self._on_new_messages_available(available)
