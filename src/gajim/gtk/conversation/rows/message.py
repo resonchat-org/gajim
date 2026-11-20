@@ -152,6 +152,10 @@ class MessageRow(BaseRow):
     def message_id(self) -> str | None:
         return self._message.id or self._original_message.id
 
+    @property
+    def is_retracted(self) -> bool:
+        return self._is_retracted
+
     def _redraw_content(self) -> None:
         self.set_merged(False)
         self.remove_css_class("retracted-message")
