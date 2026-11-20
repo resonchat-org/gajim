@@ -1004,6 +1004,10 @@ class MainWindow(Adw.ApplicationWindow, EventHelper):  # ty: ignore[invalid-meth
             chat_list_stack.set_chat_unread_count(chat.account, chat.jid, chat.count)
 
     def show_account_page(self, account: str) -> None:
+        control = self.get_control()
+        if control.has_active_chat():
+            control.get_conversation_view().flush_read_tracking()
+
         self._app_side_bar.show_account_page()
         self._main_stack.show_account(account)
 
@@ -1309,11 +1313,13 @@ class MainWindow(Adw.ApplicationWindow, EventHelper):  # ty: ignore[invalid-meth
         )
 
     def _on_window_active(self, window: Gtk.ApplicationWindow, _param: Any) -> None:
+        control = self.get_control()
         if not window.is_active():
+            if control.has_active_chat():
+                control.get_conversation_view().flush_read_tracking()
             return
 
         self.set_urgency_hint(False)
-        control = self.get_control()
         if not control.has_active_chat():
             return
 

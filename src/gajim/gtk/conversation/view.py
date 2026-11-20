@@ -1294,6 +1294,9 @@ class ConversationView(Gtk.ScrolledWindow):
                 yield row, geometry
             row = row.get_next_sibling()
 
+    def flush_read_tracking(self) -> None:
+        self._read_tracker.flush()
+
     def schedule_read_tracking(self) -> None:
         self._read_tracker.schedule()
 

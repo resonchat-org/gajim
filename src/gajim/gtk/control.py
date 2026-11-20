@@ -187,9 +187,7 @@ class ChatControl(EventHelper):
     def clear(self) -> None:
         log.info("Clear")
 
-        if self._contact is not None:
-            self._contact.disconnect_all_from_obj(self)
-
+        self._leave_contact()
         self._contact = None
         self._client = None
         self._scrolled_view.clear()
@@ -259,8 +257,7 @@ class ChatControl(EventHelper):
         self, contact: BareContact | GroupchatContact | GroupchatParticipant
     ) -> None:
         log.info("Switch to %s (%s)", contact.jid, contact.account)
-        if self._contact is not None:
-            self._contact.disconnect_all_from_obj(self)
+        self._leave_contact()
 
         self._contact = contact
 
@@ -464,6 +461,12 @@ class ChatControl(EventHelper):
             stanza_id,
             message_id or None,
         )
+
+    def _leave_contact(self) -> None:
+        if self._contact is None:
+            return
+        self._scrolled_view.flush_read_tracking()
+        self._contact.disconnect_all_from_obj(self)
 
     def _on_reaction_updated(self, event: events.ReactionUpdated) -> None:
         if not self._is_event_processable(event):
