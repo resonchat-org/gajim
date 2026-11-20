@@ -81,6 +81,7 @@ class ChatControl(EventHelper):
         )
         self._scrolled_view.connect("notify::at-bottom", self._on_at_bottom_changed)
         self._scrolled_view.connect("request-history", self._request_history)
+        self._scrolled_view.connect("read-up-to", self._on_read_up_to)
         self._ui.conv_view_overlay.set_child(self._scrolled_view)
 
         self._groupchat_state = GroupchatState()
@@ -345,6 +346,7 @@ class ChatControl(EventHelper):
                 ("message-retracted", ged.GUI2, self._on_message_retracted),
                 ("receipt-received", ged.GUI2, self._on_receipt_received),
                 ("displayed-received", ged.GUI2, self._on_displayed_received),
+                ("read-state-sync", ged.GUI2, self._on_read_state_sync),
                 ("reaction-updated", ged.GUI2, self._on_reaction_updated),
                 ("message-error", ged.GUI2, self._on_message_error),
                 ("call-stopped", ged.GUI2, self._on_call_stopped),
@@ -442,6 +444,27 @@ class ChatControl(EventHelper):
 
         self._scrolled_view.update_displayed_markers(event)
 
+    def _on_read_state_sync(self, event: events.ReadStateSync) -> None:
+        if not self._is_event_processable(event):
+            return
+
+        self._scrolled_view.update_read_marker(event.marker_id)
+
+    def _on_read_up_to(
+        self,
+        _view: ConversationView,
+        stanza_id: str,
+        message_id: str,
+    ) -> None:
+        if self._contact is None or self._client is None:
+            return
+
+        self._client.get_module("MDS").publish_displayed(
+            self._contact,
+            stanza_id,
+            message_id or None,
+        )
+
     def _on_reaction_updated(self, event: events.ReactionUpdated) -> None:
         if not self._is_event_processable(event):
             return
@@ -515,9 +538,7 @@ class ChatControl(EventHelper):
             return
 
         if app.window.is_chat_active(self._contact.account, self._contact.jid):
-            app.window.mark_as_read(
-                self._contact.account, self._contact.jid, send_marker=True
-            )
+            app.window.mark_as_read(self._contact.account, self._contact.jid)
 
     @actionmethod
     def _on_activate_message_selection(

@@ -13,6 +13,7 @@ import sys
 from collections import defaultdict
 from collections.abc import Generator
 from collections.abc import Iterable
+from collections.abc import Iterator
 from dataclasses import dataclass
 from datetime import datetime
 from enum import IntEnum
@@ -48,6 +49,7 @@ from gajim.common.storage.archive.storage import MessageArchiveStorage
 from gajim.common.types import ChatContactT
 from gajim.common.util.datetime import get_start_of_day
 
+from gajim.gtk.conversation.read_tracker import ReadTracker
 from gajim.gtk.conversation.rows.base import BaseRow
 from gajim.gtk.conversation.rows.call import CallRow
 from gajim.gtk.conversation.rows.command_output import CommandOutputRow
@@ -99,6 +101,11 @@ class ConversationView(Gtk.ScrolledWindow):
             GObject.SignalFlags.RUN_LAST | GObject.SignalFlags.ACTION,
             None,
             (str,),
+        ),
+        "read-up-to": (
+            GObject.SignalFlags.RUN_LAST,
+            None,
+            (str, str),
         ),
     }
 
@@ -202,6 +209,13 @@ class ConversationView(Gtk.ScrolledWindow):
         self.add_controller(drag_controller)
         self.get_vadjustment().connect(
             "value-changed", self._on_drag_scroll_value_changed
+        )
+
+        self._read_tracker = ReadTracker(
+            self,
+            lambda stanza_id, message_id: self.emit(
+                "read-up-to", stanza_id, message_id
+            ),
         )
 
         self.set_child(self._list_box)
@@ -568,6 +582,12 @@ class ConversationView(Gtk.ScrolledWindow):
         if show_markers:
             self._load_displayed_marker()
 
+        self._read_tracker.bind(
+            self._storage.get_contact_value(
+                contact.account, contact.jid, "last_read_id"
+            )
+        )
+
         self._scroll_hint_row = ScrollHintRow(self._contact.account)
         self._list_box.append(self._scroll_hint_row)
 
@@ -639,6 +659,8 @@ class ConversationView(Gtk.ScrolledWindow):
         self._dm_occupant_markers.clear()
         self._dm_rows.clear()
         self._last_occupant_messages.clear()
+
+        self._read_tracker.reset()
 
     def reset(self) -> None:
         assert self._contact is not None
@@ -828,6 +850,7 @@ class ConversationView(Gtk.ScrolledWindow):
             # dozens of times per second, e.g. while the user drags a window
             # edge, even though at_bottom hasn't actually changed.
             self._at_bottom_notify_pending = True
+            self._read_tracker.schedule()
 
         if self._upper_complete:
             self._request_history_at_upper = None
@@ -1109,6 +1132,8 @@ class ConversationView(Gtk.ScrolledWindow):
             self._record_last_occupant_message(occupant_id, message)
             self._update_displayed_markers(message)
 
+        self._read_tracker.schedule()
+
     def _update_displayed_markers(self, message: mod.Message) -> None:
         if message.direction == ChatDirection.INCOMING:
             self._remove_obsolete_displayed_marker(message)
@@ -1245,11 +1270,32 @@ class ConversationView(Gtk.ScrolledWindow):
         self._dm_rows[displayed_id] = row
         self._list_box.append(row)
 
+    def update_read_marker(self, marker_id: str) -> None:
+        self._read_tracker.update_last_read(marker_id)
+
+    def is_view_active(self) -> bool:
+        if self._contact is None or self._applying_anchor or not self.get_mapped():
+            return False
+        return app.window.is_chat_active(self._contact.account, self._contact.jid)
+
     def get_message_row_by_pk(self, pk: int) -> MessageRow | None:
         return self._orig_pk_row_map.get(pk)
 
     def get_viewport_geometry(self, widget: Gtk.Widget) -> ViewportGeometry | None:
         return get_viewport_geometry(widget, self)
+
+    def iter_visible_rows(self) -> Iterator[tuple[BaseRow, ViewportGeometry]]:
+        row = self._list_box.get_row_at_y(round(self.get_vadjustment().get_value()))
+        while isinstance(row, BaseRow):
+            geometry = self.get_viewport_geometry(row)
+            if geometry is None or geometry.is_below:
+                return
+            if not geometry.is_above:
+                yield row, geometry
+            row = row.get_next_sibling()
+
+    def schedule_read_tracking(self) -> None:
+        self._read_tracker.schedule()
 
     def get_message_row_by_marker_id(self, marker_id: str) -> MessageRow | None:
         return self._stanza_id_row_map.get(marker_id) or self._message_id_row_map.get(
@@ -1386,6 +1432,8 @@ class ConversationView(Gtk.ScrolledWindow):
             # unset merged state.
             descendant_row.set_merged(False)
 
+        self._read_tracker.schedule()
+
     def _remove_from_maps(self, row: MessageRow) -> None:
         self._orig_pk_row_map.pop(row.orig_pk, None)
 
@@ -1406,6 +1454,7 @@ class ConversationView(Gtk.ScrolledWindow):
             self._stanza_id_row_map[event.stanza_id] = row
         row.set_acknowledged(event.pk)
         self._check_for_merge(row)
+        self._read_tracker.schedule()
 
     def _determine_autoscroll(self) -> bool:
         adj = self.get_vadjustment()
@@ -1497,6 +1546,12 @@ class ConversationView(Gtk.ScrolledWindow):
         )
         timeout_add_once(
             60, self._run_if_scroll_generation, generation, self._notify, "at-bottom"
+        )
+        timeout_add_once(
+            100,
+            self._run_if_scroll_generation,
+            generation,
+            self._read_tracker.schedule,
         )
 
     def _finish_scroll_restore(self) -> None:
@@ -1634,6 +1689,7 @@ class ConversationView(Gtk.ScrolledWindow):
 
         if message_row is not None:
             message_row.update_retractions()
+            self._read_tracker.schedule()
 
     def update_reactions(self, reaction_id: str) -> None:
         if isinstance(self._contact, GroupchatContact):
