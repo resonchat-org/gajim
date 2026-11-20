@@ -271,7 +271,7 @@ class ChatControl(EventHelper):
         self._jump_to_end_button.switch_contact(contact)
         self._message_row_actions.switch_contact(contact)
         self._scrolled_view.switch_contact(contact)
-        if not self._set_prepare_for_scroll:
+        if not self._set_prepare_for_scroll and not self._restore_scroll_position():
             self._request_history(None, "before")
         self._groupchat_state.switch_contact(contact)
         self._roster.switch_contact(contact)
@@ -472,6 +472,29 @@ class ChatControl(EventHelper):
             return
         self._scrolled_view.flush_read_tracking()
         self._contact.disconnect_all_from_obj(self)
+
+    def _restore_scroll_position(self) -> bool:
+        """Open the chat at the last read message if unread messages follow."""
+        assert self._contact is not None
+        account = self._contact.account
+        jid = self._contact.jid
+
+        state = app.storage.archive.get_contact(account, jid)
+        if state is None or state.last_read_id is None:
+            return False
+
+        marker_state = app.storage.archive.get_marker_message_and_unread_count(
+            account, jid, state.last_read_id
+        )
+        if marker_state is None or not marker_state[1]:
+            return False
+
+        message = marker_state[0]
+        self._scrolled_view.restore_position(
+            account, jid, message.timestamp, message.pk
+        )
+        self._scrolled_view.set_new_messages_target(message.timestamp, message.pk)
+        return True
 
     def _reset_position_jumps(self) -> None:
         self._jump_to_end_button.reset()
