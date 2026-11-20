@@ -462,6 +462,7 @@ class MAM(BaseModule):
         self._log.info(
             "Request finished: %s, last mam id: %s", result.jid, result.rsm.last
         )
+        self._client.get_module("MDS").sync_read_states(result.jid)
         yield result
 
     def request_archive_interval(
