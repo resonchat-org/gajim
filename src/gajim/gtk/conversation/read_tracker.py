@@ -17,6 +17,7 @@ from gajim.gtk.conversation.rows.message import MessageRow
 from gajim.gtk.conversation.viewport import Visibility
 
 if TYPE_CHECKING:
+    from gajim.gtk.conversation.markers import ConversationMarkers
     from gajim.gtk.conversation.view import ConversationView
 
 log = logging.getLogger("gajim.gtk.conversation.read_tracker")
@@ -25,16 +26,23 @@ READ_DWELL_MS = 3000
 
 
 class ReadTracker:
-    """Publishes read state after a viewport dwell."""
+    """Publishes read state after a viewport dwell and shows the open-time marker.
+
+    `_open_marker_id` is the last read message for a read marker which is not
+    shown yet.
+    """
 
     def __init__(
         self,
         view: ConversationView,
+        markers: ConversationMarkers,
         on_read_up_to: Callable[[str, str], None],
     ) -> None:
         self._view = view
+        self._markers = markers
         self._on_read_up_to = on_read_up_to
         self._last_read_id: str | None = None
+        self._open_marker_id: str | None = None
         self._dwell: dict[int, int] = {}
         self._emitted_pks: set[int] = set()
         self._idle_id: int | None = None
@@ -43,10 +51,12 @@ class ReadTracker:
         self._cancel_all()
         self._emitted_pks.clear()
         self._last_read_id = None
+        self._open_marker_id = None
 
     def bind(self, last_read_id: str | None) -> None:
         self.reset()
         self._last_read_id = last_read_id
+        self._open_marker_id = last_read_id
 
     def update_last_read(self, marker_id: str) -> None:
         self._last_read_id = marker_id
@@ -58,6 +68,18 @@ class ReadTracker:
     def schedule(self) -> None:
         if self._idle_id is None:
             self._idle_id = GLib.idle_add(self._on_idle)
+
+    def message_added(self, row: MessageRow, show_marker: bool) -> None:
+        if (
+            show_marker
+            and row.direction == ChatDirection.INCOMING
+            and not row.is_retracted
+            and self._last_read_id is not None
+            and self._open_marker_id is None
+        ):
+            self._markers.dismiss_read_marker()
+            self._open_marker_id = self._last_read_id
+        self.schedule()
 
     def flush(self) -> None:
         """Publish the newest message with a running dwell, then cancel timers."""
@@ -89,8 +111,33 @@ class ReadTracker:
 
     def _on_idle(self) -> bool:
         self._idle_id = None
+        self._finalize_pending_marker()
         self._update_dwell()
         return GLib.SOURCE_REMOVE
+
+    def _finalize_pending_marker(self) -> None:
+        """Evaluate the marker after a complete row-insertion cycle.
+
+        History is added one row at a time. Evaluating synchronously
+        would dismiss the marker when the last-read row is inserted, before
+        the unread rows that follow it have been added.
+        """
+        if self._open_marker_id is None or self._markers.has_read_marker():
+            return
+
+        view = self._view
+        reference = view.get_read_marker_reference_row(self._open_marker_id)
+        if reference is None:
+            return
+
+        if view.find_first_incoming_after(reference.orig_pk) is None:
+            if view.get_lower_complete():
+                self._open_marker_id = None
+            return
+
+        log.debug("Show read marker after message %s", self._open_marker_id)
+        self._markers.show_read_marker(reference.orig_pk)
+        self._open_marker_id = None
 
     def _update_dwell(self) -> None:
         view = self._view

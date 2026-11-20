@@ -49,6 +49,7 @@ from gajim.common.storage.archive.storage import MessageArchiveStorage
 from gajim.common.types import ChatContactT
 from gajim.common.util.datetime import get_start_of_day
 
+from gajim.gtk.conversation.markers import ConversationMarkers
 from gajim.gtk.conversation.read_tracker import ReadTracker
 from gajim.gtk.conversation.rows.base import BaseRow
 from gajim.gtk.conversation.rows.call import CallRow
@@ -65,6 +66,7 @@ from gajim.gtk.conversation.rows.muc_subject import MUCSubject
 from gajim.gtk.conversation.rows.scroll_hint import ScrollHintRow
 from gajim.gtk.conversation.rows.user_status import UserStatus
 from gajim.gtk.conversation.rows.widgets import MessageRowActions
+from gajim.gtk.conversation.viewport import get_content_point_geometry
 from gajim.gtk.conversation.viewport import get_viewport_geometry
 from gajim.gtk.conversation.viewport import ViewportGeometry
 from gajim.gtk.structs import SelectMessageParam
@@ -148,6 +150,8 @@ class ConversationView(Gtk.ScrolledWindow):
         # Ctrl/Cmd + Click toggle a row.
         self._list_box.set_activate_on_single_click(False)
 
+        self._markers = ConversationMarkers(self, self._list_box)
+
         # Keeps track of the number of rows shown in ConversationView
         self._row_count: int = 0
         self._max_row_count: int = 100
@@ -213,12 +217,13 @@ class ConversationView(Gtk.ScrolledWindow):
 
         self._read_tracker = ReadTracker(
             self,
+            self._markers,
             lambda stanza_id, message_id: self.emit(
                 "read-up-to", stanza_id, message_id
             ),
         )
 
-        self.set_child(self._list_box)
+        self.set_child(self._markers)
 
         app.ged.register_event_handler(
             "register-actions", ged.GUI1, self._on_register_actions
@@ -660,6 +665,7 @@ class ConversationView(Gtk.ScrolledWindow):
         self._dm_rows.clear()
         self._last_occupant_messages.clear()
 
+        self._markers.reset()
         self._read_tracker.reset()
 
     def reset(self) -> None:
@@ -704,12 +710,14 @@ class ConversationView(Gtk.ScrolledWindow):
         self._block_upper_scroll = False
 
         if anchor is None or not self._restore_scroll_anchor(anchor):
+            self._markers.update_layout()
             return
 
         # Gtk.Viewport applies the scroll position when it allocates its child,
         # so allocate a second time to make the correction part of this frame
         # instead of the next one.
         Gtk.ScrolledWindow.do_size_allocate(self, width, height, baseline)
+        self._markers.update_layout()
 
     def _get_scroll_anchor(self) -> tuple[Gtk.ListBoxRow | None, float] | None:
         """Remember which row sits at the top of the viewport, and where.
@@ -826,6 +834,7 @@ class ConversationView(Gtk.ScrolledWindow):
         self, adj: Gtk.Adjustment, _pspec: GObject.ParamSpec
     ) -> None:
         self._start_scrolling()
+        self._markers.update_visibility()
 
         if self._requesting is not None:
             return
@@ -1112,7 +1121,7 @@ class ConversationView(Gtk.ScrolledWindow):
 
             self.add_message(message)
 
-    def add_message(self, message: mod.Message) -> None:
+    def add_message(self, message: mod.Message, *, live: bool = False) -> None:
         message_row = MessageRow.from_db_row(self.contact, message)
         message_row.connect(
             "state-flags-changed", self._on_message_row_state_flags_changed
@@ -1132,7 +1141,10 @@ class ConversationView(Gtk.ScrolledWindow):
             self._record_last_occupant_message(occupant_id, message)
             self._update_displayed_markers(message)
 
-        self._read_tracker.schedule()
+        show_marker = (
+            live and not self._autoscroll and not self._markers.has_unseen_read_marker()
+        )
+        self._read_tracker.message_added(message_row, show_marker)
 
     def _update_displayed_markers(self, message: mod.Message) -> None:
         if message.direction == ChatDirection.INCOMING:
@@ -1271,6 +1283,7 @@ class ConversationView(Gtk.ScrolledWindow):
         self._list_box.append(row)
 
     def update_read_marker(self, marker_id: str) -> None:
+        """Does not move the visible read marker."""
         self._read_tracker.update_last_read(marker_id)
 
     def is_view_active(self) -> bool:
@@ -1281,8 +1294,39 @@ class ConversationView(Gtk.ScrolledWindow):
     def get_message_row_by_pk(self, pk: int) -> MessageRow | None:
         return self._orig_pk_row_map.get(pk)
 
+    def get_read_marker_reference_row(self, marker_id: str) -> MessageRow | None:
+        row = self.get_message_row_by_marker_id(marker_id)
+        if row is None:
+            return None
+
+        index = row.get_index()
+        reference = None if row.is_retracted else row
+        while reference is None and index > 0:
+            index -= 1
+            prev_row = self._list_box.get_row_at_index(index)
+            if isinstance(prev_row, MessageRow) and not prev_row.is_retracted:
+                reference = prev_row
+
+        if reference is None:
+            return None
+
+        index = row.get_index()
+        while True:
+            index += 1
+            next_row = self._list_box.get_row_at_index(index)
+            if next_row is None:
+                return reference
+            if not isinstance(next_row, MessageRow) or next_row.is_retracted:
+                continue
+            if next_row.direction == ChatDirection.INCOMING:
+                return reference
+            reference = next_row
+
     def get_viewport_geometry(self, widget: Gtk.Widget) -> ViewportGeometry | None:
         return get_viewport_geometry(widget, self)
+
+    def get_content_point_geometry(self, content_y: float) -> ViewportGeometry:
+        return get_content_point_geometry(content_y, self)
 
     def iter_visible_rows(self) -> Iterator[tuple[BaseRow, ViewportGeometry]]:
         row = self._list_box.get_row_at_y(round(self.get_vadjustment().get_value()))
@@ -1295,9 +1339,11 @@ class ConversationView(Gtk.ScrolledWindow):
             row = row.get_next_sibling()
 
     def flush_read_tracking(self) -> None:
+        self._markers.pause_fades()
         self._read_tracker.flush()
 
     def schedule_read_tracking(self) -> None:
+        self._markers.update_visibility()
         self._read_tracker.schedule()
 
     def get_message_row_by_marker_id(self, marker_id: str) -> MessageRow | None:
@@ -1582,6 +1628,7 @@ class ConversationView(Gtk.ScrolledWindow):
 
         adjustment = self.get_vadjustment()
         adjustment.set_value(adjustment.get_value() + delta)
+        self._markers.update_layout()
 
         if target.highlight:
             self._highlight_row(row)
@@ -1591,6 +1638,22 @@ class ConversationView(Gtk.ScrolledWindow):
             if row.pk == pk:
                 return row
 
+        return None
+
+    def find_first_incoming_after(self, pk: int) -> MessageRow | None:
+        reference = self._orig_pk_row_map.get(pk)
+        if reference is None:
+            return None
+
+        index = reference.get_index()
+        while row := self._list_box.get_row_at_index(index + 1):
+            index += 1
+            if (
+                isinstance(row, MessageRow)
+                and row.direction == ChatDirection.INCOMING
+                and not row.is_retracted
+            ):
+                return row
         return None
 
     def _highlight_row(self, row: BaseRow) -> None:

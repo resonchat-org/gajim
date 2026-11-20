@@ -78,3 +78,12 @@ def get_viewport_geometry(
 
     page_size = scrolled.get_vadjustment().get_page_size()
     return ViewportGeometry(point.y, widget.get_height(), page_size)
+
+
+def get_content_point_geometry(
+    content_y: float, scrolled: Gtk.ScrolledWindow
+) -> ViewportGeometry:
+    adjustment = scrolled.get_vadjustment()
+    return ViewportGeometry(
+        content_y - adjustment.get_value(), 0, adjustment.get_page_size()
+    )

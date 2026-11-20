@@ -628,7 +628,7 @@ class ChatControl(EventHelper):
 
     def _add_message(self, message: Message) -> None:
         if self._allow_add_message():
-            self._scrolled_view.add_message(message)
+            self._scrolled_view.add_message(message, live=True)
 
             if not self.view_is_at_bottom():
                 if message.direction == ChatDirection.OUTGOING:
