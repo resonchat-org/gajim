@@ -139,6 +139,11 @@ class ChatList(Gtk.ListBox, EventHelper, SignalManager):
         if chat is not None:
             chat.set_unread_count(count)
 
+    def lower_chat_unread_count(self, account: str, jid: JID, count: int) -> None:
+        chat = self._chats.get((account, jid))
+        if chat is not None and count < chat.get_unread_count(include_silent=True):
+            chat.update_unread_count(count)
+
     def set_filter(self, chat_filter: ChatFilters) -> None:
         self._current_filter = chat_filter
         self.invalidate_filter()
