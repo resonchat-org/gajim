@@ -444,7 +444,6 @@ class ChatListRow(Gtk.ListBoxRow, SignalManager):
         app.check_finalize(self)
 
     def _on_close_button_clicked(self, _button: Gtk.Button) -> None:
-        self.reset_unread()
         app.window.activate_action(
             "win.remove-chat", GLib.Variant("as", [self.account, str(self.jid)])
         )
@@ -458,7 +457,6 @@ class ChatListRow(Gtk.ListBoxRow, SignalManager):
     ) -> None:
         gesture_click.set_state(Gtk.EventSequenceState.CLAIMED)
         if gesture_click.get_current_button() == Gdk.BUTTON_MIDDLE:
-            self.reset_unread()
             app.window.activate_action(
                 "win.remove-chat", GLib.Variant("as", [self.account, str(self.jid)])
             )
