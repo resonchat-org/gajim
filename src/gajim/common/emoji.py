@@ -205,11 +205,16 @@ class _EmojiData:
         length = len(string)
 
         while pos < length:
+            if string[pos].isspace():
+                pos += 1
+                continue
+
             node = self._emoji_trie
             last_match = -1
 
             for i in range(pos, length):
                 node = node.get(string[i])
+
                 if node is None:
                     break
 
@@ -225,7 +230,7 @@ class _EmojiData:
             if 0 < max_chars < count:
                 return False
 
-        return True
+        return count > 0
 
     @staticmethod
     def _build_emoji_trie(sequences: dict[str, str | EmojiSequenceData]) -> _EmojiTrie:
