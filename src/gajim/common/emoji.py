@@ -209,15 +209,21 @@ class _EmojiData:
                 pos += 1
                 continue
 
+            # Starting at the trie root, we traverse the tree
+            # following a valid emoji sequence
             node = self._emoji_trie
             last_match = -1
 
+            # The next emoji sequence could be a prefix of string[pos:length]
             for i in range(pos, length):
                 node = node.get(string[i])
 
+                # The character is not part of an emoji sequence, but
+                # any char, including a valid whitespace or linebreak
                 if node is None:
                     break
 
+                # One possible emoji sequence has been found
                 if None in node:
                     last_match = i + 1
 
