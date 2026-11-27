@@ -562,6 +562,9 @@ button.search-use-query:checked {
     border-radius: 4px;
     margin: 4px;
 }
+.search-view-row.context-menu-open {
+    box-shadow: 0 0 4px 1px var(--accent-color);
+}
 .search-view-row-grid textview {
 	background: transparent;
 }

@@ -52,6 +52,7 @@ from gajim.gtk.util.classes import SignalManager
 from gajim.gtk.util.misc import convert_py_to_glib_datetime
 from gajim.gtk.util.misc import iterate_children
 from gajim.gtk.util.misc import iterate_listbox_children
+from gajim.gtk.widgets import GdkRectangle
 
 CSS_CLASS_FIELD_MISSING = "field-missing"
 
@@ -213,7 +214,7 @@ class SearchView(Gtk.Box, SignalManager, EventHelper):
             height_request=320,
         )
         breakpoint_bin.add_breakpoint(compact_breakpoint)
-        self.append(breakpoint_bin)
+        self.append(Adw.ToastOverlay(child=breakpoint_bin, hexpand=True, vexpand=True))
 
     def run_destroy(self) -> None:
         self._disconnect_all()
@@ -544,9 +545,13 @@ class RowHeader(Gtk.Box):
         self.append(header)
 
 
-class ResultRow(Gtk.ListBoxRow):
+class ResultRow(Gtk.ListBoxRow, SignalManager):
     def __init__(self, message: Message, highlight: re.Pattern[str] | None) -> None:
         Gtk.ListBoxRow.__init__(self)
+        SignalManager.__init__(self)
+
+        self._context_menu: Gtk.Popover | None = None
+        self._quote_button: Gtk.Button | None = None
 
         self._client = self._get_client(str(message.account.jid))
         self.account = self._client.account
@@ -613,7 +618,70 @@ class ResultRow(Gtk.ListBoxRow):
         grid.attach(self._message_widget, 1, 1, 2, 1)
         self.set_child(grid)
 
+        gesture = Gtk.GestureClick(
+            button=Gdk.BUTTON_SECONDARY,
+            propagation_phase=Gtk.PropagationPhase.CAPTURE,
+        )
+        self._connect(gesture, "pressed", self._on_context_menu, text)
+        self.add_controller(gesture)
+
         self._show_source_id: int | None = GLib.timeout_add(100, self._show_result)
+
+    def _on_context_menu(
+        self, gesture: Gtk.GestureClick, _n_press: int, x: float, y: float, text: str
+    ) -> None:
+        if self._context_menu is None:
+            self._create_context_menu(text)
+        assert self._context_menu is not None
+        assert self._quote_button is not None
+        self._quote_button.set_sensitive(app.window.get_control().has_active_chat())
+        gesture.set_state(Gtk.EventSequenceState.CLAIMED)
+        self._context_menu.set_pointing_to(GdkRectangle(x=int(x), y=int(y)))
+        self._context_menu.popup()
+
+    def _create_context_menu(self, text: str) -> None:
+        contents = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+
+        def add_button(
+            label: str, icon: str, callback: Callable[[Gtk.Button, str], None]
+        ) -> Gtk.Button:
+            row = Gtk.Box(spacing=8)
+            row.append(Gtk.Image(icon_name=icon))
+            row.append(Gtk.Label(label=label, xalign=0))
+            button = Gtk.Button(child=row, css_classes=["flat"])
+            self._connect(button, "clicked", callback, text)
+            contents.append(button)
+            return button
+
+        add_button(_("Copy message"), "lucide-copy-symbolic", self._copy_message)
+        self._quote_button = add_button(
+            _("Quote message"),
+            "lucide-message-square-quote-symbolic",
+            self._quote_message,
+        )
+        self._context_menu = Gtk.Popover(child=contents, has_arrow=False)
+        self._context_menu.set_parent(self)
+        self._connect(self._context_menu, "map", self._on_context_menu_mapped)
+        self._connect(self._context_menu, "unmap", self._on_context_menu_unmapped)
+
+    def _on_context_menu_mapped(self, _popover: Gtk.Popover) -> None:
+        self.add_css_class("context-menu-open")
+
+    def _on_context_menu_unmapped(self, _popover: Gtk.Popover) -> None:
+        self.remove_css_class("context-menu-open")
+
+    def _copy_message(self, _button: Gtk.Button, text: str) -> None:
+        assert self._context_menu is not None
+        self._context_menu.popdown()
+        self.get_clipboard().set(text)
+        overlay = self.get_ancestor(Adw.ToastOverlay)
+        assert isinstance(overlay, Adw.ToastOverlay)
+        overlay.add_toast(Adw.Toast(title=_("Message copied to clipboard"), timeout=2))
+
+    def _quote_message(self, _button: Gtk.Button, text: str) -> None:
+        assert self._context_menu is not None
+        self._context_menu.popdown()
+        app.window.quote_in_current_chat(text)
 
     def _show_result(self) -> bool:
         self._show_source_id = None
@@ -624,6 +692,12 @@ class ResultRow(Gtk.ListBoxRow):
         self._message_widget.set_highlight(pattern)
 
     def run_destroy(self) -> None:
+        if self._context_menu is not None:
+            self._context_menu.popdown()
+            self._context_menu.unparent()
+            self._context_menu = None
+            self._quote_button = None
+        self._disconnect_all()
         if self._show_source_id is not None:
             GLib.source_remove(self._show_source_id)
             self._show_source_id = None

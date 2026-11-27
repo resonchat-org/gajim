@@ -1060,6 +1060,16 @@ class MainWindow(Adw.ApplicationWindow, EventHelper):  # ty: ignore[invalid-meth
 
         control.scroll_to_message(message.pk, message.timestamp)
 
+    def quote_in_current_chat(self, text: str) -> None:
+        if not self.get_control().has_active_chat():
+            return
+
+        self._app_side_bar.select_chat()
+        self._main_stack.show_chat_page()
+        self.get_layout().show_chat_stack()
+        self.present()
+        self.get_chat_stack().get_message_action_box().insert_as_quote(text)
+
     def select_next_chat(
         self, direction: Direction, unread_first: bool = False
     ) -> None:
