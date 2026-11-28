@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import logging
+from collections.abc import Iterator
 from dataclasses import dataclass
 
 from gi.repository import Gio
@@ -249,6 +250,9 @@ class _EmojiData:
             node[None] = {}
 
         return root
+
+    def __iter__(self) -> Iterator[tuple[str, str | EmojiSequenceData]]:
+        yield from self._emoji_data.items()
 
 
 EmojiData = _EmojiData()
