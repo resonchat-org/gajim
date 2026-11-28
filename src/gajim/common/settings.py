@@ -105,7 +105,7 @@ _CallbackDict = dict[
 ]
 
 if app.is_flatpak():
-    app_overrides = "/app/app-overrides.json"
+    app_overrides = "/run/host/etc/gajim/app-overrides.json"
 else:
     app_overrides = "/etc/gajim/app-overrides.json"
 OVERRIDES_PATH = Path(app_overrides)
