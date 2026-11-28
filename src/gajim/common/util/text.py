@@ -10,6 +10,7 @@ import random
 import re
 import string
 import textwrap
+from itertools import tee
 from re import Match
 
 from gi.repository import GLib
@@ -59,6 +60,32 @@ def jid_to_iri(jid: str) -> str:
 
 def quote_text(text: str) -> str:
     return "> " + text.replace("\n", "\n> ") + "\n"
+
+
+def first_user_message_line(text: str, nickname: str | None) -> str:
+    is_me_message = text.startswith("/me ") and nickname is not None
+    if is_me_message:
+        print("starts with me")
+        text = text.replace("/me", f"* {nickname}", 1)
+
+    # Display the first non-empty, non-quote line if existing, else the first line
+    lines, fallback = tee(line for line in text.splitlines() if line.strip())
+
+    line = next(
+        (line for line in lines if not line.startswith(">")),
+        next(fallback, None),
+    )
+    assert line is not None
+
+    if line.startswith("```"):
+        line = _("Code snippet")
+
+    # Escape and wrap only the displayed line, so tags are always balanced
+    text = GLib.markup_escape_text(line)
+    if is_me_message:
+        text = f"<i>{text}</i>"
+
+    return text.strip()
 
 
 def format_duration(ns: float, total_ns: float) -> str:
