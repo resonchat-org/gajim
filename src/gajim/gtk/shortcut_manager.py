@@ -9,9 +9,11 @@ from typing import TypedDict
 
 import logging
 import sys
+from collections.abc import Callable
 from collections.abc import Iterator
 
 from gi.repository import Adw
+from gi.repository import Gdk
 from gi.repository import Gio
 from gi.repository import GLib
 from gi.repository import GObject
@@ -78,10 +80,11 @@ class ShortcutManager:
 
     def install_shortcuts(
         self, widget: Gtk.Widget, group_name: list[GroupsT] | GroupsT
-    ) -> None:
+    ) -> list[Gtk.ShortcutController]:
         if not isinstance(group_name, list):
             group_name = [group_name]
 
+        controllers = []
         for name in group_name:
             scope = Gtk.ShortcutScope.LOCAL
             if name.endswith("global"):
@@ -98,6 +101,51 @@ class ShortcutManager:
                 propagation_phase=propagation_phase,
             )
             widget.add_controller(controller)
+            controllers.append(controller)
+
+        return controllers
+
+
+class ShortcutPressGuard:
+    def __init__(self, controller: Gtk.ShortcutController) -> None:
+        self._controller = controller
+        self._pressed_keys: set[int] = set()
+        widget = controller.get_widget()
+        assert widget is not None
+
+        keys = Gtk.EventControllerKey(propagation_phase=Gtk.PropagationPhase.CAPTURE)
+        keys.connect("key-released", self._on_key_released)
+        widget.add_controller(keys)
+
+        focus = Gtk.EventControllerFocus()
+        focus.connect("leave", self._on_focus_left)
+        widget.add_controller(focus)
+
+    def once_per_press(
+        self, callback: Callable[[Gio.SimpleAction, GLib.Variant | None], None]
+    ) -> Callable[[Gio.SimpleAction, GLib.Variant | None], None]:
+        def activate(action: Gio.SimpleAction, parameter: GLib.Variant | None) -> None:
+            event = self._controller.get_current_event()
+            if isinstance(event, Gdk.KeyEvent):
+                keycode = event.get_keycode()
+                if keycode in self._pressed_keys:
+                    return
+                self._pressed_keys.add(keycode)
+            callback(action, parameter)
+
+        return activate
+
+    def _on_key_released(
+        self,
+        _controller: Gtk.EventControllerKey,
+        _keyval: int,
+        keycode: int,
+        _state: Gdk.ModifierType,
+    ) -> None:
+        self._pressed_keys.discard(keycode)
+
+    def _on_focus_left(self, _controller: Gtk.EventControllerFocus) -> None:
+        self._pressed_keys.clear()
 
 
 class AcceleratorDict(TypedDict):

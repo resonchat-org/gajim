@@ -48,6 +48,7 @@ from gajim.gtk.search_contact_filter import SearchContactFilter
 from gajim.gtk.search_user_filter import SearchUserFilterWindow
 from gajim.gtk.search_user_filter import SearchUserListItem
 from gajim.gtk.search_user_filter import SearchUserListView
+from gajim.gtk.shortcut_manager import ShortcutPressGuard
 from gajim.gtk.util.classes import SignalManager
 from gajim.gtk.util.misc import convert_py_to_glib_datetime
 from gajim.gtk.util.misc import iterate_children
@@ -142,16 +143,18 @@ class SearchView(Gtk.Box, SignalManager, EventHelper):
         self._connect(self._ui.results_scrolled, "edge-reached", self._on_edge_reached)
         self._connect(self._ui.results_listbox, "row-activated", self._on_row_activated)
 
+        manager = app.app.get_shortcut_manager()
+        (controller,) = manager.install_shortcuts(self, "search")
+        press_guard = ShortcutPressGuard(controller)
         actions = Gio.SimpleActionGroup()
         for name, callback in (
-            ("toggle-highlight", self._toggle_highlight),
+            ("toggle-highlight", press_guard.once_per_press(self._toggle_highlight)),
             ("reset", self._confirm_reset_search),
         ):
             action = Gio.SimpleAction.new(name, None)
             self._connect(action, "activate", callback)
             actions.add_action(action)
         self.insert_action_group("search", actions)
-        app.app.get_shortcut_manager().install_shortcuts(self, "search")
 
     def _setup_reset_button(self) -> None:
         shortcuts = app.app.get_shortcut_manager().get_group("search")
