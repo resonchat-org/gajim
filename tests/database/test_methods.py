@@ -248,15 +248,138 @@ class MethodsTest(unittest.TestCase):
 
         self.assertEqual(message.id, "messageid9")
 
-    def test_search_archive(self) -> None:
-        # TODO
-        return
-        # remote_jid = JID.from_string(f'remote1@jid.org')
-        # self._insert_messages(
-        #     'testacc1', remote_jid=remote_jid, message='test', count=100)
+    def test_search_archive_filters_senders_and_date(self) -> None:
+        room = JID.from_string("room@conference.example.org")
+        alice = JID.from_string("alice@example.org")
+        bob = JID.from_string("bob@example.org")
+        start = datetime(2026, 1, 2, tzinfo=UTC)
+        stamp = start + timedelta(hours=12)
+        end = start + timedelta(days=1, microseconds=-1)
 
-        # iterator = self._archive.search_archive('testacc1', remote_jid, 'test')
-        # messages = list(iterator)
+        for remote, nick, text, timestamp, real_jid in (
+            (room, "Renamed", "room sender", stamp, alice.new_with(resource="Phone")),
+            (room, "Élodie", "nickname sender", stamp, None),
+            (room, "Bob", "other room sender", stamp, bob),
+            (alice, None, "direct sender", stamp, None),
+            (bob, "Élodie", "direct resource", stamp, None),
+            (alice, None, "outside date", stamp + timedelta(days=1), None),
+        ):
+            message_type = MessageType.CHAT
+            occupant = None
+            if remote == room:
+                message_type = MessageType.GROUPCHAT
+                if real_jid is not None:
+                    occupant = mod.Occupant(
+                        account_=self._account,
+                        remote_jid_=room,
+                        id=str(real_jid),
+                        real_remote_jid_=real_jid,
+                        nickname=nick,
+                        updated_at=timestamp,
+                    )
+
+            self._archive.insert_object(
+                mod.Message(
+                    account_=self._account,
+                    remote_jid_=remote,
+                    resource=nick,
+                    type=message_type,
+                    direction=ChatDirection.INCOMING,
+                    timestamp=timestamp,
+                    state=MessageState.ACKNOWLEDGED,
+                    text=text,
+                    occupant_=occupant,
+                )
+            )
+
+        messages = self._archive.search_archive(
+            self._account,
+            None,
+            "",
+            from_users=["Élodie"],
+            from_jids=[alice],
+            after=start,
+            before=end,
+            direction=ChatDirection.INCOMING,
+        )
+        self.assertCountEqual(
+            [message.text for message in messages],
+            ["room sender", "nickname sender", "direct sender"],
+        )
+        messages = self._archive.search_archive(
+            self._account, room, "", from_jids=[alice], after=start, before=end
+        )
+        self.assertEqual([message.text for message in messages], ["room sender"])
+
+    def test_search_archive_separates_room_senders_with_the_same_nick(self) -> None:
+        room = JID.from_string("room@conference.example.org")
+        alice = JID.from_string("alice@example.org")
+        bob = JID.from_string("bob@example.org")
+        stamp = datetime(2026, 1, 2, tzinfo=UTC)
+        nick = "Alex"
+
+        for text, occupant_id, real_jid in (
+            ("alice", "occupant-a", alice),
+            ("bob", "occupant-b", bob),
+            ("unknown occupant", "occupant-c", None),
+            ("legacy message", None, None),
+        ):
+            occupant = None
+            if occupant_id is not None:
+                occupant = mod.Occupant(
+                    account_=self._account,
+                    remote_jid_=room,
+                    id=occupant_id,
+                    real_remote_jid_=real_jid,
+                    nickname=nick,
+                    updated_at=stamp,
+                )
+            self._archive.insert_object(
+                mod.Message(
+                    account_=self._account,
+                    remote_jid_=room,
+                    resource=nick,
+                    type=MessageType.GROUPCHAT,
+                    direction=ChatDirection.INCOMING,
+                    timestamp=stamp,
+                    state=MessageState.ACKNOWLEDGED,
+                    text=text,
+                    occupant_=occupant,
+                )
+            )
+
+        for jids, nicks, expected in (
+            ([alice], None, ["alice"]),
+            ([bob], None, ["bob"]),
+            ([], [nick], ["unknown occupant", "legacy message"]),
+            ([alice], [nick], ["alice", "unknown occupant", "legacy message"]),
+        ):
+            with self.subTest(jids=jids, nicks=nicks):
+                messages = self._archive.search_archive(
+                    self._account, room, "", from_jids=jids, from_users=nicks
+                )
+                self.assertCountEqual([message.text for message in messages], expected)
+
+    def test_search_archive_matches_case_and_whole_words(self) -> None:
+        jid = JID.from_string("contact@example.org")
+        for index, text in enumerate(
+            ("Café", "CAFÉ!", "caféteria", "cafe", "x.y", "xay")
+        ):
+            self._insert_messages(
+                remote_jid=jid, message=text, message_id=str(index), count=1
+            )
+
+        for query, pattern, expected in (
+            ("Café", "(?i)Café", ["Café", "CAFÉ!", "caféteria"]),
+            ("Café", "Café", ["Café"]),
+            ("Café", r"(?i)(?<!\w)Café(?!\w)", ["Café", "CAFÉ!"]),
+            ("x.y", r"(?i)x\.y", ["x.y"]),
+        ):
+            with self.subTest(pattern=pattern):
+                messages = self._archive.search_archive(
+                    self._account, jid, query, pattern=pattern
+                )
+                self.assertCountEqual([message.text for message in messages], expected)
 
     def test_get_days_containing_messages(self) -> None:
         localtime = datetime(2023, 12, 31, 23, 59, 59, tzinfo=dt.UTC).astimezone()
