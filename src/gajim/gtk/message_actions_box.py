@@ -958,9 +958,21 @@ class MessageActionsBox(Gtk.Grid, EventHelper, SignalManager):
             log.warning("Could not determine clipboard mime types")
             return
 
-        if "image/png" in mime_types or "image/bmp" in mime_types:
-            textview.stop_emission_by_name("paste-clipboard")
-            cancellable = self._start_paste()
+        # Check types, not MIME types: GTK also reads file lists offered via
+        # the file transfer portal, and images in any format it can decode
+        gtypes = formats.union_deserialize_gtypes()
+        has_files = gtypes.contain_gtype(Gdk.FileList)
+        has_image = gtypes.contain_gtype(Gdk.Texture)
+        if not has_files and not has_image:
+            log.info(
+                "No files or image GTK can read, pasting text if any: %s", mime_types
+            )
+            return
+
+        # Prevent TextView from pasting the clipboard as text:
+        textview.stop_emission_by_name("paste-clipboard")
+        cancellable = self._start_paste()
+        if has_image:
             # GDK has no timeout for clipboard reads. On X11, large images are
             # transferred in chunks (INCR), and if a chunk never arrives, the
             # read never finishes and the "Processing image…" overlay stays.
@@ -969,23 +981,24 @@ class MessageActionsBox(Gtk.Grid, EventHelper, SignalManager):
             self._paste_timeout_id = GLib.timeout_add_seconds(
                 PASTE_IMAGE_TIMEOUT, self._on_paste_image_timeout
             )
-            self._paste_image(clipboard, cancellable)
-            return
 
-        if "text/uri-list" in mime_types:
-            # Prevent TextView from pasting the URIs as text:
-            textview.stop_emission_by_name("paste-clipboard")
-            cancellable = self._start_paste()
+        # As before, PNG and BMP go first: the clipboard holds the image as it
+        # was copied, while the file may have changed since. Other formats go
+        # after files: Finder on macOS adds the icon of a copied file as TIFF.
+        image_first = formats.contain_mime_type("image/png") or (
+            formats.contain_mime_type("image/bmp")
+        )
+        if has_files and not image_first:
             clipboard.read_value_async(
                 Gdk.FileList,
                 0,
                 cancellable,
                 self._on_clipboard_read_value_finished,
-                cancellable,
+                (cancellable, has_image),
             )
             return
 
-        log.info("Could not process clipboard mime type %s", mime_types)
+        self._paste_image(clipboard, cancellable)
 
     def _paste_image(
         self, clipboard: Gdk.Clipboard, cancellable: Gio.Cancellable
@@ -1019,11 +1032,11 @@ class MessageActionsBox(Gtk.Grid, EventHelper, SignalManager):
 
     def _on_paste_image_timeout(self) -> bool:
         self._paste_timeout_id = None
-        log.warning("Reading the image from the clipboard timed out")
+        log.warning("Reading the clipboard timed out")
         self._reset_image_paste()
         InformationAlertDialog(
             _("Pasting Content Failed"),
-            _("The image could not be read from the clipboard."),
+            _("The clipboard content could not be read."),
         )
         return GLib.SOURCE_REMOVE
 
@@ -1031,8 +1044,9 @@ class MessageActionsBox(Gtk.Grid, EventHelper, SignalManager):
         self,
         clipboard: Gdk.Clipboard,
         result: Gio.AsyncResult,
-        cancellable: Gio.Cancellable,
+        paste: tuple[Gio.Cancellable, bool],
     ) -> None:
+        cancellable, has_image = paste
         if cancellable is not self._paste_cancellable:
             log.info("Ignoring clipboard file list read that was given up")
             return
@@ -1040,6 +1054,8 @@ class MessageActionsBox(Gtk.Grid, EventHelper, SignalManager):
         try:
             file_list = clipboard.read_value_finish(result)
         except Exception as e:
+            # Not the image: next to a file list, it can be just the icon of
+            # the file, as Finder on macOS adds one
             log.info("FileList read failed, trying text fallback: %s", e)
             self._paste_text(clipboard, cancellable)
             return
@@ -1050,9 +1066,17 @@ class MessageActionsBox(Gtk.Grid, EventHelper, SignalManager):
             return
 
         files = file_list.get_files()
-        if not files or not all(file.has_uri_scheme("file") for file in files):
+        local = [file.has_uri_scheme("file") for file in files]
+        if not files or not all(local):
             # Not local files, e.g. a link copied in Safari, which GTK also
-            # offers as a file list: paste it as text
+            # offers as a file list
+            if has_image and not any(local):
+                # Only links: paste the image they come with. A selection that
+                # also has local files is pasted as text, not as its thumbnail.
+                log.info("Clipboard has links and an image, pasting the image")
+                self._paste_image(clipboard, cancellable)
+                return
+
             log.info("Clipboard URIs are not local files, trying text fallback")
             self._paste_text(clipboard, cancellable)
             return
