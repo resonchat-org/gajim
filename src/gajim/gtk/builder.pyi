@@ -554,12 +554,6 @@ class RosterItemExchangeBuilder(Builder):
     accept_button: Gtk.Button
 
 class SearchViewBuilder(Builder):
-    calendar_popover: Gtk.Popover
-    calendar: Gtk.Calendar
-    first_day_button: Gtk.Button
-    previous_day_button: Gtk.Button
-    next_day_button: Gtk.Button
-    last_day_button: Gtk.Button
     search_content: Adw.BreakpointBin
     search_box: Gtk.Box
     search_header: Gtk.Grid
@@ -567,7 +561,6 @@ class SearchViewBuilder(Builder):
     query_box: Gtk.Box
     search_entry: Gtk.SearchEntry
     search_button: Gtk.Button
-    calendar_button: Gtk.MenuButton
     search_actions: Gtk.Box
     reset_button: Gtk.Button
     pop_out_button: Gtk.Button

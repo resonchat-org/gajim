@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from gi.repository import Gio
 from gi.repository import GLib
 from gi.repository import Gtk
 
@@ -35,6 +36,7 @@ from gajim.gtk.menus import get_groupchat_menu
 from gajim.gtk.menus import get_private_chat_menu
 from gajim.gtk.menus import get_self_contact_menu
 from gajim.gtk.menus import get_singlechat_menu
+from gajim.gtk.search_calendar import SearchCalendarPopover
 from gajim.gtk.util.classes import SignalManager
 from gajim.gtk.util.misc import get_ui_string
 from gajim.gtk.widgets import AccountBadge
@@ -56,6 +58,9 @@ class ChatBanner(Gtk.Box, EventHelper, SignalManager):
     _robot_image: Gtk.Image = Gtk.Template.Child()
     _description_label: Gtk.Label = Gtk.Template.Child()
     _additional_items_box: Gtk.Box = Gtk.Template.Child()
+    _history_button: Gtk.MenuButton = Gtk.Template.Child()
+    _history_popover: SearchCalendarPopover = Gtk.Template.Child()
+    _share_button_box: Gtk.Box = Gtk.Template.Child()
     _share_menu_button: Gtk.MenuButton = Gtk.Template.Child()
     _contact_info_button: Gtk.Button = Gtk.Template.Child()
     _muc_invite_button: Gtk.Button = Gtk.Template.Child()
@@ -93,11 +98,21 @@ class ChatBanner(Gtk.Box, EventHelper, SignalManager):
         )
         self._chat_menu_button.set_create_popup_func(self._set_chat_menu)
 
+        actions = Gio.SimpleActionGroup()
+        browse_history = Gio.SimpleAction.new("browse-history", None)
+        self._connect(browse_history, "activate", self._history_popover.browse_history)
+        actions.add_action(browse_history)
+        self.insert_action_group("banner", actions)
+
     def clear(self) -> None:
+        self._history_popover.set_contact(None)
+        self._history_button.set_visible(False)
         self._disconnect_signals()
         self.unregister_events()
 
     def switch_contact(self, contact: types.ChatContactT) -> None:
+        self._history_popover.set_contact(contact)
+        self._history_button.set_visible(not self._narrow)
         self._disconnect_signals()
         self._client = app.get_client(contact.account)
         self._contact = contact
@@ -243,6 +258,9 @@ class ChatBanner(Gtk.Box, EventHelper, SignalManager):
         if self._narrow == narrow:
             return
         self._narrow = narrow
+        self._history_popover.set_narrow(narrow)
+        self._history_button.set_visible(not narrow and self._contact is not None)
+        self._share_button_box.set_visible(not narrow)
 
         # In narrow mode contact-info/share/invite buttons are
         # folded into the 3-dot menu.
@@ -372,7 +390,6 @@ class ChatBanner(Gtk.Box, EventHelper, SignalManager):
         else:
             self._share_menu_button.set_tooltip_text(_("Share Contact…"))
         self._share_menu_button.set_sensitive(not self._contact.is_pm_contact)
-        self._share_menu_button.set_visible(not self._narrow)
         self._jid_label.set_text(str(self._contact.jid))
 
     def _get_share_uri(self) -> str:
