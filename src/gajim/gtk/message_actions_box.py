@@ -7,8 +7,10 @@ from __future__ import annotations
 from typing import Any
 
 import logging
+import threading
 import uuid
 from collections import defaultdict
+from collections.abc import Callable
 from pathlib import Path
 
 from gi.repository import Adw
@@ -65,6 +67,21 @@ log = logging.getLogger("gajim.gtk.messageactionsbox")
 PASTE_IMAGE_TIMEOUT = 10
 
 
+def _encode_png(
+    texture: Gdk.Texture,
+    callback: Callable[[bytes | None, Exception | None, Gio.Cancellable], None],
+    cancellable: Gio.Cancellable,
+) -> None:
+    # Runs in a worker thread: it only touches the texture (GdkTexture is
+    # thread-safe) and hands the result to the main thread
+    try:
+        image_bytes = texture.save_to_png_bytes().get_data()
+    except Exception as error:
+        GLib.idle_add(callback, None, error, cancellable)
+        return
+    GLib.idle_add(callback, image_bytes, None, cancellable)
+
+
 class MessageActionsBox(Gtk.Grid, EventHelper, SignalManager):
     @GObject.Property(type=bool, default=False)
     def compact(self) -> bool:  # pyright: ignore
@@ -84,6 +101,10 @@ class MessageActionsBox(Gtk.Grid, EventHelper, SignalManager):
         # Pending clipboard paste, see _on_paste_clipboard()
         self._paste_cancellable: Gio.Cancellable | None = None
         self._paste_timeout_id: int | None = None
+        self._encoder_busy = False
+        # Image of the current paste waiting for the encoder, dropped when the
+        # paste is given up
+        self._encoder_next: tuple[Gdk.Texture, Gio.Cancellable] | None = None
         # XEP-0308 Message Correction
         self._correcting: dict[ChatContactT, str | None] = defaultdict(lambda: None)
         self._last_message_id: dict[ChatContactT, str | None] = {}
@@ -1011,6 +1032,8 @@ class MessageActionsBox(Gtk.Grid, EventHelper, SignalManager):
             self._paste_cancellable.cancel()
             self._paste_cancellable = None
 
+        self._encoder_next = None
+
         self._ui.input_overlay.set_visible(False)
 
     def _on_paste_image_timeout(self) -> bool:
@@ -1121,22 +1144,55 @@ class MessageActionsBox(Gtk.Grid, EventHelper, SignalManager):
             self._reset_image_paste()
             return
 
-        temp_dir = configpaths.get_temp_dir()
-        image_path = temp_dir / f"{uuid.uuid4()}.png"
+        self._encode_image(texture, cancellable)
 
+    def _encode_image(self, texture: Gdk.Texture, cancellable: Gio.Cancellable) -> None:
+        # Encoding a photo as PNG takes seconds, so it runs in a thread. It
+        # can't be stopped: run one at a time and keep only the latest request.
+        if self._encoder_busy:
+            self._encoder_next = (texture, cancellable)
+            return
+
+        thread = threading.Thread(
+            target=_encode_png,
+            args=(texture, self._on_paste_image_encoded, cancellable),
+            name="PasteImageEncoder",
+            daemon=True,
+        )
         try:
-            image = texture.save_to_png_bytes()
-            image_bytes = image.get_data()
-            if not image_bytes:
-                log.error("Could not process pasted image")
-                self._reset_image_paste()
-                return
-
-        except GLib.Error as e:
-            log.error("Error while trying to store pasted image: %s", e)
+            thread.start()
+        except RuntimeError as error:
+            log.error("Could not start encoding pasted image: %s", error)
             self._reset_image_paste()
             return
 
+        self._encoder_busy = True
+
+    def _on_paste_image_encoded(
+        self,
+        image_bytes: bytes | None,
+        error: Exception | None,
+        cancellable: Gio.Cancellable,
+    ) -> None:
+        self._encoder_busy = False
+        if self._encoder_next is not None:
+            texture, next_cancellable = self._encoder_next
+            self._encoder_next = None
+            self._encode_image(texture, next_cancellable)
+
+        if cancellable is not self._paste_cancellable:
+            # The paste was given up (chat switch or a newer paste) while the
+            # image was encoded
+            log.info("Ignoring encoded clipboard image that was given up")
+            return
+
+        if error is not None or not image_bytes:
+            log.error("Could not encode pasted image: %s", error)
+            self._reset_image_paste()
+            return
+
+        temp_dir = configpaths.get_temp_dir()
+        image_path = temp_dir / f"{uuid.uuid4()}.png"
         write_file_async(
             image_path,
             image_bytes,
