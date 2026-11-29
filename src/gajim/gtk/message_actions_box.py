@@ -961,9 +961,6 @@ class MessageActionsBox(Gtk.Grid, EventHelper, SignalManager):
         if "image/png" in mime_types or "image/bmp" in mime_types:
             textview.stop_emission_by_name("paste-clipboard")
             cancellable = self._start_paste()
-            self._ui.input_overlay.set_visible(True)
-            self._ui.input_overlay_label.set_text(_("Processing image…"))
-
             # GDK has no timeout for clipboard reads. On X11, large images are
             # transferred in chunks (INCR), and if a chunk never arrives, the
             # read never finishes and the "Processing image…" overlay stays.
@@ -972,9 +969,7 @@ class MessageActionsBox(Gtk.Grid, EventHelper, SignalManager):
             self._paste_timeout_id = GLib.timeout_add_seconds(
                 PASTE_IMAGE_TIMEOUT, self._on_paste_image_timeout
             )
-            clipboard.read_texture_async(
-                cancellable, self._on_clipboard_read_texture_finished, cancellable
-            )
+            self._paste_image(clipboard, cancellable)
             return
 
         if "text/uri-list" in mime_types:
@@ -991,6 +986,15 @@ class MessageActionsBox(Gtk.Grid, EventHelper, SignalManager):
             return
 
         log.info("Could not process clipboard mime type %s", mime_types)
+
+    def _paste_image(
+        self, clipboard: Gdk.Clipboard, cancellable: Gio.Cancellable
+    ) -> None:
+        self._ui.input_overlay.set_visible(True)
+        self._ui.input_overlay_label.set_text(_("Processing image…"))
+        clipboard.read_texture_async(
+            cancellable, self._on_clipboard_read_texture_finished, cancellable
+        )
 
     def _start_paste(self) -> Gio.Cancellable:
         # Only the latest paste may finish
