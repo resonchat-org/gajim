@@ -223,6 +223,11 @@ class Contacts(BaseModule):
         contact = contact.get_resource(resource)
         return contact
 
+    def iter_groupchat_contacts(self) -> Iterator[GroupchatContact]:
+        for contact in self._contacts.values():
+            if isinstance(contact, GroupchatContact):
+                yield contact
+
     def get_contact_if_exists(
         self, jid: JID
     ) -> BareContact | ResourceContact | GroupchatContact | GroupchatParticipant | None:

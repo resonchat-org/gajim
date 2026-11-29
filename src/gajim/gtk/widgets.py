@@ -163,7 +163,6 @@ class AccountBadge(Gtk.Label):
 
     def do_unroot(self) -> None:
         app.settings.disconnect_signals(self)
-        Gtk.Label.do_unroot(self)
         app.check_finalize(self)
 
     @GObject.Property(type=str)
