@@ -505,6 +505,51 @@ calendar.search-calendar:not(:focus) > grid > label:focus {
     padding: 13px 12px 12px 12px;
     background-color: var(--view-bg-color);
 }
+.search-query-entry {
+    background-color: color-mix(in srgb, currentColor 10%, transparent);
+}
+.search-query-entry:dir(ltr) {
+    border-radius: 9px 0 0 9px;
+}
+.search-query-entry:dir(rtl) {
+    border-radius: 0 9px 9px 0;
+}
+.search-query-entry > entry {
+    background: transparent;
+    box-shadow: none;
+    outline: none;
+}
+.search-query-entry:focus-within {
+    box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--accent-color) 50%, transparent);
+}
+.search-query-entry.field-missing {
+    box-shadow: inset 0 0 0 2px var(--error-color);
+}
+.search-query-options > button,
+button.search-use-query {
+    min-width: 24px;
+    min-height: 26px;
+    padding: 0 4px;
+}
+.search-query-options.options-active > button,
+button.search-use-query:checked {
+    color: var(--accent-color);
+    background-color: color-mix(in srgb, var(--accent-color) 20%, transparent);
+}
+.search-view button.search-filter-pill {
+    min-width: 0;
+    min-height: 0;
+    padding: 4px 7px;
+}
+.search-view .active-search-filters {
+    padding: 2px 0;
+}
+.search-view .active-search-filters listview {
+    border-spacing: 0 4px;
+}
+.search-view .active-search-filters listview > row {
+    padding: 0;
+}
 .search-view-row {
     padding: 4px 3px 4px 6px;
     border-radius: 4px;

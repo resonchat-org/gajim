@@ -1362,6 +1362,7 @@ class MainWindow(Adw.ApplicationWindow, EventHelper):  # ty: ignore[invalid-meth
         self.show_toast(Adw.Toast(title=_("Gajim is quitting…"), timeout=0))
         self._unread_counter.shutdown()
         app.ged.raise_event(events.PrepareForShutdown())
+        self.get_chat_stack().run_destroy()
 
         if self.is_visible():
             window_width, window_height = self.get_width(), self.get_height()

@@ -174,8 +174,7 @@ class ChatStack(Gtk.Stack, EventHelper, SignalManager):
             ]
         )
 
-    def do_unroot(self) -> None:
-        Gtk.Stack.do_unroot(self)
+    def run_destroy(self) -> None:
         self._disconnect_all()
         self.unregister_events()
         self._search_view.run_destroy()
@@ -207,7 +206,7 @@ class ChatStack(Gtk.Stack, EventHelper, SignalManager):
         for action in actions:
             action = app.window.lookup_action(action)
             assert action is not None
-            action.connect("activate", self._on_action)
+            self._connect(action, "activate", self._on_action)
 
     def _get_current_contact(self) -> ChatContactT:
         assert self._current_contact is not None

@@ -10,9 +10,6 @@ from gi.repository import Adw
 from gi.repository import Gtk
 from gi.repository import GtkSource
 
-from gajim.common.storage.archive.const import ChatDirection
-from gajim.gtk.dropdown import GajimDropDown
-
 class GajimBuilder:
     def __init__(
         self,
@@ -554,37 +551,21 @@ class RosterItemExchangeBuilder(Builder):
     accept_button: Gtk.Button
 
 class SearchViewBuilder(Builder):
-    search_content: Adw.BreakpointBin
     search_box: Gtk.Box
     search_header: Gtk.Grid
     contact_box: Gtk.Box
     query_box: Gtk.Box
+    query_entry_box: Gtk.Box
     search_entry: Gtk.SearchEntry
     search_button: Gtk.Button
     search_actions: Gtk.Box
-    reset_button: Gtk.Button
-    pop_out_button: Gtk.Button
-    close_button: Gtk.Button
-    search_filters_box: Gtk.Box
     results_scrolled: Gtk.ScrolledWindow
     results_listbox: Gtk.ListBox
     status_page: Adw.StatusPage
-    compact_breakpoint: Adw.Breakpoint
-    filter_date_before_popover: Gtk.Popover
-    filter_date_before_calendar: Gtk.Calendar
-    filter_date_before_reset_button: Gtk.Button
-    filter_date_after_popover: Gtk.Popover
-    filter_date_after_calendar: Gtk.Calendar
-    filter_date_after_reset_button: Gtk.Button
-    search_filters_grid: Gtk.Grid
-    filter_from_desc_label: Gtk.Label
-    filter_from_dropdown: GajimDropDown[ChatDirection | None]
-    filter_from_entry: Gtk.Entry
-    search_all_from_checkbutton: Gtk.CheckButton
-    filter_before_button: Gtk.MenuButton
-    filter_after_button: Gtk.MenuButton
-    filter_before_label: Gtk.Label
-    filter_after_label: Gtk.Label
+    search_filter_groups: Gtk.Box
+    filter_sections: Adw.WrapBox
+    active_filter_rows: Gtk.Box
+    selected_users_scrolled: Gtk.ScrolledWindow
     header_box: Gtk.Box
     header_name_label: Gtk.Label
     header_date_label: Gtk.Label

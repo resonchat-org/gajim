@@ -117,7 +117,6 @@ class ChatPage(Gtk.Paned):
         self._chat_stack.show_chat(account, jid)
 
         app.window.get_layout().show_chat_stack()
-        self._search_view.set_context(account, jid)
 
         self.emit("chat-selected", workspace_id, account, jid)
 
@@ -127,7 +126,6 @@ class ChatPage(Gtk.Paned):
     @Gtk.Template.Callback()
     def _on_chat_unselected(self, _chat_list_stack: ChatListStack) -> None:
         self._chat_stack.clear()
-        self._search_view.set_context(None, None)
 
     def _on_focus_search(
         self, _action: Gio.SimpleAction, _param: Literal[None]
