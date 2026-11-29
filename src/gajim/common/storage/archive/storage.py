@@ -1073,14 +1073,14 @@ class MessageArchiveStorage(AlchemyStorage):
     @with_session
     @timeit
     def get_days_containing_messages(
-        self, session: Session, account: str, jid: JID, year: int, month: int
+        self,
+        session: Session,
+        account: str | None,
+        jid: JID | None,
+        year: int,
+        month: int,
     ) -> Sequence[int]:
-        """
-        Get days in month of year where messages for account/jid exist
-        """
-
-        fk_account_pk = self._get_account_pk(session, account)
-        fk_remote_pk = self._get_jid_pk(session, jid)
+        account_pks = self._get_account_pks(session, account)
 
         # The user wants all days which have messages within a month.
         # A message in the database with a timestamp 2024-01-01 00:00:01 UTC
@@ -1115,12 +1115,16 @@ class MessageArchiveStorage(AlchemyStorage):
             )
             .distinct()
             .where(
-                Message.fk_remote_pk == fk_remote_pk,
-                Message.fk_account_pk == fk_account_pk,
+                Message.fk_account_pk.in_(account_pks),
                 Message.timestamp.between(start, end),
                 Message.correction_id.is_(None),
             )
         )
+        if jid is not None:
+            remote_pk = self._jid_pks.get(jid)
+            if remote_pk is None:
+                return []
+            stmt = stmt.where(Message.fk_remote_pk == remote_pk)
 
         return session.scalars(stmt).all()
 

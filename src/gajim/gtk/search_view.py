@@ -52,6 +52,7 @@ from gajim.gtk.util.classes import SignalManager
 from gajim.gtk.util.misc import convert_py_to_glib_datetime
 from gajim.gtk.util.misc import iterate_children
 from gajim.gtk.util.misc import iterate_listbox_children
+from gajim.gtk.util.misc import iterate_widget_tree
 from gajim.gtk.widgets import GdkRectangle
 
 CSS_CLASS_FIELD_MISSING = "field-missing"
@@ -894,6 +895,8 @@ class SearchFilters(Gtk.Expander, SignalManager):
 
         calendar = Gtk.Calendar()
         calendar.add_css_class("p-6")
+        if kind != DateFilter.DATE:
+            calendar.add_css_class("search-range-calendar")
         range_error = Gtk.Label(
             label=_("The After date must be on or before the Before date."),
             wrap=True,
@@ -952,6 +955,10 @@ class SearchFilters(Gtk.Expander, SignalManager):
         day_selected_handler = self._connect(
             calendar, "day-selected", self._on_date_selected, kind
         )
+        for signal in ("map", "notify::month", "notify::year"):
+            self._connect(calendar, signal, self._update_date_marks)
+            if kind != DateFilter.DATE:
+                self._connect(calendar, signal, self._update_date_range)
         self._connect(popover, "closed", self._on_date_picker_closed, kind)
         self._connect(remove_button, "clicked", self._on_date_filter_removed, kind)
         return DateFilterRow(
@@ -1136,6 +1143,44 @@ class SearchFilters(Gtk.Expander, SignalManager):
 
         self._update_state(refresh_results=True)
 
+    def _update_date_marks(self, calendar: Gtk.Calendar, *_args: object) -> None:
+        if not calendar.get_mapped():
+            return
+
+        calendar.clear_marks()
+        year, month, _day = calendar.get_date().get_ymd()
+        for day in app.storage.archive.get_days_containing_messages(
+            self._account, self._jid, year, month
+        ):
+            calendar.mark_day(day)
+
+    def _update_date_range(self, calendar: Gtk.Calendar, *_args: object) -> None:
+        if not calendar.get_mapped():
+            return
+
+        after = self._date_filters[DateFilter.AFTER].date
+        before = self._date_filters[DateFilter.BEFORE].date
+        start = after.date() if after is not None else None
+        end = before.date() if before is not None else None
+        year, month, _day = calendar.get_date().get_ymd()
+        for cell, _parent in iterate_widget_tree(calendar, only_children=True):
+            if not isinstance(cell, Gtk.Label) or not cell.has_css_class("day-number"):
+                continue
+
+            cell.remove_css_class("search-date-range")
+            cell.remove_css_class("search-date-bound")
+            text = cell.get_text()
+            if cell.has_css_class("other-month") or not text.isdecimal():
+                continue
+
+            day = dt.date(year, month, int(text))
+            if day in (start, end):
+                cell.add_css_class("search-date-bound")
+            elif (start is not None or end is not None) and (
+                (start is None or day > start) and (end is None or day < end)
+            ):
+                cell.add_css_class("search-date-range")
+
     def _on_shift_date(self, button: Gtk.Button, kind: DateFilter, offset: int) -> None:
         date_filter = self._date_filters[kind]
         if date_filter.date is None or not button.get_sensitive():
@@ -1199,6 +1244,8 @@ class SearchFilters(Gtk.Expander, SignalManager):
             item.date is not None for item in self._date_filters.values()
         )
         self._update_date_navigation(has_date_filter)
+        for kind in (DateFilter.AFTER, DateFilter.BEFORE):
+            self._update_date_range(self._date_filters[kind].calendar)
         if self._from_filter is not None or has_date_filter:
             self.set_label(_("Search Filters (Active)"))
         else:
@@ -1216,6 +1263,8 @@ class SearchFilters(Gtk.Expander, SignalManager):
     ) -> None:
         self._account = account
         self._jid = jid
+        for date_filter in self._date_filters.values():
+            self._update_date_marks(date_filter.calendar)
         contact = None
         if account is not None and jid is not None:
             client = app.get_client(account)

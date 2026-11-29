@@ -410,6 +410,32 @@ class MethodsTest(unittest.TestCase):
             msg=f"Localtime: {localtime}, offset: {offset_s}",
         )
 
+    def test_get_days_containing_messages_all_contacts(self) -> None:
+        app.settings.set_account_setting("testacc1", "active", True)
+        app.settings.set_account_setting("testacc2", "active", True)
+        jid = JID.from_string("remote1@jid.org")
+        other_jid = JID.from_string("remote2@jid.org")
+        for day, account, remote in (
+            (1, "testacc1", jid),
+            (2, "testacc1", other_jid),
+            (3, "testacc2", jid),
+        ):
+            self._insert_messages(
+                account,
+                remote_jid=remote,
+                timestamp=datetime(2024, 1, day, 12).astimezone(dt.UTC),
+                message_id=str(day),
+                count=1,
+            )
+
+        get_days = self._archive.get_days_containing_messages
+        self.assertCountEqual(get_days(None, None, 2024, 1), [1, 2, 3])
+        self.assertCountEqual(get_days("testacc1", None, 2024, 1), [1, 2])
+        self.assertEqual(get_days("testacc1", jid, 2024, 1), [1])
+
+        app.settings.set_account_setting("testacc2", "active", False)
+        self.assertCountEqual(get_days(None, None, 2024, 1), [1, 2])
+
     def test_get_last_message_ts(self) -> None:
         remote_jid = JID.from_string("remote1@jid.org")
 

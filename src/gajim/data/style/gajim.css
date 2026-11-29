@@ -557,6 +557,29 @@ button.search-use-query:checked {
 .search-view .active-search-filters listview > row {
     padding: 0;
 }
+calendar.search-range-calendar .day-number {
+    padding-bottom: 8px;
+}
+calendar.search-range-calendar .day-number:selected,
+calendar.search-range-calendar .day-number:checked {
+    background-color: transparent;
+    color: inherit;
+}
+calendar.search-range-calendar .day-number.search-date-range {
+    background-color: color-mix(in srgb, var(--accent-bg-color) 20%, transparent);
+    border-radius: 4px;
+}
+calendar.search-range-calendar .day-number.search-date-bound {
+    background-color: var(--accent-bg-color);
+    color: var(--accent-fg-color);
+    border-radius: 9px;
+}
+calendar.search-range-calendar .day-number:checked {
+    background-image: radial-gradient(circle, currentColor 1.5px, transparent 2px);
+    background-size: 4px 4px;
+    background-position: center calc(100% - 2px);
+    background-repeat: no-repeat;
+}
 .search-view-row {
     padding: 8px 4px 4px 8px;
     border-radius: 4px;
