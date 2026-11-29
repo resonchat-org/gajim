@@ -69,7 +69,11 @@
       </object>
     </property>
     <property name="end-child">
-      <object class="ChatStack" id="_chat_stack"/>
+      <object class="ChatStack" id="_chat_stack">
+        <style>
+          <class name="chat-stack"/>
+        </style>
+      </object>
     </property>
   </template>
 </interface>

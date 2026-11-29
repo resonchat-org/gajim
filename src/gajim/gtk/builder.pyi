@@ -138,6 +138,7 @@ class CallWindowBuilder(Builder):
 class ChatControlBuilder(Builder):
     control_box: Gtk.Box
     conv_view_paned: Gtk.Paned
+    conversation_box: Gtk.Box
     conv_view_overlay: Gtk.Overlay
 
 class ChatListRowBuilder(Builder):

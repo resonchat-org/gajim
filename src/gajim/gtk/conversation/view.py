@@ -46,6 +46,7 @@ from gajim.common.storage.archive.storage import MessageArchiveStorage
 from gajim.common.types import ChatContactT
 from gajim.common.util.datetime import get_start_of_day
 
+from gajim.gtk.conversation.clamp import ConversationClamp
 from gajim.gtk.conversation.rows.base import BaseRow
 from gajim.gtk.conversation.rows.call import CallRow
 from gajim.gtk.conversation.rows.command_output import CommandOutputRow
@@ -87,6 +88,7 @@ class ConversationView(Gtk.ScrolledWindow):
         Gtk.ScrolledWindow.__init__(self)
 
         self.set_overlay_scrolling(False)
+        self.add_css_class("chat-area")
         self.add_css_class("scrolled-no-border")
         self.add_css_class("no-scroll-indicator")
         self.add_css_class("scrollbar-style")
@@ -110,6 +112,7 @@ class ConversationView(Gtk.ScrolledWindow):
         self._client = None
 
         self._list_box = Gtk.ListBox()
+        self._list_box.add_css_class("clamped-message-list")
         # With activation on single click, GtkListBox ignores modifiers on
         # click in selection mode and can only add rows. Row activation is
         # not used, so disable it to make Shift + Click select a range and
@@ -178,7 +181,9 @@ class ConversationView(Gtk.ScrolledWindow):
             "value-changed", self._on_drag_scroll_value_changed
         )
 
-        self.set_child(self._list_box)
+        self._list_box_clamp = ConversationClamp(self._list_box)
+        self.set_child(self._list_box_clamp)
+        self._list_box.set_adjustment(self.get_vadjustment())
 
         app.ged.register_event_handler(
             "register-actions", ged.GUI1, self._on_register_actions
@@ -257,17 +262,11 @@ class ConversationView(Gtk.ScrolledWindow):
             return None
         return point
 
-    def _is_on_scrollbar(self, point: Graphene.Point) -> bool:
-        # The controller sees clicks on the scrollbars too, dragging
-        # a scrollbar must only scroll
+    def _is_over_message_list(self, point: Graphene.Point) -> bool:
         widget = self.pick(point.x, point.y, Gtk.PickFlags.DEFAULT)
-        if widget is None:
-            return False
-
-        for scrollbar in (self.get_vscrollbar(), self.get_hscrollbar()):
-            if widget is scrollbar or widget.is_ancestor(scrollbar):
-                return True
-        return False
+        return widget is not None and (
+            widget is self._list_box or widget.is_ancestor(self._list_box)
+        )
 
     def _get_message_row_at(self, point: Graphene.Point) -> MessageRow | None:
         has_point, list_point = self.compute_point(self._list_box, point)
@@ -318,7 +317,7 @@ class ConversationView(Gtk.ScrolledWindow):
             self._drag_add = bool(state & add_modifier)
 
             point = self._get_event_position(event)
-            if point is None or self._is_on_scrollbar(point):
+            if point is None or not self._is_over_message_list(point):
                 return Gdk.EVENT_PROPAGATE
 
             self._drag_start_row = self._get_message_row_at(point)
@@ -1320,6 +1319,22 @@ class ConversationView(Gtk.ScrolledWindow):
             return
 
         self._update_message_row_actions(row)
+
+    def position_message_row_actions(
+        self, overlay: Gtk.Overlay, child: Gtk.Widget, allocation: Gdk.Rectangle
+    ) -> bool:
+        if child is not self._message_row_actions:
+            return False
+
+        success, bounds = self._list_box.compute_bounds(overlay)
+        if not success:
+            return False
+
+        allocation.x = round(bounds.get_x())
+        allocation.y = 0
+        allocation.width = round(bounds.get_width())
+        allocation.height = self.get_height()
+        return True
 
     def _update_message_row_actions(self, row: MessageRow) -> None:
         try:

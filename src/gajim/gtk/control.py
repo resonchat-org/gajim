@@ -43,6 +43,7 @@ from gajim.common.util.user_strings import get_uf_role
 
 from gajim.gtk.alert import ConfirmationAlertDialog
 from gajim.gtk.builder import get_builder
+from gajim.gtk.conversation.clamp import ConversationClamp
 from gajim.gtk.conversation.jump_to_end_button import JumpToEndButton
 from gajim.gtk.conversation.message_selection import MessageSelection
 from gajim.gtk.conversation.rows.widgets import MessageRowActions
@@ -82,6 +83,9 @@ class ChatControl(EventHelper):
         self._scrolled_view.connect("notify::at-bottom", self._on_at_bottom_changed)
         self._scrolled_view.connect("request-history", self._request_history)
         self._ui.conv_view_overlay.set_child(self._scrolled_view)
+        self._ui.conv_view_overlay.connect(
+            "get-child-position", self._scrolled_view.position_message_row_actions
+        )
 
         self._groupchat_state = GroupchatState()
         self._ui.conv_view_overlay.add_overlay(self._groupchat_state)
@@ -107,6 +111,10 @@ class ChatControl(EventHelper):
         app.ged.register_event_handler(
             "register-actions", ged.GUI1, self._on_register_actions
         )
+
+    def add_message_actions(self, message_actions: Gtk.Widget) -> None:
+        self._message_actions_clamp = ConversationClamp(message_actions)
+        self._ui.conversation_box.append(self._message_actions_clamp)
 
     def _on_register_actions(self, _event: events.RegisterActions) -> None:
         app.window.get_action("activate-message-selection").connect(
@@ -141,7 +149,7 @@ class ChatControl(EventHelper):
 
     def set_roster_mode(self, mode: RosterMode) -> None:
         cover = mode == RosterMode.COVER
-        self._ui.conv_view_overlay.set_visible(not cover)
+        self._ui.conversation_box.set_visible(not cover)
         self._roster.set_mode(mode != RosterMode.HIDDEN, cover)
 
     def is_chat_active(self, account: str, jid: JID | None) -> bool:

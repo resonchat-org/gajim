@@ -96,6 +96,7 @@ class ChatStack(Gtk.Stack, EventHelper, SignalManager):
         self._chat_banner = ChatBanner()
         self._chat_control = ChatControl()
         self._message_action_box = MessageActionsBox()
+        self._chat_control.add_message_actions(self._message_action_box)
 
         app.commands.connect("command-error", self._on_command_signal)
         app.commands.connect("command-not-found", self._on_command_signal)
@@ -108,7 +109,6 @@ class ChatStack(Gtk.Stack, EventHelper, SignalManager):
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         box.append(self._banner_box)
         box.append(self._chat_control.get_widget())
-        box.append(self._message_action_box)
 
         dnd_icon = Gtk.Image.new_from_icon_name("lucide-paperclip-symbolic")
         dnd_icon.set_vexpand(True)

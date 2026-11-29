@@ -388,9 +388,7 @@ class MainWindowLayout:
         collapsed = self._split_view.get_collapsed()
         page = self._main_stack.get_visible_child_name()
         show_sidebar = not self._intent.focus and (
-            not collapsed
-            or page not in ("chats", "account")
-            or (page == "chats" and self.is_chat_list_open())
+            not collapsed or page not in ("chats", "account")
         )
         self._split_view.set_show_sidebar(show_sidebar)
         self._sidebar_button.set_visible(collapsed and not self._intent.focus)
