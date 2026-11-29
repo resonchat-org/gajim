@@ -78,6 +78,7 @@ class SearchView(Gtk.Box, SignalManager, EventHelper):
         self._scope_initialized = False
         self._results_iterator: Iterator[Message] | None = None
         self._result_pattern: re.Pattern[str] | None = None
+        self._show_result_chat_name = True
 
         self._search_params_changed = True
         self._last_search_string = ""
@@ -247,7 +248,14 @@ class SearchView(Gtk.Box, SignalManager, EventHelper):
             or before.remote_jid != row.remote_jid
             or before.local_timestamp.date() != row.local_timestamp.date()
         ):
-            row.set_header(RowHeader(row.account, row.remote_jid, row.local_timestamp))
+            row.set_header(
+                RowHeader(
+                    row.account,
+                    row.remote_jid,
+                    row.local_timestamp,
+                    show_name=self._show_result_chat_name,
+                )
+            )
         else:
             row.set_header(None)
 
@@ -397,6 +405,7 @@ class SearchView(Gtk.Box, SignalManager, EventHelper):
         pattern = self._get_query_pattern(text) if text else None
         self._result_pattern = pattern
         account, jid = self._contact_filter.get_contact()
+        self._show_result_chat_name = jid is None
         self._set_placeholder_mode(PlaceholderMode.SEARCHING)
         self._results_iterator = app.storage.archive.search_archive(
             account,
@@ -504,24 +513,35 @@ class SearchView(Gtk.Box, SignalManager, EventHelper):
 
 
 class RowHeader(Gtk.Box):
-    def __init__(self, account: str, jid: JID, local_timestamp: dt.datetime) -> None:
-        Gtk.Box.__init__(self)
-        self.set_hexpand(True)
-
-        self._ui = get_builder("search_view.ui", ["header_box"])
-        self.append(self._ui.header_box)
-
-        client = app.get_client(account)
-        contact = client.get_module("Contacts").get_contact(jid)
-        assert isinstance(
-            contact, BareContact | GroupchatContact | GroupchatParticipant
-        )
-        self._ui.header_name_label.set_text(contact.name or "")
+    def __init__(
+        self, account: str, jid: JID, local_timestamp: dt.datetime, *, show_name: bool
+    ) -> None:
+        Gtk.Box.__init__(self, hexpand=True)
 
         format_string = app.settings.get("time_format")
         if local_timestamp.date() <= dt.datetime.today().date():
-            format_string = app.settings.get("date_format")
-        self._ui.header_date_label.set_text(local_timestamp.strftime(format_string))
+            format_string = "%a " + app.settings.get("date_format")
+        header = Gtk.CenterBox(
+            hexpand=True,
+            css_classes=["search-view-header"],
+        )
+        if show_name:
+            client = app.get_client(account)
+            contact = client.get_module("Contacts").get_contact(jid)
+            assert isinstance(
+                contact, BareContact | GroupchatContact | GroupchatParticipant
+            )
+            name = Gtk.Label(
+                label=contact.name or "",
+                ellipsize=Pango.EllipsizeMode.END,
+                max_width_chars=80,
+                xalign=0,
+                margin_end=6,
+                css_classes=["search-view-header-contact"],
+            )
+            header.set_start_widget(name)
+        header.set_end_widget(Gtk.Label(label=local_timestamp.strftime(format_string)))
+        self.append(header)
 
 
 class ResultRow(Gtk.ListBoxRow):
@@ -548,6 +568,7 @@ class ResultRow(Gtk.ListBoxRow):
             self.contact, BareContact | GroupchatContact | GroupchatParticipant
         )
 
+        self.add_css_class("card")
         self.add_css_class("search-view-row")
         self.add_css_class("opacity-0")
 
@@ -556,13 +577,23 @@ class ResultRow(Gtk.ListBoxRow):
             contact_name = message.resource or self.remote_jid.localpart
             assert contact_name is not None
 
-        ui = get_builder("search_view.ui", ["result_row_grid"])
-        self.set_child(ui.result_row_grid)
-        ui.row_name_label.set_text(contact_name)
-        ui.row_avatar.set_pixel_size(AvatarSize.ROSTER)
-        ui.row_avatar.set_from_paintable(self._get_avatar(direction, contact_name))
-        ui.row_time_label.set_text(
-            self.local_timestamp.strftime(app.settings.get("time_format"))
+        avatar = Gtk.Image(
+            paintable=self._get_avatar(direction, contact_name),
+            pixel_size=AvatarSize.ROSTER,
+            valign=Gtk.Align.START,
+        )
+        time_label = Gtk.Label(
+            label=self.local_timestamp.strftime(app.settings.get("time_format")),
+            halign=Gtk.Align.END,
+            single_line_mode=True,
+            css_classes=["dimmed"],
+        )
+        name_label = Gtk.Label(
+            label=contact_name,
+            halign=Gtk.Align.START,
+            ellipsize=Pango.EllipsizeMode.END,
+            single_line_mode=True,
+            css_classes=["bold"],
         )
 
         text = message.text
@@ -573,7 +604,14 @@ class ResultRow(Gtk.ListBoxRow):
         )
         self._message_widget.add_with_styling(text, nickname=contact_name)
 
-        ui.result_row_grid.attach(self._message_widget, 1, 1, 2, 1)
+        grid = Gtk.Grid(
+            row_spacing=3, column_spacing=12, css_classes=["search-view-row-grid"]
+        )
+        grid.attach(avatar, 0, 0, 1, 2)
+        grid.attach(time_label, 2, 0, 1, 1)
+        grid.attach(name_label, 1, 0, 1, 1)
+        grid.attach(self._message_widget, 1, 1, 2, 1)
+        self.set_child(grid)
 
         self._show_source_id: int | None = GLib.timeout_add(100, self._show_result)
 

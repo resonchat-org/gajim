@@ -566,13 +566,6 @@ class SearchViewBuilder(Builder):
     filter_sections: Adw.WrapBox
     active_filter_rows: Gtk.Box
     selected_users_scrolled: Gtk.ScrolledWindow
-    header_box: Gtk.Box
-    header_name_label: Gtk.Label
-    header_date_label: Gtk.Label
-    result_row_grid: Gtk.Grid
-    row_avatar: Gtk.Image
-    row_time_label: Gtk.Label
-    row_name_label: Gtk.Label
 
 class ServiceDiscoveryWindowBuilder(Builder):
     service_discovery: Gtk.Box
