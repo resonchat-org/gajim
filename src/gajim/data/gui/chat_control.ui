@@ -19,6 +19,9 @@
                 <property name="hexpand">1</property>
               </object>
             </child>
+            <child>
+              <object class="ConversationClamp" id="_message_actions_clamp"/>
+            </child>
           </object>
         </property>
         <property name="end-child">
