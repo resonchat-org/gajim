@@ -199,6 +199,40 @@ class AccountBadge(Gtk.Label):
         self.set_account(account)
 
 
+class AccountBadgeBar(Gtk.Box):
+    def __init__(self) -> None:
+        Gtk.Box.__init__(self, valign=Gtk.Align.CENTER, height_request=14)
+        self._badge = AccountBadge()
+        self._badge.set_halign(Gtk.Align.START)
+        self._jid_label = Gtk.Label(
+            xalign=0, wrap=True, wrap_mode=Pango.WrapMode.WORD_CHAR, max_width_chars=48
+        )
+        self._tooltip = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+        self._tooltip.append(self._badge)
+        self._tooltip.append(self._jid_label)
+        self.set_has_tooltip(True)
+        self.connect("query-tooltip", self.on_query_tooltip)
+
+    def set_account(self, account: str, jid: str) -> None:
+        self._badge.set_account(account)
+        self._badge.set_visible(True)
+        self._jid_label.set_text(jid)
+        self.set_css_classes(
+            ["account-identifier-bar", app.css_config.get_dynamic_class(account)]
+        )
+
+    def on_query_tooltip(
+        self,
+        _widget: Gtk.Widget,
+        _x: int,
+        _y: int,
+        _keyboard_mode: bool,
+        tooltip: Gtk.Tooltip,
+    ) -> bool:
+        tooltip.set_custom(self._tooltip)
+        return True
+
+
 class GdkRectangle(Gdk.Rectangle):
     def __init__(self, x: int, y: int, height: int = 1, width: int = 1) -> None:
         Gdk.Rectangle.__init__(self)

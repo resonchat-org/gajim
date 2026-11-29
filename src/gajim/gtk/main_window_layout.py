@@ -345,9 +345,13 @@ class MainWindowLayout:
             return
         search_view = self._chat_stack.get_search_view()
         contact = self._chat_stack.get_chat_control().get_contact()
-        if contact is not None:
+        if contact is None:
+            search_view.set_context(None, None)
+        else:
             search_view.set_context(contact.account, contact.jid)
 
+        if not self._shown.search:
+            search_view.select_chat_contact()
         self._show_docked_search()
         search_view.set_focus()
 
@@ -373,9 +377,6 @@ class MainWindowLayout:
 
     def is_roster_open(self) -> bool:
         return self._shown.roster != RosterMode.HIDDEN
-
-    def is_search_popped_out(self) -> bool:
-        return self._search_window is not None
 
     def _on_focus_mode_changed(
         self, action: Gio.SimpleAction, _pspec: GObject.ParamSpec

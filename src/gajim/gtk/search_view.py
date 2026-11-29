@@ -38,6 +38,7 @@ from gajim.common.storage.archive.models import Message
 from gajim.gtk.builder import get_builder
 from gajim.gtk.conversation.message_widget import MessageWidget
 from gajim.gtk.dropdown import GajimDropDown
+from gajim.gtk.search_contact_filter import SearchContactFilter
 from gajim.gtk.util.classes import SignalManager
 from gajim.gtk.util.misc import convert_py_to_glib_datetime
 
@@ -74,9 +75,19 @@ class SearchView(Gtk.Box, SignalManager, EventHelper):
         self._first_date: dt.datetime | None = None
         self._last_date: dt.datetime | None = None
 
-        self._ui = get_builder("search_view.ui", ["search_box"])
+        self._ui = get_builder(
+            "search_view.ui", widgets=["calendar_popover", "search_content"]
+        )
         self._ui.results_listbox.set_header_func(self._header_func)
-        self.append(self._ui.search_box)
+        self._ui.results_listbox.set_adjustment(
+            self._ui.results_scrolled.get_vadjustment()
+        )
+
+        self._contact_filter = SearchContactFilter()
+        self._connect(self._contact_filter, "contact-changed", self._on_contact_changed)
+        self._ui.contact_box.append(self._contact_filter)
+        self._setup_search_layout()
+        self.append(self._ui.search_content)
 
         self._search_filters = SearchFilters()
         self._connect(
@@ -94,7 +105,9 @@ class SearchView(Gtk.Box, SignalManager, EventHelper):
             ]
         )
 
-        self._connect(self._ui.calendar, "day-selected", self._on_date_selected)
+        self._calendar_day_handler = self._connect(
+            self._ui.calendar, "day-selected", self._on_date_selected
+        )
         self._connect(self._ui.calendar, "notify::month", self._on_month_changed)
         self._connect(self._ui.calendar, "notify::year", self._on_month_changed)
 
@@ -109,20 +122,38 @@ class SearchView(Gtk.Box, SignalManager, EventHelper):
         )
         self._connect(self._ui.next_day_button, "clicked", self._on_next_date_selected)
         self._connect(self._ui.last_day_button, "clicked", self._on_last_date_selected)
+        self._connect(self._ui.reset_button, "clicked", self._on_reset_clicked)
         self._connect(self._ui.close_button, "clicked", self._on_hide_clicked)
         self._connect(self._ui.pop_out_button, "clicked", self._on_pop_out_clicked)
         self._connect(self._ui.search_button, "clicked", self._on_search_button_clicked)
         self._connect(self._ui.search_entry, "changed", self._on_search_entry_changed)
         self._connect(self._ui.search_entry, "activate", self._on_search)
-        self._connect(
-            self._ui.search_checkbutton, "toggled", self._on_search_all_toggled
-        )
         self._connect(self._ui.results_scrolled, "edge-reached", self._on_edge_reached)
         self._connect(self._ui.results_listbox, "row-activated", self._on_row_activated)
+
+    def _setup_search_layout(self) -> None:
+        header = self._ui.search_header
+        layout = header.get_layout_manager()
+        assert isinstance(layout, Gtk.GridLayout)
+        query = layout.get_layout_child(self._ui.query_box)
+        calendar = layout.get_layout_child(self._ui.calendar_button)
+        actions = layout.get_layout_child(self._ui.search_actions)
+
+        # GtkBuilder's <layout> properties have no object IDs for setters.
+        compact = self._ui.compact_breakpoint
+        for widget, prop, value in (
+            (query, "row", 1),
+            (query, "column", 0),
+            (query, "column-span", 3),
+            (calendar, "column", 1),
+            (actions, "column", 2),
+        ):
+            compact.add_setter(widget, prop, GObject.Value(GObject.TYPE_INT, value))
 
     def run_destroy(self) -> None:
         self._disconnect_all()
         self.unregister_events()
+        self._contact_filter.run_destroy()
         self._search_filters.run_destroy()
         app.check_finalize(self)
 
@@ -131,6 +162,7 @@ class SearchView(Gtk.Box, SignalManager, EventHelper):
         self._ui.close_button.set_visible(not popped_out)
 
     def _on_account_state(self, _event: Any) -> None:
+        self._contact_filter.select(*self._contact_filter.get_contact())
         self._clear()
 
     @staticmethod
@@ -144,6 +176,10 @@ class SearchView(Gtk.Box, SignalManager, EventHelper):
                 row.set_header(RowHeader(row.account, row.remote_jid, row.timestamp))
             else:
                 row.set_header(None)
+
+    def _on_reset_clicked(self, _button: Gtk.Button) -> None:
+        self.select_chat_contact()
+        self._clear()
 
     def _on_hide_clicked(self, _button: Gtk.Button) -> None:
         self.emit("hide-search")
@@ -161,6 +197,7 @@ class SearchView(Gtk.Box, SignalManager, EventHelper):
         self._clear_results()
 
     def _clear_results(self) -> None:
+        self._results_iterator = None
         # Unset the header_func to reduce load when clearing
         self._ui.results_listbox.set_header_func(None)
 
@@ -177,7 +214,8 @@ class SearchView(Gtk.Box, SignalManager, EventHelper):
         self._search_params_changed = True
         self._ui.search_button.set_sensitive(True)
 
-    def _on_search_all_toggled(self, _checkbutton: Gtk.CheckButton) -> None:
+    def _on_contact_changed(self, contact_filter: SearchContactFilter) -> None:
+        self._search_filters.set_contact(*contact_filter.get_contact())
         self._search_state_changed()
 
     def _on_search_filters_changed(self, search_filters: SearchFilters) -> None:
@@ -254,30 +292,14 @@ class SearchView(Gtk.Box, SignalManager, EventHelper):
         else:
             self._last_search_string = text
 
-        self._clear_results()
-
-        everywhere = self._ui.search_checkbutton.get_active()
-        context = self._account is not None and self._jid is not None
-        if not context:
-            self._ui.search_checkbutton.set_active(True)
-
-        account = None
-        jid = None
-        if context and (not everywhere or search_filter.from_contact):
-            assert self._account is not None
-            assert self._jid is not None
-            jid = self._jid
-            if not everywhere:
-                account = self._account
-
+        account, jid = self._contact_filter.get_contact()
         from_users = (
             search_filter.usernames
             if search_filter.direction is ChatDirection.INCOMING
             else None
         )
 
-        self._set_placeholder_mode(PlaceholderMode.SEARCHING)
-        self._results_iterator = app.storage.archive.search_archive(
+        results = app.storage.archive.search_archive(
             account,
             jid,
             text,
@@ -286,6 +308,12 @@ class SearchView(Gtk.Box, SignalManager, EventHelper):
             after=search_filter.after,
             direction=search_filter.direction,
         )
+        self._show_results(results)
+
+    def _show_results(self, results: Iterator[Message]) -> None:
+        self._clear_results()
+        self._set_placeholder_mode(PlaceholderMode.SEARCHING)
+        self._results_iterator = results
         self._add_results()
 
     def _set_placeholder_mode(self, placeholder_mode: PlaceholderMode) -> None:
@@ -349,7 +377,7 @@ class SearchView(Gtk.Box, SignalManager, EventHelper):
     def _on_edge_reached(
         self, _scrolledwin: Gtk.ScrolledWindow, pos: Gtk.PositionType
     ) -> None:
-        if pos != Gtk.PositionType.BOTTOM:
+        if pos != Gtk.PositionType.BOTTOM or self._results_iterator is None:
             return
 
         self._add_results()
@@ -365,16 +393,23 @@ class SearchView(Gtk.Box, SignalManager, EventHelper):
         assert self._account is not None
 
         first_log = app.storage.archive.get_first_message_ts(self._account, self._jid)
-        if first_log is None:
-            return
-        self._first_date = first_log.astimezone()
         last_log = app.storage.archive.get_last_message_ts(self._account, self._jid)
-        if last_log is None:
-            return
-        self._last_date = last_log.astimezone()
+        self._first_date = first_log.astimezone() if first_log is not None else None
+        self._last_date = last_log.astimezone() if last_log is not None else None
+        for button in (
+            self._ui.first_day_button,
+            self._ui.previous_day_button,
+            self._ui.next_day_button,
+            self._ui.last_day_button,
+        ):
+            button.set_sensitive(self._last_date is not None)
 
-        self._ui.calendar.select_day(convert_py_to_glib_datetime(self._last_date))
+        calendar = self._ui.calendar
+        if self._last_date is not None:
+            with calendar.handler_block(self._calendar_day_handler):
+                calendar.select_day(convert_py_to_glib_datetime(self._last_date))
         self._update_marks()
+        self._on_date_selected(calendar)
 
     def _on_month_changed(self, _calendar: Gtk.Calendar, *args: Any) -> None:
         self._update_marks()
@@ -403,9 +438,23 @@ class SearchView(Gtk.Box, SignalManager, EventHelper):
             self._ui.calendar.mark_day(day)
 
     def _on_date_selected(self, calendar: Gtk.Calendar) -> None:
-        date_time = calendar.get_date()
-        date = dt.datetime(*date_time.get_ymd())
-        app.window.get_control().scroll_to_date(date)
+        if self._account is None or self._jid is None:
+            return
+
+        day = dt.date(*calendar.get_date().get_ymd())
+        start = dt.datetime.combine(day, dt.time.min).astimezone(dt.UTC)
+        end = dt.datetime.combine(day + dt.timedelta(days=1), dt.time.min).astimezone(
+            dt.UTC
+        )
+        results = app.storage.archive.search_archive(
+            self._account,
+            self._jid,
+            "",
+            after=start,
+            before=end - dt.timedelta(microseconds=1),
+        )
+        self._search_state_changed()
+        self._show_results(results)
 
     def _on_first_date_selected(self, _button: Gtk.Button) -> None:
         assert self._first_date is not None
@@ -454,21 +503,18 @@ class SearchView(Gtk.Box, SignalManager, EventHelper):
         self._ui.calendar.select_day(convert_py_to_glib_datetime(date))
 
     def _on_row_activated(self, _listbox: Gtk.ListBox, row: ResultRow) -> None:
-        search_all = self._ui.search_checkbutton.get_active()
         app.window.scroll_to_message(row.account, row.message)
-        self._ui.search_checkbutton.set_active(search_all)
 
     def set_focus(self) -> None:
         self._ui.search_entry.grab_focus()
-        self._clear()
+
+    def select_chat_contact(self) -> None:
+        self._contact_filter.select(self._account, self._jid)
 
     def set_context(self, account: str | None, jid: JID | None) -> None:
         self._account = account
         self._jid = jid
-
-        self._search_filters.set_context(account, jid)
-        self._ui.search_checkbutton.set_active(False)
-        self._ui.calendar_button.set_sensitive(True)
+        self._ui.calendar_button.set_sensitive(jid is not None)
 
 
 class RowHeader(Gtk.Box):
@@ -580,7 +626,6 @@ class ResultRow(Gtk.ListBoxRow):
 @dataclass
 class SearchFilterData:
     usernames: list[str] | None
-    from_contact: bool
     use_all_from_filter: bool | None
     before: dt.datetime | None
     after: dt.datetime | None
@@ -776,7 +821,7 @@ class SearchFilters(Gtk.Expander, SignalManager):
             self.highlight_from_entry()
         return valid
 
-    def set_context(self, account: str | None, jid: JID | None) -> None:
+    def set_contact(self, account: str | None, jid: JID | None) -> None:
         if account is None or jid is None:
             self._is_bare_contact = False
             self._ui.filter_from_desc_label.set_visible(False)
@@ -808,9 +853,6 @@ class SearchFilters(Gtk.Expander, SignalManager):
 
         return SearchFilterData(
             usernames=usernames or None,
-            from_contact=(
-                self._is_bare_contact and self._direction is ChatDirection.INCOMING
-            ),
             use_all_from_filter=self._use_all_from_filter,
             before=self._before,
             after=self._after,

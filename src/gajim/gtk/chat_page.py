@@ -116,10 +116,8 @@ class ChatPage(Gtk.Paned):
     ) -> None:
         self._chat_stack.show_chat(account, jid)
 
-        layout = app.window.get_layout()
-        layout.show_chat_stack()
-        if layout.is_search_popped_out():
-            self._search_view.set_context(account, jid)
+        app.window.get_layout().show_chat_stack()
+        self._search_view.set_context(account, jid)
 
         self.emit("chat-selected", workspace_id, account, jid)
 

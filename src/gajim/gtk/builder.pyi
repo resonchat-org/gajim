@@ -560,17 +560,23 @@ class SearchViewBuilder(Builder):
     previous_day_button: Gtk.Button
     next_day_button: Gtk.Button
     last_day_button: Gtk.Button
+    search_content: Adw.BreakpointBin
     search_box: Gtk.Box
+    search_header: Gtk.Grid
+    contact_box: Gtk.Box
+    query_box: Gtk.Box
     search_entry: Gtk.SearchEntry
     search_button: Gtk.Button
     calendar_button: Gtk.MenuButton
+    search_actions: Gtk.Box
+    reset_button: Gtk.Button
     pop_out_button: Gtk.Button
     close_button: Gtk.Button
-    search_checkbutton: Gtk.CheckButton
     search_filters_box: Gtk.Box
     results_scrolled: Gtk.ScrolledWindow
     results_listbox: Gtk.ListBox
     status_page: Adw.StatusPage
+    compact_breakpoint: Adw.Breakpoint
     filter_date_before_popover: Gtk.Popover
     filter_date_before_calendar: Gtk.Calendar
     filter_date_before_reset_button: Gtk.Button
