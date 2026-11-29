@@ -11,6 +11,7 @@ import logging
 import sys
 from collections.abc import Iterator
 
+from gi.repository import Adw
 from gi.repository import Gio
 from gi.repository import GLib
 from gi.repository import GObject
@@ -193,6 +194,47 @@ class GajimShortcut(Gtk.Shortcut):
     def get_accelerators(self) -> list[str]:
         name = "custom" if self.has_custom_accel() else "original"
         return self._accelerators[name]["accelerators"] or []
+
+    def bind_tooltip(self, widget: Gtk.Widget, title: str | None = None) -> None:
+        tooltip_title = self.label if title is None else title
+        widget.set_tooltip_text(tooltip_title)
+        shortcut_label = Adw.ShortcutLabel(
+            valign=Gtk.Align.CENTER, css_classes=["shortcut-label-small"]
+        )
+        self.bind_shortcut_label(shortcut_label, hide_when_disabled=True)
+        content = Gtk.Box(spacing=8)
+        content.append(Gtk.Label(label=tooltip_title, wrap=True, xalign=0))
+        content.append(shortcut_label)
+
+        def query_tooltip(
+            _widget: Gtk.Widget, _x: int, _y: int, _keyboard: bool, tooltip: Gtk.Tooltip
+        ) -> bool:
+            if not shortcut_label.get_visible():
+                return False
+
+            tooltip.set_custom(content)
+            return True
+
+        widget.connect("query-tooltip", query_tooltip)
+
+    def bind_shortcut_label(
+        self, label: Adw.ShortcutLabel, *, hide_when_disabled: bool = False
+    ) -> None:
+        self.bind_property(
+            "trigger",
+            label,
+            "accelerator",
+            GObject.BindingFlags.SYNC_CREATE,
+            transform_to=lambda _binding, _trigger: " ".join(self.get_accelerators()),
+        )
+        if hide_when_disabled:
+            self.bind_property(
+                "trigger",
+                label,
+                "visible",
+                GObject.BindingFlags.SYNC_CREATE,
+                transform_to=lambda _binding, _trigger: bool(self.get_accelerators()),
+            )
 
     def _set_accelerators(
         self, name: Literal["original", "custom"], accelerators: list[str] | None

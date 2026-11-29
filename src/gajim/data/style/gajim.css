@@ -173,6 +173,12 @@ button.flat.link { padding: 0; border: 0; }
 .opacity-0 {
     opacity: 0;
 }
+.shortcut-label-small {
+    font-size: 80%;
+}
+.shortcut-label-small label {
+    padding: 3px 5px;
+}
 
 /* General purpose classes ================================================= */
 /* use .frame to add regular borders */
