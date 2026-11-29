@@ -143,9 +143,13 @@ class SearchView(Gtk.Box, SignalManager, EventHelper):
         self._connect(self._ui.results_listbox, "row-activated", self._on_row_activated)
 
         actions = Gio.SimpleActionGroup()
-        action = Gio.SimpleAction.new("reset", None)
-        self._connect(action, "activate", self._confirm_reset_search)
-        actions.add_action(action)
+        for name, callback in (
+            ("toggle-highlight", self._toggle_highlight),
+            ("reset", self._confirm_reset_search),
+        ):
+            action = Gio.SimpleAction.new(name, None)
+            self._connect(action, "activate", callback)
+            actions.add_action(action)
         self.insert_action_group("search", actions)
         app.app.get_shortcut_manager().install_shortcuts(self, "search")
 
@@ -159,6 +163,14 @@ class SearchView(Gtk.Box, SignalManager, EventHelper):
         shortcut.bind_tooltip(button)
 
     def _setup_query_options(self) -> None:
+        shortcuts = app.app.get_shortcut_manager().get_group("search")
+        shortcut = shortcuts.get_for_action("search.toggle-highlight")
+        shortcut_label = Adw.ShortcutLabel(
+            valign=Gtk.Align.CENTER, css_classes=["shortcut-label-small"]
+        )
+
+        shortcut.bind_shortcut_label(shortcut_label, hide_when_disabled=True)
+
         rows = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
         for toggle, icon, label in (
             (self._whole_word, "lucide-whole-word-symbolic", _("Whole Word")),
@@ -168,6 +180,8 @@ class SearchView(Gtk.Box, SignalManager, EventHelper):
             row = Gtk.Box(spacing=8)
             row.append(Gtk.Image(icon_name=icon))
             row.append(Gtk.Label(label=label, xalign=0, hexpand=True))
+            if toggle is self._highlight:
+                row.append(shortcut_label)
             toggle.set_child(row)
             toggle.add_css_class("flat")
             toggle.update_property([Gtk.AccessibleProperty.LABEL], [label])
@@ -273,6 +287,11 @@ class SearchView(Gtk.Box, SignalManager, EventHelper):
             )
         else:
             row.set_header(None)
+
+    def _toggle_highlight(
+        self, _action: Gio.SimpleAction, _param: GLib.Variant | None
+    ) -> None:
+        self._highlight.set_active(not self._highlight.get_active())
 
     def _confirm_reset_search(self, *_args: object) -> None:
         parent = self.get_root()

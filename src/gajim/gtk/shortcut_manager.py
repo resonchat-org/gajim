@@ -735,6 +735,12 @@ SEARCH_SHORTCUTS = GajimShortcutGroup(
     "search",
     [
         GajimShortcut(
+            label=_("Toggle Search Result Highlighting"),
+            category="search",
+            accelerators=["<Control>M"],
+            action_name="search.toggle-highlight",
+        ),
+        GajimShortcut(
             label=_("Reset Search"),
             category="search",
             accelerators=["<Control>R"],
