@@ -188,7 +188,7 @@ class MainWindow(Adw.ApplicationWindow, EventHelper):  # ty: ignore[invalid-meth
             client.connect("resume-successful", self._on_client_resume_successful)
 
         manager = app.app.get_shortcut_manager()
-        manager.install_shortcuts(self, "main-win")
+        manager.install_shortcuts(self, ["main-win", "main-win-bubble"])
 
     @property
     def about_dialog(self) -> AboutDialog:

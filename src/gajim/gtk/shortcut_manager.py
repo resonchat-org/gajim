@@ -26,7 +26,9 @@ from gajim.gtk import structs
 
 log = logging.getLogger("gajim.gtk.shortcut_manager")
 
-GroupsT = Literal["app", "main-win", "input", "input-global"]
+GroupsT = Literal[
+    "app", "main-win", "main-win-bubble", "input", "input-global", "search"
+]
 
 # A list applies to all platforms. A dict maps sys.platform values to
 # lists, with "*" as default for platforms that aren't listed.
@@ -38,8 +40,10 @@ class ShortcutManager:
         self._shortcut_groups = {
             "app": APP_SHORTCUTS,
             "main-win": MAIN_WIN_SHORTCUTS,
+            "main-win-bubble": MAIN_WIN_BUBBLE_SHORTCUTS,
             "input": INPUT_SHORTCUTS,
             "input-global": INPUT_GLOBAL_SHORTCUTS,
+            "search": SEARCH_SHORTCUTS,
         }
 
         self._load_user_shortcuts()
@@ -84,7 +88,7 @@ class ShortcutManager:
                 scope = Gtk.ShortcutScope.GLOBAL
 
             propagation_phase = Gtk.PropagationPhase.BUBBLE
-            if name in ("app", "main-win"):
+            if name in ("app", "main-win", "search"):
                 propagation_phase = Gtk.PropagationPhase.CAPTURE
 
             controller = Gtk.ShortcutController(
@@ -422,12 +426,6 @@ MAIN_WIN_SHORTCUTS = GajimShortcutGroup(
             action_name="win.restore-chat",
         ),
         GajimShortcut(
-            label=_("Toggle Chat List"),
-            category="chats",
-            accelerators={"*": ["<Primary>R"], "darwin": ["<Meta>R"]},
-            action_name="win.chat-list-visible",
-        ),
-        GajimShortcut(
             label=_("Switch to Next Chat"),
             category="chats",
             accelerators=["<Primary>Page_Down"],
@@ -614,6 +612,19 @@ MAIN_WIN_SHORTCUTS = GajimShortcutGroup(
 )
 
 
+MAIN_WIN_BUBBLE_SHORTCUTS = GajimShortcutGroup(
+    "main-win-bubble",
+    [
+        GajimShortcut(
+            label=_("Toggle Chat List"),
+            category="chats",
+            accelerators={"*": ["<Primary>R"], "darwin": ["<Meta>R"]},
+            action_name="win.chat-list-visible",
+        ),
+    ],
+)
+
+
 INPUT_SHORTCUTS = GajimShortcutGroup(
     "input",
     [
@@ -715,6 +726,19 @@ INPUT_GLOBAL_SHORTCUTS = GajimShortcutGroup(
             category="messages",
             accelerators=None,
             action_name="win.input-focus",
+        ),
+    ],
+)
+
+
+SEARCH_SHORTCUTS = GajimShortcutGroup(
+    "search",
+    [
+        GajimShortcut(
+            label=_("Reset Search"),
+            category="search",
+            accelerators=["<Control>R"],
+            action_name="search.reset",
         ),
     ],
 )

@@ -110,10 +110,7 @@ class SearchView(Gtk.Box, SignalManager, EventHelper):
         self._connect(self._contact_filter, "contact-changed", self._on_contact_changed)
         self._ui.contact_box.append(self._contact_filter)
         self._setup_search_layout()
-        reset_button = self._add_action_button(
-            "lucide-rotate-ccw-symbolic", _("Reset Search"), self._on_reset_clicked
-        )
-        reset_button.set_focus_on_click(False)
+        self._setup_reset_button()
         self._pop_out_button = self._add_action_button(
             "lucide-square-arrow-up-right-exit-symbolic",
             _("Open in Window"),
@@ -144,6 +141,22 @@ class SearchView(Gtk.Box, SignalManager, EventHelper):
         self._connect(self._ui.search_entry, "activate", self._on_search_requested)
         self._connect(self._ui.results_scrolled, "edge-reached", self._on_edge_reached)
         self._connect(self._ui.results_listbox, "row-activated", self._on_row_activated)
+
+        actions = Gio.SimpleActionGroup()
+        action = Gio.SimpleAction.new("reset", None)
+        self._connect(action, "activate", self._confirm_reset_search)
+        actions.add_action(action)
+        self.insert_action_group("search", actions)
+        app.app.get_shortcut_manager().install_shortcuts(self, "search")
+
+    def _setup_reset_button(self) -> None:
+        shortcuts = app.app.get_shortcut_manager().get_group("search")
+        shortcut = shortcuts.get_for_action("search.reset")
+        button = self._add_action_button(
+            "lucide-rotate-ccw-symbolic", shortcut.label, self._confirm_reset_search
+        )
+        button.set_focus_on_click(False)
+        shortcut.bind_tooltip(button)
 
     def _setup_query_options(self) -> None:
         rows = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
@@ -261,7 +274,7 @@ class SearchView(Gtk.Box, SignalManager, EventHelper):
         else:
             row.set_header(None)
 
-    def _on_reset_clicked(self, _button: Gtk.Button) -> None:
+    def _confirm_reset_search(self, *_args: object) -> None:
         parent = self.get_root()
         if not isinstance(parent, Gtk.Window):
             return

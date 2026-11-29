@@ -28,6 +28,7 @@ SHORTCUT_CATEGORIES = {
     "general": _("General"),
     "chats": _("Chats"),
     "messages": _("Messages"),
+    "search": _("Search"),
 }
 
 
