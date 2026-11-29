@@ -342,8 +342,8 @@ class MainWindowLayout:
     def show_search(self) -> None:
         if self._search_window is not None:
             self._search_window.present()
-            return
-        self._show_docked_search()
+        else:
+            self._show_docked_search()
         self._chat_stack.get_search_view().set_focus()
 
     def _show_docked_search(self) -> None:
