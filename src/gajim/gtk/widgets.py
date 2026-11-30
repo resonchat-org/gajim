@@ -32,6 +32,17 @@ from gajim.gtk.window import GajimAppWindow as GajimAppWindow  # noqa: PLC0414
 log = logging.getLogger("gajim.gtk.widgets")
 
 
+@Gtk.Template(string=get_ui_string("filter_row.ui"))
+class FilterRow(Gtk.Box):
+    __gtype_name__ = "FilterRow"
+
+    button: Gtk.Button = Gtk.Template.Child()
+    _button_box: Gtk.Box = Gtk.Template.Child()
+
+    def align_button(self, group: Gtk.SizeGroup) -> None:
+        group.add_widget(self._button_box)
+
+
 class MultiLineLabel(Gtk.Label):
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         Gtk.Label.__init__(self, *args, **kwargs)

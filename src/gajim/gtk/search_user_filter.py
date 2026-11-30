@@ -14,7 +14,6 @@ from gi.repository import Gio
 from gi.repository import GLib
 from gi.repository import GObject
 from gi.repository import Gtk
-from gi.repository import Pango
 
 from gajim.common import app
 from gajim.common.const import AvatarSize
@@ -24,6 +23,8 @@ from gajim.common.modules.contacts import GroupchatParticipant
 from gajim.common.storage.archive.models import Occupant
 
 from gajim.gtk.util.classes import SignalManager
+from gajim.gtk.util.misc import get_ui_string
+from gajim.gtk.widgets import FilterRow
 from gajim.gtk.window import GajimAppWindow
 
 
@@ -49,26 +50,28 @@ class SearchUserListItem(GObject.Object):
         self.show_separator = show_separator
 
 
+@Gtk.Template(string=get_ui_string("search_user_row.ui"))
 class _UserRow(Gtk.Box, SignalManager):
+    __gtype_name__ = "SearchUserRow"
+
+    _content: FilterRow = Gtk.Template.Child()
+    _avatar: Adw.Avatar = Gtk.Template.Child()
+    _label: Gtk.Label = Gtk.Template.Child()
+    _separator: Gtk.Separator = Gtk.Template.Child()
+
     def __init__(
         self,
         toggle: Callable[[ContactIdentity], None],
         click: Callable[[ContactIdentity, int], None] | None,
     ) -> None:
-        Gtk.Box.__init__(self, orientation=Gtk.Orientation.VERTICAL)
+        Gtk.Box.__init__(self)
         SignalManager.__init__(self)
         self._toggle = toggle
         self._click = click
         self._user: ContactIdentity | None = None
-        self._button = Gtk.Button()
+        self._avatar.set_size(AvatarSize.ROSTER)
+        self._button = self._content.button
         self._connect(self._button, "clicked", self._on_clicked)
-        self._avatar = Adw.Avatar(size=AvatarSize.ROSTER, show_initials=True)
-        self._label = Gtk.Label(xalign=0, ellipsize=Pango.EllipsizeMode.END)
-        content = Gtk.Box(spacing=6)
-        content.append(self._button)
-        content.append(self._avatar)
-        content.append(self._label)
-        self.append(content)
         self._gesture = None
         if click is not None:
             self._gesture = Gtk.GestureClick(
@@ -76,10 +79,8 @@ class _UserRow(Gtk.Box, SignalManager):
                 propagation_phase=Gtk.PropagationPhase.CAPTURE,
             )
             self._connect(self._gesture, "pressed", self._on_pressed)
-            self._connect(self._gesture, "released", self._on_released, content)
-            content.add_controller(self._gesture)
-        self._separator = Gtk.Separator(margin_top=6, margin_bottom=6, visible=False)
-        self.append(self._separator)
+            self._connect(self._gesture, "released", self._on_released)
+            self._content.add_controller(self._gesture)
 
     def bind(self, user: ContactIdentity, selected: bool, show_separator: bool) -> None:
         if self._gesture is not None and self._user != user:
@@ -117,9 +118,8 @@ class _UserRow(Gtk.Box, SignalManager):
         n_press: int,
         x: float,
         y: float,
-        content: Gtk.Box,
     ) -> None:
-        if n_press == 1 and content.contains(x, y):
+        if n_press == 1 and self._content.contains(x, y):
             assert self._user is not None and self._click is not None
             self._click(self._user, n_press)
 
@@ -185,6 +185,17 @@ class SearchUserListView(Gtk.ListView, SignalManager):
         app.check_finalize(self)
 
 
+@Gtk.Template(string=get_ui_string("search_user_picker.ui"))
+class SearchUserPicker(Gtk.Box):
+    __gtype_name__ = "SearchUserPicker"
+
+    entry: Gtk.SearchEntry = Gtk.Template.Child()
+    results: Gtk.Stack = Gtk.Template.Child()
+    scrolled: Gtk.ScrolledWindow = Gtk.Template.Child()
+    cancel: Gtk.Button = Gtk.Template.Child()
+    accept: Gtk.Button = Gtk.Template.Child()
+
+
 class SearchUserFilterWindow(GajimAppWindow):
     def __init__(
         self,
@@ -240,36 +251,16 @@ class SearchUserFilterWindow(GajimAppWindow):
             self._selected.__contains__,
             click=self._on_user_click,
         )
-        self._results = Gtk.Stack(vexpand=True)
-        self._results.add_named(
-            Gtk.ScrolledWindow(
-                hscrollbar_policy=Gtk.PolicyType.NEVER, child=self._view
-            ),
-            "users",
-        )
-        self._results.add_named(Gtk.Label(label=_("No Users Found")), "empty")
+        picker = SearchUserPicker()
+        picker.scrolled.set_child(self._view)
+        self._results = picker.results
         self._connect(results, "items-changed", self._on_results_changed)
         self._on_results_changed(results)
-
-        search = Gtk.SearchEntry(placeholder_text=_("Search nicknames and JIDs…"))
-        self._connect(search, "search-changed", self._on_search_changed)
-
-        cancel = Gtk.Button.new_with_mnemonic(_("_Cancel"))
-        accept = Gtk.Button.new_with_mnemonic(_("_OK"))
-        accept.add_css_class("suggested-action")
-        self._connect(cancel, "clicked", self._on_cancel)
-        self._connect(accept, "clicked", self._accept)
-        actions = Gtk.Box(spacing=6, halign=Gtk.Align.END)
-        actions.append(cancel)
-        actions.append(accept)
-
-        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
-        content.add_css_class("p-12")
-        content.append(search)
-        content.append(self._results)
-        content.append(actions)
-        self.set_child(content)
-        self.set_focus(search)
+        self._connect(picker.entry, "search-changed", self._on_search_changed)
+        self._connect(picker.cancel, "clicked", self._on_cancel)
+        self._connect(picker.accept, "clicked", self._accept)
+        self.set_child(picker)
+        self.set_focus(picker.entry)
 
     def _is_unselected(self, entry: GObject.Object) -> bool:
         assert isinstance(entry, SearchUserListItem)

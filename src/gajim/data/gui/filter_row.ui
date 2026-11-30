@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+  <requires lib="gtk" version="4.0"/>
+  <template class="FilterRow" parent="GtkBox">
+    <property name="spacing">6</property>
+    <child>
+      <object class="GtkBox" id="_button_box">
+        <child>
+          <object class="GtkButton" id="button">
+            <property name="icon-name">lucide-minus-symbolic</property>
+            <property name="tooltip-text" translatable="yes">Remove Filter</property>
+          </object>
+        </child>
+      </object>
+    </child>
+  </template>
+</interface>
