@@ -66,7 +66,7 @@ def first_user_message_line(text: str, nickname: str | None) -> str:
     if is_me_message:
         text = text.replace("/me", f"* {nickname}", 1)
 
-    lines = text.splitlines()
+    lines = text.splitlines() or [""]
     message = lines[0]
     for line in lines:
         if line.startswith("```"):
