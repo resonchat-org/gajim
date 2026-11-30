@@ -458,21 +458,25 @@ class AvatarBox(Gtk.Overlay, SignalManager):
         self._name = ""
 
         self._image = Gtk.Image(pixel_size=AvatarSize.ROSTER)
-        self.set_child(self._image)
+        self._avatar_widget: Gtk.Widget = self._image
 
-        if self._contact.is_groupchat:
-            self.set_cursor(Gdk.Cursor.new_from_name("pointer"))
+        if isinstance(contact, GroupchatContact):
+            button = Gtk.Button(
+                child=self._image, has_frame=False, focus_on_click=False
+            )
+            button.add_css_class("conversation-avatar-button")
+            button.set_cursor(Gdk.Cursor.new_from_name("pointer"))
+            self._connect(button, "clicked", self._on_avatar_clicked)
+            self._avatar_widget = button
 
-        self._menu_popover = GajimPopover(None)
-        self.add_overlay(self._menu_popover)
+            self._menu_popover = GajimPopover(None)
+            self.add_overlay(self._menu_popover)
 
-        gesture_left_click = Gtk.GestureClick(button=Gdk.BUTTON_PRIMARY)
-        self._connect(gesture_left_click, "pressed", self._on_avatar_clicked)
-        self.add_controller(gesture_left_click)
+            gesture_right_click = Gtk.GestureClick(button=Gdk.BUTTON_SECONDARY)
+            self._connect(gesture_right_click, "pressed", self._on_avatar_right_clicked)
+            button.add_controller(gesture_right_click)
 
-        gesture_right_click = Gtk.GestureClick(button=Gdk.BUTTON_SECONDARY)
-        self._connect(gesture_right_click, "pressed", self._on_avatar_clicked)
-        self.add_controller(gesture_right_click)
+        self.set_child(self._avatar_widget)
 
     def do_unroot(self):
         self._disconnect_all()
@@ -483,11 +487,18 @@ class AvatarBox(Gtk.Overlay, SignalManager):
 
     def set_name(self, name: str) -> None:
         self._name = name
+        if isinstance(self._avatar_widget, Gtk.Button):
+            self._avatar_widget.update_property(
+                [Gtk.AccessibleProperty.LABEL], [_("Mention %s") % name]
+            )
 
     def set_merged(self, merged: bool) -> None:
-        self._image.set_visible(not merged)
+        self._avatar_widget.set_visible(not merged)
 
-    def _on_avatar_clicked(
+    def _on_avatar_clicked(self, _button: Gtk.Button) -> None:
+        app.window.activate_action("win.input-mention", GLib.Variant("s", self._name))
+
+    def _on_avatar_right_clicked(
         self,
         gesture_click: Gtk.GestureClick,
         _n_press: int,
@@ -495,15 +506,7 @@ class AvatarBox(Gtk.Overlay, SignalManager):
         y: float,
     ) -> None:
         gesture_click.set_state(Gtk.EventSequenceState.CLAIMED)
-        if not isinstance(self._contact, GroupchatContact):
-            return
-
-        if gesture_click.get_current_button() == Gdk.BUTTON_PRIMARY:
-            app.window.activate_action(
-                "win.input-mention", GLib.Variant("s", self._name)
-            )
-        elif gesture_click.get_current_button() == Gdk.BUTTON_SECONDARY:
-            self._show_participant_menu(self._name, x, y)
+        self._show_participant_menu(self._name, x, y)
 
     def _show_participant_menu(self, nick: str, x: float, y: float) -> None:
         assert isinstance(self._contact, GroupchatContact)
