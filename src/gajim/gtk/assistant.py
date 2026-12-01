@@ -87,12 +87,14 @@ class AssistantController(SignalManager):
         self.set_title(page_widget.title)
 
     def _hide_buttons(self) -> None:
+        self.set_default_widget(None)
         for button, _complete in self._buttons.values():
             button.set_visible(False)
 
     def _set_buttons_visible(self) -> None:
         page_name = self._ui.stack.get_visible_child_name()
         assert page_name is not None
+        default = None
         if self._button_visible_func is None:
             buttons = self._pages[page_name].get_visible_buttons()
             if buttons is not None:
@@ -100,8 +102,6 @@ class AssistantController(SignalManager):
                     default = buttons[0]
                 else:
                     default = self._pages[page_name].get_default_button()
-                if default is not None:
-                    self.set_default_button(default)
         else:
             buttons = self._button_visible_func(self, page_name)
 
@@ -113,6 +113,9 @@ class AssistantController(SignalManager):
         for button_name in buttons:
             button, _complete = self._buttons[button_name]
             button.set_visible(True)
+
+        if default is not None:
+            self.set_default_button(default)
 
     def set_button_visible_func(self, func: Callable[..., list[str]]) -> None:
         self._button_visible_func = func

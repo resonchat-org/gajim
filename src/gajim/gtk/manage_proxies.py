@@ -52,7 +52,7 @@ class ManageProxies(Adw.Dialog, SignalManager):
     _proxyuser_entry: Adw.EntryRow = Gtk.Template.Child()
     _proxypass_entry: Adw.PasswordEntryRow = Gtk.Template.Child()
 
-    def __init__(self, transient_for: Gtk.Window | None = None) -> None:
+    def __init__(self, transient_for: Gtk.Widget | None = None) -> None:
         Adw.Dialog.__init__(self)
         SignalManager.__init__(self)
 
