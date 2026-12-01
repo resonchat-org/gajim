@@ -8,8 +8,10 @@ from typing import Any
 
 import logging
 
+from gi.repository import Adw
 from gi.repository import Gtk
 from gi.repository import GtkSource
+from gi.repository import Pango
 from nbxmpp.errors import StanzaError
 from nbxmpp.modules import dataforms
 from nbxmpp.modules.dataforms import SimpleDataForm
@@ -26,29 +28,37 @@ from gajim.common.i18n import _
 from gajim.gtk.alert import ConfirmationAlertDialog
 from gajim.gtk.alert import InformationAlertDialog
 from gajim.gtk.builder import get_builder
+from gajim.gtk.const import MIN_WINDOW_HEIGHT
+from gajim.gtk.const import MIN_WINDOW_WIDTH
 from gajim.gtk.dataform_page import DataFormPage
+from gajim.gtk.util.classes import SignalManager
+from gajim.gtk.util.misc import ensure_not_destroyed
 from gajim.gtk.util.styling import get_source_view_style_scheme
-from gajim.gtk.window import GajimAppWindow
 
 log = logging.getLogger("gajim.gtk.pep_config")
 
 
-class PEPConfig(GajimAppWindow, EventHelper):  # ty: ignore[invalid-method-override]
-    def __init__(self, account: str) -> None:
-        GajimAppWindow.__init__(
+class PEPConfig(Adw.Dialog, SignalManager, EventHelper):
+    def __init__(self, account: str, transient_for: Gtk.Widget | None = None) -> None:
+        Adw.Dialog.__init__(
             self,
             name="PEPConfig",
             title=_("PEP Service Configuration (%s)") % account,
-            default_width=700,
-            default_height=800,
-            add_window_padding=True,
-            header_bar=True,
+            content_width=700,
+            content_height=620,
+            follows_content_size=False,
         )
-
+        SignalManager.__init__(self)
         EventHelper.__init__(self)
+        self.set_size_request(MIN_WINDOW_WIDTH, MIN_WINDOW_HEIGHT)
+        self._destroyed = False
 
         self._ui = get_builder("pep_config.ui")
-        self.set_child(self._ui.stack)
+        self._ui.stack.add_css_class("dialog-margin")
+        toolbar = Adw.ToolbarView(content=self._ui.stack)
+        toolbar.add_top_bar(Adw.HeaderBar())
+        self.set_child(toolbar)
+        self.set_default_widget(self._ui.save_button)
 
         self.account = account
         self._client = app.get_client(account)
@@ -81,12 +91,17 @@ class PEPConfig(GajimAppWindow, EventHelper):  # ty: ignore[invalid-method-overr
         self._connect(self._ui.items_back_button, "clicked", self._on_back_clicked)
         self._connect(self._ui.config_back_button, "clicked", self._on_back_clicked)
         self._connect(self._ui.save_button, "clicked", self._on_save_config_clicked)
+        self._connect(self, "closed", self._on_closed)
 
         self.register_events([("style-changed", ged.GUI1, self._on_style_changed)])
 
-    def _cleanup(self) -> None:
+    def _on_closed(self, _dialog: Adw.Dialog) -> None:
+        self._destroyed = True
+        self._disconnect_all()
         self.unregister_events()
+        self._client.disconnect_all_from_obj(self)
         self._remove_form()
+        app.check_finalize(self)
 
     def _remove_form(self) -> None:
         if self._dataform_widget is None:
@@ -111,13 +126,11 @@ class PEPConfig(GajimAppWindow, EventHelper):  # ty: ignore[invalid-method-overr
         if style_scheme is not None:
             self._ui.items_view.get_buffer().set_style_scheme(style_scheme)
 
-    def _on_services_selection_changed(self, _selection: Gtk.TreeSelection) -> None:
-        if not self._client.is_available():
-            return
-
-        self._ui.configure_button.set_sensitive(True)
-        self._ui.show_content_button.set_sensitive(True)
-        self._ui.delete_button.set_sensitive(True)
+    def _on_services_selection_changed(self, selection: Gtk.TreeSelection) -> None:
+        selected = selection.count_selected_rows() > 0 and self._client.is_available()
+        self._ui.configure_button.set_sensitive(selected)
+        self._ui.show_content_button.set_sensitive(selected)
+        self._ui.delete_button.set_sensitive(selected)
 
     def _init_services(self):
         # service, access_model, group
@@ -129,7 +142,8 @@ class PEPConfig(GajimAppWindow, EventHelper):  # ty: ignore[invalid-method-overr
         col.set_sort_column_id(0)
         self._ui.services_treeview.append_column(col)
 
-        cellrenderer_text = Gtk.CellRendererText()
+        cellrenderer_text = Gtk.CellRendererText(ellipsize=Pango.EllipsizeMode.END)
+        col.set_expand(True)
         col.pack_start(cellrenderer_text, True)
         col.add_attribute(cellrenderer_text, "text", 0)
 
@@ -146,6 +160,7 @@ class PEPConfig(GajimAppWindow, EventHelper):  # ty: ignore[invalid-method-overr
             self._client.jid, callback=self._items_received
         )
 
+    @ensure_not_destroyed
     def _items_received(self, task: Task) -> None:
         try:
             result = task.finish()
@@ -182,6 +197,7 @@ class PEPConfig(GajimAppWindow, EventHelper):  # ty: ignore[invalid-method-overr
             parent=self,
         )
 
+    @ensure_not_destroyed
     def _on_node_delete(self, task: Task) -> None:
         node = task.get_user_data()
 
@@ -217,6 +233,7 @@ class PEPConfig(GajimAppWindow, EventHelper):  # ty: ignore[invalid-method-overr
             node, callback=self._on_pep_config_received
         )
 
+    @ensure_not_destroyed
     def _on_pep_config_received(self, task: Task) -> None:
         try:
             result = task.finish()
@@ -236,6 +253,7 @@ class PEPConfig(GajimAppWindow, EventHelper):  # ty: ignore[invalid-method-overr
         self._dataform_widget.validate()
         self._ui.form_box.append(self._dataform_widget)
         self._ui.form_label.set_text(result.node)
+        self._ui.form_label.set_tooltip_text(result.node)
 
         self._ui.stack.set_visible_child_name("config")
 
@@ -268,6 +286,7 @@ class PEPConfig(GajimAppWindow, EventHelper):  # ty: ignore[invalid-method-overr
             node, callback=self._on_pep_items_received, user_data=node
         )
 
+    @ensure_not_destroyed
     def _on_pep_items_received(self, task: Task) -> None:
         try:
             result = task.finish()
@@ -277,6 +296,7 @@ class PEPConfig(GajimAppWindow, EventHelper):  # ty: ignore[invalid-method-overr
 
         parent_node = task.get_user_data()
         self._ui.items_label.set_text(str(parent_node))
+        self._ui.items_label.set_tooltip_text(str(parent_node))
 
         buf = self._ui.items_view.get_buffer()
         start, end = buf.get_bounds()
