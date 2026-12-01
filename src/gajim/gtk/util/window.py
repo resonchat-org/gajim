@@ -559,7 +559,8 @@ def open_window(name: Literal["WorkspaceDialog"], **kwargs: Any) -> WorkspaceDia
 
 
 def open_window(name: GajimWindowNameT, **kwargs: Any) -> GajimWindowT:
-    window = get_app_window(name, kwargs.get("account"), kwargs.get("jid"))
+    jid = str(kwargs["jids"][0]) if name == "AdHocCommands" else kwargs.get("jid")
+    window = get_app_window(name, kwargs.get("account"), jid)
     if window is None:
         module = import_module(WINDOW_MODULES[name])
         window_cls = getattr(module, name)

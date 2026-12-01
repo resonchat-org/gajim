@@ -16,8 +16,10 @@ from gi.repository import Gtk
 from gi.repository import Pango
 from nbxmpp.const import AdHocAction
 from nbxmpp.const import AdHocNoteType
+from nbxmpp.errors import CancelledError
 from nbxmpp.errors import MalformedStanzaError
 from nbxmpp.errors import StanzaError
+from nbxmpp.errors import TimeoutStanzaError
 from nbxmpp.modules import dataforms
 from nbxmpp.modules.dataforms import MultipleDataForm
 from nbxmpp.modules.dataforms import SimpleDataForm
@@ -31,11 +33,11 @@ from gajim.common.helpers import to_user_string
 from gajim.common.i18n import _
 from gajim.common.util.text import process_non_spacing_marks
 
-from gajim.gtk.assistant import Assistant
 from gajim.gtk.assistant import AssistantErrorPage
 from gajim.gtk.assistant import AssistantPage
 from gajim.gtk.assistant import AssistantProgressPage
 from gajim.gtk.assistant import DefaultPage
+from gajim.gtk.assistant import DialogAssistant
 from gajim.gtk.dataform import DataFormWidget
 from gajim.gtk.dataform_page import DataFormPage
 from gajim.gtk.util.misc import container_remove_all
@@ -44,14 +46,15 @@ from gajim.gtk.util.misc import ensure_not_destroyed
 log = logging.getLogger("gajim.gtk.adhoc")
 
 
-class AdHocCommands(Assistant):
-    def __init__(self, account: str, jids: list[str]) -> None:
-        Assistant.__init__(self, width=600, height=500)
+class AdHocCommands(DialogAssistant):
+    def __init__(
+        self, account: str, jids: list[str], transient_for: Gtk.Widget | None = None
+    ) -> None:
+        DialogAssistant.__init__(self, "AdHocCommands", 600, 500)
         self.account = account
         self.jid = str(jids[0])  # TODO: Add resource chooser
 
-        self._destroyed = False
-
+        self._ui.stack.set_vhomogeneous(False)
         self._client = app.get_client(account)
 
         self.add_button("cancel", _("Cancel"))
@@ -80,9 +83,7 @@ class AdHocCommands(Assistant):
 
         self._connect(self, "button-clicked", self._on_button_clicked)
 
-        self._client.get_module("AdHocCommands").request_command_list(
-            self.jid, callback=self._received_command_list
-        )
+        self._request_command_list()
 
     @overload
     def get_page(self, name: Literal["request"]) -> RequestCommandList: ...
@@ -108,6 +109,15 @@ class AdHocCommands(Assistant):
     def get_page(self, name: str) -> AssistantPage:
         return self._pages[name]
 
+    def _request_command_list(self) -> None:
+        request = self._client.get_module("AdHocCommands").request_command_list
+        if request is None:
+            self._set_error(_("You are offline"), True)
+            return
+
+        self.show_page("request")
+        request(self.jid, timeout=10, callback=self._received_command_list)
+
     @ensure_not_destroyed
     def _received_command_list(self, task: Task) -> None:
         try:
@@ -121,6 +131,16 @@ class AdHocCommands(Assistant):
 
         except MalformedStanzaError:
             self._set_error(_("Invalid server response"), False)
+            return
+
+        except TimeoutStanzaError:
+            self._set_error(
+                _("The server did not respond to the command list request."), True
+            )
+            return
+
+        except CancelledError:
+            self._set_error(_("The command list request was cancelled."), True)
             return
 
         if not commands:
@@ -162,15 +182,9 @@ class AdHocCommands(Assistant):
         end.set_text(text)
         self.show_page("end")
 
-    def _cleanup(self) -> None:
-        Assistant._cleanup(self)
-        self._destroyed = True
-
     def _on_button_clicked(self, _assistant: AdHocCommands, button_name: str) -> None:
         if button_name == "commands":
-            self._client.get_module("AdHocCommands").request_command_list(
-                self.jid, callback=self._received_command_list
-            )
+            self._request_command_list()
 
         elif button_name == "execute":
             self._on_execute()
@@ -246,7 +260,8 @@ class Commands(AssistantPage):
         self._treeview.add_css_class("gajim-treeview")
         self._store = Gtk.ListStore(str, str)
         self._treeview.set_model(self._store)
-        column = Gtk.TreeViewColumn(_("Commands"), Gtk.CellRendererText(), text=0)
+        renderer = Gtk.CellRendererText(ellipsize=Pango.EllipsizeMode.END)
+        column = Gtk.TreeViewColumn(_("Commands"), renderer, text=0)
         column.set_expand(True)
         self._treeview.append_column(column)
 
@@ -286,6 +301,16 @@ class Commands(AssistantPage):
         return ["execute"]
 
 
+def _scroll_notes(notes: Gtk.Box) -> Gtk.ScrolledWindow:
+    return Gtk.ScrolledWindow(
+        child=notes,
+        hscrollbar_policy=Gtk.PolicyType.NEVER,
+        max_content_height=108,
+        propagate_natural_height=True,
+        visible=False,
+    )
+
+
 class Stage(AssistantPage):
     def __init__(self) -> None:
         AssistantPage.__init__(self)
@@ -295,7 +320,9 @@ class Stage(AssistantPage):
         self.title = _("Stage")
 
         self._dataform_widget: DataFormPage | DataFormWidget | None = None
-        self._notes: list[Gtk.Label] = []
+        self._notes = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+        self._notes_scrolled = _scroll_notes(self._notes)
+        self.append(self._notes_scrolled)
         self._last_stage_data: AdHocCommand | None = None
         self.default = None
 
@@ -352,9 +379,8 @@ class Stage(AssistantPage):
         self.append(self._dataform_widget)
 
     def _show_notes(self, notes: list[AdHocCommandNote] | None) -> None:
-        for note in self._notes:
-            self.remove(note)
-        self._notes = []
+        container_remove_all(self._notes)
+        self._notes_scrolled.set_visible(bool(notes))
 
         if notes is None:
             return
@@ -364,10 +390,9 @@ class Stage(AssistantPage):
                 label=process_non_spacing_marks(note.text),
                 wrap=True,
                 wrap_mode=Pango.WrapMode.WORD_CHAR,
+                xalign=0,
             )
-            label.set_visible(True)
             self._notes.append(label)
-            self.append(label)
 
     def _on_is_valid(self, _widget: DataFormPage, is_valid: bool) -> None:
         self.complete = is_valid
@@ -409,7 +434,8 @@ class Completed(AssistantPage):
         self.append(self._icon_text)
 
         self._notes = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
-        self.append(self._notes)
+        self._notes_scrolled = _scroll_notes(self._notes)
+        self.append(self._notes_scrolled)
 
     def process_stage(self, stage_data: AdHocCommand) -> None:
         self._reset_severity()
@@ -458,16 +484,15 @@ class Completed(AssistantPage):
 
     def _show_notes(self, notes: list[AdHocCommandNote] | None) -> None:
         container_remove_all(self._notes)
+        self._notes_scrolled.set_visible(bool(notes))
 
         if notes is None:
             return
 
         for note in notes:
-            box = Gtk.Box(margin_start=24, spacing=24)
+            box = Gtk.Box(spacing=12)
             if len(notes) > 1:
                 box.append(SeverityIcon(note.type))
-            else:
-                box.set_halign(Gtk.Align.CENTER)
 
             label = Gtk.Label(
                 label=process_non_spacing_marks(note.text),
@@ -475,6 +500,8 @@ class Completed(AssistantPage):
                 selectable=True,
                 wrap=True,
                 wrap_mode=Pango.WrapMode.WORD_CHAR,
+                xalign=0 if len(notes) > 1 else 0.5,
+                hexpand=True,
             )
             box.append(label)
 
