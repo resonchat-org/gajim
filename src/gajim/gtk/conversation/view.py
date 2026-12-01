@@ -584,6 +584,9 @@ class ConversationView(Gtk.ScrolledWindow):
         # Performance: Disable sort function before removing all rows
         self._list_box.set_sort_func(None)
         check_finalize(self._list_box, only_children=True)
+        for row in self.iter_rows():
+            if isinstance(row, MessageRow):
+                row.run_destroy()
         self._list_box.remove_all()
 
         self._list_box.set_sort_func(self._sort_func)
@@ -1514,6 +1517,8 @@ class ConversationView(Gtk.ScrolledWindow):
 
     def _remove_row(self, row: BaseRow) -> None:
         check_finalize(row)
+        if isinstance(row, MessageRow):
+            row.run_destroy()
         self._list_box.remove(row)
 
     def _remove_rows_by_type(self, row_type: str) -> None:

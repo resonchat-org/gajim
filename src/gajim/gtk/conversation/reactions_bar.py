@@ -70,18 +70,18 @@ class ReactionsBar(Gtk.Box, SignalManager):
         self.append(self._add_reaction_button)
         self.update_state()
 
-    def do_unroot(self) -> None:
-        self._reactions.clear()
+    def run_destroy(self) -> None:
+        self._reactions = []
         self._contact.disconnect_all_from_obj(self)
         self._client.disconnect_all_from_obj(self)
         self._add_reaction_button.set_create_popup_func(None)
-        self._add_reaction_button.set_popover(None)
-        emoji_chooser = app.window.get_emoji_chooser()
-        emoji_chooser.set_emoji_picked_func(None)
+        popover = self._add_reaction_button.get_popover()
+        if isinstance(popover, EmojiChooser):
+            self._add_reaction_button.set_popover(None)
+            popover.set_emoji_picked_func(None)
         del self._add_reaction_button
         del self._message_row
         self._disconnect_all()
-        Gtk.Box.do_unroot(self)
 
     def update_state(self, *args: Any) -> None:  # type: ignore
         self.set_sensitive(self._message_row.can_react())
@@ -137,6 +137,7 @@ class ReactionsBar(Gtk.Box, SignalManager):
         self._message_row.send_reaction(emoji, toggle=False)
 
     def update_from_reactions(self, reactions: list[mod.Reaction]) -> None:
+        self._disconnect_all()
         for widget in list(iterate_children(self)):
             if isinstance(widget, MoreReactionsButton):
                 widget.hide_popover()

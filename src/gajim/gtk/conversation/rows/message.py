@@ -116,6 +116,9 @@ class MessageRow(BaseRow):
 
         self._redraw_content()
 
+    def run_destroy(self) -> None:
+        self._reactions_bar.run_destroy()
+
     @classmethod
     def from_db_row(cls, contact: ChatContactT, message: Message) -> MessageRow:
         return cls(contact, message)
