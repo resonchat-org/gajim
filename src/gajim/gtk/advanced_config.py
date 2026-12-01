@@ -6,6 +6,7 @@
 from enum import IntEnum
 from enum import unique
 
+from gi.repository import Adw
 from gi.repository import Gdk
 from gi.repository import Gtk
 from gi.repository import Pango
@@ -17,8 +18,9 @@ from gajim.common.setting_values import ADVANCED_SETTINGS
 from gajim.common.setting_values import APP_SETTINGS
 
 from gajim.gtk.builder import get_builder
+from gajim.gtk.const import MIN_WINDOW_HEIGHT
 from gajim.gtk.const import MIN_WINDOW_WIDTH
-from gajim.gtk.window import GajimAppWindow
+from gajim.gtk.util.classes import SignalManager
 
 
 @unique
@@ -39,22 +41,23 @@ SETTING_TYPES = {
 }
 
 
-class AdvancedConfig(GajimAppWindow):
-    def __init__(self, transient_for: Gtk.Window | None) -> None:
-        GajimAppWindow.__init__(
+class AdvancedConfig(Adw.Dialog, SignalManager):
+    def __init__(self, transient_for: Gtk.Widget | None = None) -> None:
+        Adw.Dialog.__init__(
             self,
             name="AdvancedConfig",
             title=_("Advanced Configuration Editor (ACE)"),
-            modal=True,
-            transient_for=transient_for,
-            add_window_padding=True,
-            header_bar=True,
+            content_width=650,
+            content_height=550,
+            follows_content_size=False,
         )
+        SignalManager.__init__(self)
+        self.set_size_request(MIN_WINDOW_WIDTH, MIN_WINDOW_HEIGHT)
 
         self._ui = get_builder("advanced_configuration.ui")
-        self.set_size_request(MIN_WINDOW_WIDTH, -1)
-
-        self.set_child(self._ui.box)
+        toolbar = Adw.ToolbarView(content=self._ui.box)
+        toolbar.add_top_bar(Adw.HeaderBar())
+        self.set_child(toolbar)
 
         self._connect(self._ui.reset_button, "clicked", self._on_reset_button_clicked)
         self._connect(
@@ -85,6 +88,7 @@ class AdvancedConfig(GajimAppWindow):
         col.set_cell_data_func(renderer_text, self._value_column_name_callback)
         col.set_expand(True)
         col.set_sizing(Gtk.TreeViewColumnSizing.FIXED)
+        col.set_min_width(220)
         col.set_resizable(True)
 
         self.renderer_text = Gtk.CellRendererText()
@@ -98,24 +102,33 @@ class AdvancedConfig(GajimAppWindow):
         col.set_cell_data_func(self.renderer_text, self._value_column_data_callback)
         col.set_expand(True)
         col.set_sizing(Gtk.TreeViewColumnSizing.FIXED)
+        col.set_min_width(160)
         col.set_resizable(True)
 
         renderer_text = Gtk.CellRendererText()
+        renderer_text.set_property("ellipsize", Pango.EllipsizeMode.END)
         col = Gtk.TreeViewColumn(p_("Configuration", "Type"), renderer_text, text=2)
         treeview.insert_column(col, -1)
         col.set_sizing(Gtk.TreeViewColumnSizing.FIXED)
+        col.set_min_width(100)
 
         treeview.set_model(self.modelfilter)
 
-        self._connect(
-            self.get_default_controller(), "key-pressed", self._on_key_pressed
+        controller = Gtk.EventControllerKey(
+            propagation_phase=Gtk.PropagationPhase.CAPTURE
         )
+        self._connect(controller, "key-pressed", self._on_key_pressed)
+        self.add_controller(controller)
+        self._connect(self, "closed", self._on_closed)
 
-    def _cleanup(self) -> None:
+    def _on_closed(self, _dialog: Adw.Dialog) -> None:
+        self._disconnect_all()
+        self.treeview.set_model(None)
         del self.renderer_text
         del self.modelfilter
         del self.model
         del self.treeview
+        app.check_finalize(self)
 
     def _on_key_pressed(
         self,

@@ -1162,11 +1162,8 @@ class AdvancedGroup(GajimPreferencesGroup):
     def _on_open_debug_logs(*args: Any) -> None:
         open_file(configpaths.get("DEBUG"))
 
-    @staticmethod
-    def _on_advanced_config_editor(*args: Any) -> None:
-        window = get_app_window("Preferences")
-        assert window is not None
-        open_window("AdvancedConfig", transient_for=window)
+    def _on_advanced_config_editor(self, *args: Any) -> None:
+        open_window("AdvancedConfig", transient_for=self)
 
     @staticmethod
     def _on_debug(*args: Any) -> None:
