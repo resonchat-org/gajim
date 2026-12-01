@@ -7,6 +7,7 @@ from typing import Any
 import time
 
 import nbxmpp
+from gi.repository import Adw
 from gi.repository import Gdk
 from gi.repository import Gio
 from gi.repository import GLib
@@ -28,11 +29,13 @@ from gajim.common.logging_helpers import get_log_console_handler
 
 from gajim.gtk.alert import InformationAlertDialog
 from gajim.gtk.builder import get_builder
+from gajim.gtk.const import MIN_WINDOW_HEIGHT
+from gajim.gtk.const import MIN_WINDOW_WIDTH
 from gajim.gtk.const import Setting
 from gajim.gtk.const import SettingKind
 from gajim.gtk.const import SettingType
 from gajim.gtk.dropdown import GajimDropDown
-from gajim.gtk.settings import SettingsDialog
+from gajim.gtk.settings import GajimPreferencesGroup
 from gajim.gtk.util.misc import at_the_end
 from gajim.gtk.util.misc import scroll_to
 from gajim.gtk.util.styling import get_source_view_style_scheme
@@ -64,19 +67,20 @@ STANZA_PRESETS = {
 
 
 class DebugConsoleWindow(GajimAppWindow, EventHelper):  # ty: ignore[invalid-method-override]
-    def __init__(self) -> None:
+    def __init__(self, transient_for: Gtk.Window | None = None) -> None:
         GajimAppWindow.__init__(
             self,
             name="DebugConsoleWindow",
             default_width=800,
             default_height=600,
+            transient_for=transient_for,
             header_bar=True,
         )
-
         EventHelper.__init__(self)
+        self.set_size_request(MIN_WINDOW_WIDTH, MIN_WINDOW_HEIGHT)
 
         self._selected_send_account: str | None = None
-        self._filter_dialog: SettingsDialog | None = None
+        self._filter_dialog: Adw.Dialog | None = None
         self._sent_stanzas = SentSzanzas()
         self._last_selected_ts = 0
 
@@ -90,25 +94,35 @@ class DebugConsoleWindow(GajimAppWindow, EventHelper):  # ty: ignore[invalid-met
         self._ui = get_builder("debug_console.ui")
         header_bar = self.get_header_bar()
         assert header_bar is not None
-        header_bar.set_title_widget(self._ui.header_box)
-        self.set_child(self._ui.stack)
+        header_bar.pack_start(self._ui.search_toggle)
+
+        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        content.append(self._ui.stack_switcher)
+        content.append(self._ui.stack)
+        self.set_child(content)
+
+        condition = Adw.BreakpointCondition.parse("min-width: 480sp")
+        assert condition is not None
+        wide = Adw.Breakpoint.new(condition)
+        wide.add_setter(
+            header_bar,
+            "title-widget",
+            GObject.Value(Gtk.Widget.__gtype__, self._ui.header_switcher),
+        )
+        wide.add_setter(
+            self._ui.stack_switcher,
+            "visible",
+            GObject.Value(GObject.TYPE_BOOLEAN, False),
+        )
+        self.add_breakpoint(wide)
 
         self._ui.paned.set_position(self._ui.paned.get_property("max-position"))
 
-        action = Gio.SimpleAction.new("clear-window")
-        self._connect(action, "activate", self._on_clear_window)
-        self.add_action(action)
-
-        shortcut_controller = Gtk.ShortcutController()
-        callback_action = Gtk.CallbackAction.new(self._on_clear_window)  # type: ignore
-        shortcut_trigger = Gtk.ShortcutTrigger.parse_string("<Control>l")
-        self._shortcut = Gtk.Shortcut.new(shortcut_trigger, callback_action)
-        shortcut_controller.add_shortcut(self._shortcut)
-        self.add_controller(shortcut_controller)
+        self._connect(self._ui.clear_button, "clicked", self._on_clear_window)
 
         accounts = self._get_accounts()
         self._account_dropdown: GajimDropDown[str] = GajimDropDown(
-            fixed_width=15, data=accounts
+            fixed_width=12, data=accounts
         )
         if accounts:
             self._selected_send_account = next(iter(accounts))
@@ -116,11 +130,9 @@ class DebugConsoleWindow(GajimAppWindow, EventHelper):  # ty: ignore[invalid-met
         self._connect(
             self._account_dropdown, "notify::selected", self._on_account_change
         )
-        self._account_dropdown.set_visible(False)
-        self._ui.actionbox.append(self._account_dropdown)
-        self._ui.actionbox.reorder_child_after(
-            self._account_dropdown, self._ui.account_label
-        )
+        self._account_dropdown.set_hexpand(True)
+        self._account_dropdown.set_tooltip_text(_("Account"))
+        self._ui.editor_actions.prepend(self._account_dropdown)
 
         self._create_tags()
         self._add_stanza_presets()
@@ -172,8 +184,9 @@ class DebugConsoleWindow(GajimAppWindow, EventHelper):  # ty: ignore[invalid-met
         self._connect(vadjustment, "notify::upper", self._on_adj_upper_changed)
         self._connect(vadjustment, "notify::value", self._on_adj_value_changed)
 
-        controller = self.get_default_controller()
-        self._connect(controller, "key-pressed", self._on_key_pressed)
+        self._connect(
+            self.get_default_controller(), "key-pressed", self._on_key_pressed
+        )
 
         self.register_events(
             [
@@ -187,7 +200,6 @@ class DebugConsoleWindow(GajimAppWindow, EventHelper):  # ty: ignore[invalid-met
 
     def _cleanup(self) -> None:
         self._account_dropdown.run_destroy()
-        self._shortcut.set_action(None)
         self.unregister_events()
         get_log_console_handler().set_callback(None)
 
@@ -275,6 +287,11 @@ class DebugConsoleWindow(GajimAppWindow, EventHelper):  # ty: ignore[invalid-met
                 return Gdk.EVENT_STOP
 
             self.close()
+            return Gdk.EVENT_STOP
+
+        if state & Gdk.ModifierType.CONTROL_MASK and keyval == Gdk.KEY_l:
+            self._on_clear_window()
+            return Gdk.EVENT_STOP
 
         if (
             state & Gdk.ModifierType.CONTROL_MASK and keyval == Gdk.KEY_Return
@@ -373,11 +390,7 @@ class DebugConsoleWindow(GajimAppWindow, EventHelper):  # ty: ignore[invalid-met
         active = button.get_active()
 
         child2.set_visible(active)
-        self._ui.send.set_visible(active)
-        self._ui.paste.set_visible(active)
-        self._ui.account_label.set_visible(active)
-        self._account_dropdown.set_visible(active)
-        self._ui.menubutton.set_visible(active)
+        self._ui.editor_actions.set_visible(active)
 
         if active:
             self._ui.input_entry.grab_focus()
@@ -479,7 +492,7 @@ class DebugConsoleWindow(GajimAppWindow, EventHelper):  # ty: ignore[invalid-met
 
     def _on_filter_options(self, _button: Gtk.Button) -> None:
         if self._filter_dialog is not None:
-            self._filter_dialog.present()
+            self._filter_dialog.present(self)
             return
 
         all_accounts = {"AllAccounts": _("All Accounts"), **self._get_accounts()}
@@ -543,17 +556,28 @@ class DebugConsoleWindow(GajimAppWindow, EventHelper):  # ty: ignore[invalid-met
             ),
         ]
 
-        self._filter_dialog = SettingsDialog(
-            self,
-            _("Filter"),
-            Gtk.DialogFlags.DESTROY_WITH_PARENT,
-            settings,
-            self._selected_account or "AllAccounts",
+        group = GajimPreferencesGroup("main")
+        for setting in settings:
+            group.add_setting(setting)
+        group.add_css_class("dialog-margin")
+        viewport = Gtk.Viewport(scroll_to_focus=True, child=group)
+        scrolled = Gtk.ScrolledWindow(
+            child=viewport,
+            hscrollbar_policy=Gtk.PolicyType.NEVER,
+            propagate_natural_height=True,
         )
-        self._filter_dialog.connect("close-request", self._on_filter_destroyed)
+        toolbar = Adw.ToolbarView(content=scrolled)
+        toolbar.add_top_bar(Adw.HeaderBar())
+        self._filter_dialog = Adw.Dialog(title=_("Filter"), content_width=400)
+        self._filter_dialog.set_child(toolbar)
+        self._filter_dialog.connect("closed", self._on_filter_destroyed, group)
+        self._filter_dialog.present(self)
 
-    def _on_filter_destroyed(self, window: Gtk.Window) -> None:
-        window.disconnect_by_func(self._on_filter_destroyed)
+    def _on_filter_destroyed(
+        self, dialog: Adw.Dialog, group: GajimPreferencesGroup
+    ) -> None:
+        dialog.disconnect_by_func(self._on_filter_destroyed)
+        group.run_destroy()
         self._filter_dialog = None
 
     def _on_clear_window(self, *args: Any) -> None:
