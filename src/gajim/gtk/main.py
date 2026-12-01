@@ -1078,7 +1078,7 @@ class MainWindow(Adw.ApplicationWindow, EventHelper):  # ty: ignore[invalid-meth
         workspace_id = param.get_string() or None
         if workspace_id is None:
             workspace_id = self.get_active_workspace()
-        open_window("WorkspaceDialog", workspace_id=workspace_id)
+        open_window("WorkspaceDialog", workspace_id=workspace_id, transient_for=self)
 
     def _remove_workspace(self, _action: Gio.SimpleAction, param: GLib.Variant) -> None:
         workspace_id = param.get_string() or None
