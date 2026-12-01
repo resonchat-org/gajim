@@ -585,7 +585,7 @@ class ConversationView(Gtk.ScrolledWindow):
         self._list_box.set_sort_func(None)
         check_finalize(self._list_box, only_children=True)
         for row in self.iter_rows():
-            if isinstance(row, MessageRow):
+            if isinstance(row, (DisplayedRow, MessageRow)):
                 row.run_destroy()
         self._list_box.remove_all()
 
@@ -1517,7 +1517,7 @@ class ConversationView(Gtk.ScrolledWindow):
 
     def _remove_row(self, row: BaseRow) -> None:
         check_finalize(row)
-        if isinstance(row, MessageRow):
+        if isinstance(row, (DisplayedRow, MessageRow)):
             row.run_destroy()
         self._list_box.remove(row)
 

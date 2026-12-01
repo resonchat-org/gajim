@@ -41,9 +41,9 @@ class AvatarStack(Gtk.MenuButton):
 
         self._markers: list[DisplayedMarkerData] = []
 
-    def do_unroot(self) -> None:
+    def run_destroy(self) -> None:
         self.set_create_popup_func(None)
-        Gtk.MenuButton.do_unroot(self)
+        self.set_popover(None)
 
     def set_data(self, markers: list[DisplayedMarkerData]) -> None:
         self._markers = markers.copy()
