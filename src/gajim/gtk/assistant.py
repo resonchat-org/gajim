@@ -15,6 +15,7 @@ from collections.abc import Callable
 from gi.repository import Adw
 from gi.repository import GObject
 from gi.repository import Gtk
+from gi.repository import Pango
 
 from gajim.common import app
 from gajim.common.ged import EventHelper
@@ -332,6 +333,7 @@ class DefaultPage(AssistantPage):
 
         self._label = Gtk.Label(
             wrap=True,
+            wrap_mode=Pango.WrapMode.WORD_CHAR,
             max_width_chars=50,
             halign=Gtk.Align.CENTER,
             justify=Gtk.Justification.CENTER,

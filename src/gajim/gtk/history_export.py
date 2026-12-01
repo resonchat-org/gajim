@@ -12,6 +12,7 @@ import logging
 from datetime import datetime
 from pathlib import Path
 
+from gi.repository import Adw
 from gi.repository import Gtk
 from nbxmpp.protocol import JID
 
@@ -24,9 +25,9 @@ from gajim.common.storage.archive.const import MessageType
 from gajim.common.storage.archive.models import Message
 from gajim.common.util.filesystem import make_path_from_jid
 
-from gajim.gtk.assistant import Assistant
 from gajim.gtk.assistant import AssistantErrorPage
 from gajim.gtk.assistant import AssistantPage
+from gajim.gtk.assistant import DialogAssistant
 from gajim.gtk.builder import get_builder
 from gajim.gtk.dropdown import GajimDropDown
 from gajim.gtk.filechoosers import FileChooserButton
@@ -34,9 +35,14 @@ from gajim.gtk.filechoosers import FileChooserButton
 log = logging.getLogger("gajim.gtk.history_export")
 
 
-class HistoryExport(Assistant):
-    def __init__(self, account: str | None = None, jid: JID | None = None) -> None:
-        Assistant.__init__(self)
+class HistoryExport(DialogAssistant):
+    def __init__(
+        self,
+        account: str | None = None,
+        jid: JID | None = None,
+        transient_for: Gtk.Widget | None = None,
+    ) -> None:
+        DialogAssistant.__init__(self, "HistoryExport", 520, 440)
 
         self.account = account
         self.jid = jid
@@ -75,7 +81,7 @@ class HistoryExport(Assistant):
         return self._pages[name]
 
     @staticmethod
-    def _visible_func(_assistant: Assistant, page_name: str) -> list[str]:
+    def _visible_func(_assistant: HistoryExport, page_name: str) -> list[str]:
         if page_name == "start":
             return ["close", "export"]
 
@@ -89,7 +95,7 @@ class HistoryExport(Assistant):
             return ["back", "close"]
         raise ValueError(f"page {page_name} unknown")
 
-    def _on_button_clicked(self, _assistant: Assistant, button_name: str) -> None:
+    def _on_button_clicked(self, _assistant: HistoryExport, button_name: str) -> None:
         if button_name == "export":
             self.show_page("progress", Gtk.StackTransitionType.SLIDE_LEFT)
             self._on_export()
@@ -173,6 +179,7 @@ class HistoryExport(Assistant):
 class ExportSettings(AssistantPage):
     def __init__(self, account: str | None, jid: JID | None) -> None:
         AssistantPage.__init__(self)
+        self.set_valign(Gtk.Align.FILL)
         self._account = account
         self._jid = jid
 
@@ -181,28 +188,38 @@ class ExportSettings(AssistantPage):
         self.title = _("Export Chat History")
 
         self._ui = get_builder("history_export.ui")
-        self.append(self._ui.select_account_box)
+        clamp = Adw.Clamp(maximum_size=420, child=self._ui.select_account_box)
+        viewport = Gtk.Viewport(scroll_to_focus=True, child=clamp)
+        self.append(
+            Gtk.ScrolledWindow(
+                child=viewport, hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True
+            )
+        )
 
         accounts_data: dict[str, str] = {}
         for account_data in app.get_enabled_accounts_with_labels():
             accounts_data[account_data[0]] = account_data[1]
 
         self._accounts_dropdown: GajimDropDown[str] = GajimDropDown(
-            data=accounts_data, fixed_width=40
+            data=accounts_data, fixed_width=16
         )
-        self._ui.settings_grid.attach(self._accounts_dropdown, 1, 0, 1, 1)
+        self._accounts_dropdown.set_valign(Gtk.Align.CENTER)
+        self._ui.account_row.add_suffix(self._accounts_dropdown)
+        self._ui.account_row.set_activatable_widget(self._accounts_dropdown)
+        if self._account is not None:
+            self._accounts_dropdown.select_key(self._account)
+        else:
+            self._account = self._accounts_dropdown.get_selected_key()
         self._connect(
             self._accounts_dropdown, "notify::selected", self._on_account_changed
         )
 
-        self._chats_dropdown: GajimDropDown[str] = GajimDropDown(fixed_width=40)
+        self._chats_dropdown: GajimDropDown[str] = GajimDropDown(fixed_width=16)
+        self._chats_dropdown.set_valign(Gtk.Align.CENTER)
+        self._ui.chat_row.add_suffix(self._chats_dropdown)
+        self._ui.chat_row.set_activatable_widget(self._chats_dropdown)
         self._update_chat_dropdown()
         self._connect(self._chats_dropdown, "notify::selected", self._on_chat_changed)
-        self._ui.settings_grid.attach(self._chats_dropdown, 1, 1, 1, 1)
-
-        if self._account is not None:
-            self._accounts_dropdown.select_key(self._account)
-
         if self._jid is not None:
             self._chats_dropdown.select_key(str(self._jid))
 
@@ -211,17 +228,18 @@ class ExportSettings(AssistantPage):
             mode="folder-open",
             label=_("Choose History Export Directory"),
         )
-        self._directory_button.set_size_request(250, -1)
+        self._directory_button.set_valign(Gtk.Align.CENTER)
         self._connect(self._directory_button, "path-picked", self._on_path_picked)
-        self._ui.settings_grid.attach(self._directory_button, 1, 2, 1, 1)
+        self._ui.directory_row.add_suffix(self._directory_button)
+        self._ui.directory_row.set_activatable_widget(self._directory_button)
 
         self._set_complete()
 
     def run_destroy(self) -> None:
+        AssistantPage.run_destroy(self)
         self._accounts_dropdown.run_destroy()
         self._chats_dropdown.run_destroy()
         self._directory_button.run_destroy()
-        AssistantPage.run_destroy(self)
 
     def _on_account_changed(self, dropdown: GajimDropDown[str], *args: Any) -> None:
         item = dropdown.get_selected_item()

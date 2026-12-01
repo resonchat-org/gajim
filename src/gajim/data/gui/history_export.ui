@@ -1,19 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <interface>
   <requires lib="gtk" version="4.0"/>
+  <requires lib="Adw" version="1.0"/>
   <object class="GtkBox" id="select_account_box">
     <property name="orientation">vertical</property>
     <property name="spacing">18</property>
-    <child>
-      <object class="GtkLabel">
-        <property name="label" translatable="yes">Export Chat History</property>
-        <property name="wrap">1</property>
-        <property name="max-width-chars">40</property>
-        <style>
-          <class name="title-1"/>
-        </style>
-      </object>
-    </child>
+    <property name="valign">center</property>
     <child>
       <object class="GtkLabel">
         <property name="label" translatable="yes">Please select one of your accounts.
@@ -27,47 +19,20 @@ Gajim will export all messages from the selected account and chats to a director
       </object>
     </child>
     <child>
-      <object class="GtkGrid" id="settings_grid">
-        <property name="halign">center</property>
-        <property name="row-spacing">18</property>
-        <property name="column-spacing">12</property>
+      <object class="AdwPreferencesGroup">
         <child>
-          <object class="GtkLabel">
-            <property name="halign">end</property>
-            <property name="label" translatable="yes">Account</property>
-            <style>
-              <class name="dimmed"/>
-            </style>
-            <layout>
-              <property name="column">0</property>
-              <property name="row">0</property>
-            </layout>
+          <object class="AdwActionRow" id="account_row">
+            <property name="title" translatable="yes">Account</property>
           </object>
         </child>
         <child>
-          <object class="GtkLabel">
-            <property name="halign">end</property>
-            <property name="label" translatable="yes">Chat</property>
-            <style>
-              <class name="dimmed"/>
-            </style>
-            <layout>
-              <property name="column">0</property>
-              <property name="row">1</property>
-            </layout>
+          <object class="AdwActionRow" id="chat_row">
+            <property name="title" translatable="yes">Chat</property>
           </object>
         </child>
         <child>
-          <object class="GtkLabel">
-            <property name="halign">end</property>
-            <property name="label" translatable="yes">Directory</property>
-            <style>
-              <class name="dimmed"/>
-            </style>
-            <layout>
-              <property name="column">0</property>
-              <property name="row">2</property>
-            </layout>
+          <object class="AdwActionRow" id="directory_row">
+            <property name="title" translatable="yes">Directory</property>
           </object>
         </child>
       </object>
