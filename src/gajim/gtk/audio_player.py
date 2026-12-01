@@ -16,6 +16,8 @@ from gi.repository import Gst  # noqa: E402
 
 from gajim.common.enum import AudioPlayerState
 from gajim.common.ged import EventHelper
+from gajim.common.gstreamer import GstChecks
+from gajim.common.gstreamer import MissingGstPluginError
 
 from gajim.gtk.util.classes import SignalManager
 
@@ -40,6 +42,7 @@ class AudioPlayer(GObject.GObject, SignalManager, EventHelper):
     __gsignals__ = {
         "audio-playback-changed": (GObject.SignalFlags.RUN_LAST, None, (int, int)),
         "audio-playback-progressed": (GObject.SignalFlags.RUN_LAST, None, (int, int)),
+        "audio-playback-error": (GObject.SignalFlags.RUN_LAST, None, (int, str)),
     }
 
     def __init__(self) -> None:
@@ -54,7 +57,8 @@ class AudioPlayer(GObject.GObject, SignalManager, EventHelper):
         self._speed_min = 0.25
         self._speed_max = 2.00
 
-        self._playbin = Gst.ElementFactory.make("playbin", "bin")
+        self._gst_checks = GstChecks()
+        self._playbin: Gst.Element | None = None
         self._query = Gst.Query.new_position(Gst.Format.TIME)
         self._bus_watch_id: int = 0
 
@@ -63,7 +67,15 @@ class AudioPlayer(GObject.GObject, SignalManager, EventHelper):
         self._switch_track = False
         self._play_new_track = False
         self._seek_track_position = False
-        self._setup_pipeline()
+        try:
+            self._playbin = self._gst_checks.make_required_element("playbin", "bin")
+        except MissingGstPluginError as error:
+            log.warning(
+                "Audio playback unavailable. Missing GStreamer element: %s", error
+            )
+            self._missing_element = str(error)
+        else:
+            self._setup_pipeline()
 
         # Holds active audio preview sessions
         # for resuming after switching chats
@@ -74,7 +86,7 @@ class AudioPlayer(GObject.GObject, SignalManager, EventHelper):
             self._playbin.set_state(Gst.State.NULL)
             bus = self._playbin.get_bus()
 
-            if bus is not None:
+            if bus is not None and self._bus_watch_id:
                 bus.remove_signal_watch()
                 bus.disconnect(self._bus_watch_id)
 
@@ -90,7 +102,8 @@ class AudioPlayer(GObject.GObject, SignalManager, EventHelper):
         return self._audio_sessions[preview_id]
 
     def toggle_playback(self) -> None:
-        assert self._playbin is not None
+        if self._playbin is None:
+            return
 
         if self._is_playing():
             self._playbin.set_state(Gst.State.PAUSED)
@@ -111,12 +124,15 @@ class AudioPlayer(GObject.GObject, SignalManager, EventHelper):
         loop: bool = False,
         from_start: bool = False,
     ) -> None:
-        assert self._playbin is not None
+        if self._playbin is None:
+            self.emit("audio-playback-error", preview_id, self._missing_element)
+            return
         assert preview_id != self._preview_id
 
         self._do_broadcasting = False
         self._loop = loop
         self._playbin.set_state(Gst.State.READY)
+        self._gst_checks.reset()
 
         self._preview_id = preview_id
 
@@ -136,24 +152,24 @@ class AudioPlayer(GObject.GObject, SignalManager, EventHelper):
         self._playbin.set_state(Gst.State.PLAYING)
 
     def pause(self) -> None:
-        assert self._playbin is not None
-        self._playbin.set_state(Gst.State.PAUSED)
+        if self._playbin is not None:
+            self._playbin.set_state(Gst.State.PAUSED)
 
     def stop(self, preview_id: int) -> None:
-        assert self._playbin is not None
-
         if self._preview_id != preview_id:
             return
 
         self.stop_any()
 
     def stop_any(self):
-        assert self._playbin is not None
+        if self._playbin is None:
+            return
 
         self._do_broadcasting = False
         self._loop = False
         self._preview_id = -1
         self._playbin.set_state(Gst.State.NULL)
+        self._gst_checks.reset()
         if self._state is not None:
             self._state.pipeline_state = AudioPlayerState.NULL
         self.emit(
@@ -163,8 +179,6 @@ class AudioPlayer(GObject.GObject, SignalManager, EventHelper):
         )
 
     def set_playback_position(self, preview_id: int, position: float) -> None:
-        assert self._playbin is not None
-
         if preview_id != self._preview_id or self._state is None:
             return
 
@@ -254,7 +268,9 @@ class AudioPlayer(GObject.GObject, SignalManager, EventHelper):
                 scaletempo.link(audioresample)
             else:
                 # Without scaletempo, speed changes will cause a chipmunk effect
-                log.warning("scaletempo not available")
+                log.info(
+                    "Audio playback speed changes may alter pitch. Missing scaletempo."
+                )
                 audioconvert.link(audioresample)
 
             audioresample.link(autoaudiosink)
@@ -332,6 +348,9 @@ class AudioPlayer(GObject.GObject, SignalManager, EventHelper):
     def _on_bus_message(self, _bus: Gst.Bus, message: Gst.Message) -> None:
         assert self._playbin is not None
 
+        if self._preview_id != -1 and self._gst_checks.record_missing_plugin(message):
+            return
+
         if (
             message.type == Gst.MessageType.ASYNC_DONE
             and self._file_path is not None
@@ -404,6 +423,18 @@ class AudioPlayer(GObject.GObject, SignalManager, EventHelper):
 
     def _handle_error_on_playback(self, message: Gst.Message):
         assert self._playbin is not None
+        if self._preview_id != -1:
+            missing = self._gst_checks.get_missing_plugin_error(message)
+            if missing is not None:
+                log.warning(
+                    "Could not play %s. Missing GStreamer plugin: %s",
+                    self._file_path,
+                    missing,
+                )
+                self.emit("audio-playback-error", self._preview_id, str(missing))
+                self.stop_any()
+                return
+
         domain, code = self._error_info(message)
         if domain == "gst-resource-error-quark":
             if code == 10:
