@@ -1548,8 +1548,7 @@ class MainWindow(Adw.ApplicationWindow, EventHelper):  # ty: ignore[invalid-meth
             self.disconnect(self._window_active_id)
             self._window_active_id = None
 
-        self.get_control().get_conversation_view().clear()
-        self.get_activity_list().run_destroy()
+        self._chat_page.run_destroy()
 
     def reload_view(self, *args: Any) -> None:
         self.get_control().get_conversation_view().reload()

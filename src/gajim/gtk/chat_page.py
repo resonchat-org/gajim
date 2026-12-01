@@ -85,6 +85,11 @@ class ChatPage(Gtk.Paned):
             "register-actions", ged.GUI1, self._on_register_actions
         )
 
+    def run_destroy(self) -> None:
+        self._chat_control.get_conversation_view().clear()
+        self._search_view.run_destroy()
+        self._activity_list.run_destroy()
+
     def _on_register_actions(self, _event: RegisterActions) -> None:
         def _transform_to_bool(binding: GObject.Binding, value: GLib.Variant) -> bool:
             return value.unpack()
