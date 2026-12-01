@@ -12,7 +12,7 @@ from gi.repository import Gtk
 from gi.repository import GtkSource
 from nbxmpp.errors import StanzaError
 from nbxmpp.modules import dataforms
-from nbxmpp.simplexml import Node
+from nbxmpp.modules.dataforms import SimpleDataForm
 from nbxmpp.task import Task
 
 from gajim.common import app
@@ -26,7 +26,7 @@ from gajim.common.i18n import _
 from gajim.gtk.alert import ConfirmationAlertDialog
 from gajim.gtk.alert import InformationAlertDialog
 from gajim.gtk.builder import get_builder
-from gajim.gtk.dataform import DataFormWidget
+from gajim.gtk.dataform_page import DataFormPage
 from gajim.gtk.util.styling import get_source_view_style_scheme
 from gajim.gtk.window import GajimAppWindow
 
@@ -54,8 +54,8 @@ class PEPConfig(GajimAppWindow, EventHelper):  # ty: ignore[invalid-method-overr
         self._client = app.get_client(account)
         self._client.connect("state-changed", self._on_client_state_changed)
 
-        self._result_node: Node | None = None
-        self._dataform_widget: DataFormWidget | None = None
+        self._result_node: str | None = None
+        self._dataform_widget: DataFormPage | None = None
 
         source_manager = GtkSource.LanguageManager.get_default()
         lang = source_manager.get_language("xml")
@@ -92,6 +92,7 @@ class PEPConfig(GajimAppWindow, EventHelper):  # ty: ignore[invalid-method-overr
         if self._dataform_widget is None:
             return
 
+        self._disconnect_object(self._dataform_widget)
         self._dataform_widget.run_destroy()
         self._ui.form_box.remove(self._dataform_widget)
         self._dataform_widget = None
@@ -223,21 +224,27 @@ class PEPConfig(GajimAppWindow, EventHelper):  # ty: ignore[invalid-method-overr
             log.exception("Failed to retrieve config")
             return
 
-        self._remove_form()
-
-        self._result_node = result.node
-
         form = dataforms.extend_form(node=result.form)
-        self._dataform_widget = DataFormWidget(form)
-        self._dataform_widget.set_propagate_natural_height(True)
-        self._dataform_widget.set_visible(True)
+        if not isinstance(form, SimpleDataForm):
+            log.warning("PEP node configuration did not contain a simple data form")
+            return
+
+        self._remove_form()
+        self._result_node = result.node
+        self._dataform_widget = DataFormPage(form, entry_activates_default=True)
+        self._connect(self._dataform_widget, "is-valid", self._on_config_valid)
+        self._dataform_widget.validate()
         self._ui.form_box.append(self._dataform_widget)
         self._ui.form_label.set_text(result.node)
 
         self._ui.stack.set_visible_child_name("config")
 
+    def _on_config_valid(self, _form: DataFormPage, valid: bool) -> None:
+        self._ui.save_button.set_sensitive(valid)
+
     def _on_save_config_clicked(self, _button: Gtk.Button) -> None:
         assert self._dataform_widget is not None
+        assert self._result_node is not None
         form = self._dataform_widget.get_submit_form()
         self._client.get_module("PubSub").set_node_configuration(
             self._result_node, form
