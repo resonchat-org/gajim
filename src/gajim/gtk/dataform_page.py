@@ -440,7 +440,7 @@ class DataFormPage(Adw.PreferencesPage, SignalManager):
             self._rows.append(row)
 
         self._original_hash = hash(str(form))
-        self._emit_valid()
+        self.validate()
 
     def run_destroy(self) -> None:
         self._disconnect_all()
@@ -452,6 +452,15 @@ class DataFormPage(Adw.PreferencesPage, SignalManager):
     def get_submit_form(self) -> SimpleDataForm:
         self._form.type_ = "submit"
         return self._form
+
+    def get_form(self) -> SimpleDataForm:
+        return self._form
+
+    def focus_first_entry(self) -> None:
+        for row in self._rows:
+            if isinstance(row, Adw.EntryRow):
+                row.grab_focus()
+                break
 
     def was_modified(self) -> bool:
         return self._original_hash != hash(str(self._form))
@@ -496,10 +505,10 @@ class DataFormPage(Adw.PreferencesPage, SignalManager):
 
     def _on_field_changed(self, row: DataFormRowsT, field: DataField) -> None:
         row.set_validation(*field.is_valid())
-        self._emit_valid()
+        self.validate()
 
     def _on_option_activated(self, _row: ListSingleChoiceRow) -> None:
-        cast(Gtk.Window, self.get_root()).activate_default()
+        self.activate_default()
 
-    def _emit_valid(self) -> None:
+    def validate(self) -> None:
         self.emit("is-valid", self._form.is_valid())

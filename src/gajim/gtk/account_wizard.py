@@ -50,7 +50,7 @@ from gajim.gtk.assistant import AssistantPage
 from gajim.gtk.assistant import AssistantProgressPage
 from gajim.gtk.assistant import AssistantSuccessPage
 from gajim.gtk.const import MIN_WINDOW_WIDTH
-from gajim.gtk.dataform import DataFormWidget
+from gajim.gtk.dataform_page import DataFormPage
 from gajim.gtk.dropdown import GajimDropDown
 from gajim.gtk.util.classes import SignalManager
 from gajim.gtk.util.misc import clear_listbox
@@ -1141,7 +1141,7 @@ class WizardFormPage(AssistantPage):
         self.set_valign(Gtk.Align.FILL)
         self.complete: bool = False
         self.title: str = _("Create Account")
-        self._current_form: DataFormWidget | None = None
+        self._current_form: DataFormPage | None = None
 
         heading = Gtk.Label(
             label=_("Create Account"),
@@ -1157,7 +1157,7 @@ class WizardFormPage(AssistantPage):
     def has_form(self) -> bool:
         return self._current_form is not None
 
-    def _on_is_valid(self, _widget: DataFormWidget, is_valid: bool) -> None:
+    def _on_is_valid(self, _widget: DataFormPage, is_valid: bool) -> None:
         try:
             self.get_credentials()
         except Exception:
@@ -1166,18 +1166,19 @@ class WizardFormPage(AssistantPage):
         self.complete = is_valid
         self.update_page_complete()
 
-    def add_form(self, form: Any) -> None:
+    def add_form(self, form: SimpleDataForm) -> None:
         self.remove_form()
 
-        options = {"hide-fallback-fields": True, "entry-activates-default": True}
-        self._current_form = DataFormWidget(form, options)
+        self._current_form = DataFormPage(
+            form, hide_fallback_fields=True, entry_activates_default=True
+        )
         self._connect(self._current_form, "is-valid", self._on_is_valid)
         self._current_form.validate()
         self.append(self._current_form)
 
     def get_credentials(self) -> tuple[str, str]:
         assert self._current_form is not None
-        form = cast(SimpleDataForm, self._current_form.get_form())
+        form = self._current_form.get_form()
         username = cast(str, form["username"].value)
         password = cast(str, form["password"].value)
         return username, password
