@@ -118,6 +118,12 @@ class MessageRow(BaseRow):
 
     def run_destroy(self) -> None:
         self._reactions_bar.run_destroy()
+        self._destroy_preview()
+
+    def _destroy_preview(self) -> None:
+        widget = getattr(self, "_message_widget", None)
+        if isinstance(widget, PreviewWidget):
+            widget.run_destroy()
 
     @classmethod
     def from_db_row(cls, contact: ChatContactT, message: Message) -> MessageRow:
@@ -151,6 +157,7 @@ class MessageRow(BaseRow):
 
         check_finalize(self._meta_box, only_children=True)
         check_finalize(self._bottom_box, only_children=True)
+        self._destroy_preview()
         container_remove_all(self._meta_box)
         container_remove_all(self._bottom_box)
 

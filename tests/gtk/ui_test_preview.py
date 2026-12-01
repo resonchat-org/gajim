@@ -83,6 +83,9 @@ class TestPreview(GajimAppWindow):
         is_outgoing = True
         muc_context = None
 
+        if isinstance(self._preview_widget, PreviewWidget):
+            self._preview_widget.run_destroy()
+
         if self._preview_widget is not None:
             self._box.remove(self._preview_widget)
 
@@ -103,7 +106,8 @@ class TestPreview(GajimAppWindow):
             self._box.prepend(self._preview_widget)
 
     def _cleanup(self) -> None:
-        pass
+        if isinstance(self._preview_widget, PreviewWidget):
+            self._preview_widget.run_destroy()
 
 
 Gst.init()

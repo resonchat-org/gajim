@@ -71,14 +71,12 @@ class AnimatedImage(Gtk.Box, SignalManager):
         self._connect(self._backend, "pipeline-changed", self._on_pipeline_changed)
         self._connect(self._backend, "playback-changed", self._on_playback_changed)
 
-    def do_unroot(self) -> None:
-        Gtk.Box.do_unroot(self)
-
+    def run_destroy(self) -> None:
+        self._disconnect_all()
         self._backend.cleanup()
         self._static_paintable = None
         self._animated_paintable = None
 
-        self._disconnect_all()
         app.check_finalize(self)
 
     def _on_pipeline_changed(self, _backend: typing.Any, success: bool) -> None:
