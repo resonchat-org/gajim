@@ -37,6 +37,7 @@ from gajim.gtk.assistant import AssistantPage
 from gajim.gtk.assistant import AssistantProgressPage
 from gajim.gtk.assistant import DefaultPage
 from gajim.gtk.dataform import DataFormWidget
+from gajim.gtk.dataform_page import DataFormPage
 from gajim.gtk.util.misc import container_remove_all
 from gajim.gtk.util.misc import ensure_not_destroyed
 
@@ -293,7 +294,7 @@ class Stage(AssistantPage):
         self.complete = False
         self.title = _("Stage")
 
-        self._dataform_widget = None
+        self._dataform_widget: DataFormPage | DataFormWidget | None = None
         self._notes: list[Gtk.Label] = []
         self._last_stage_data: AdHocCommand | None = None
         self.default = None
@@ -301,12 +302,11 @@ class Stage(AssistantPage):
     @property
     def stage_data(
         self,
-    ) -> tuple[AdHocCommand, SimpleDataForm | MultipleDataForm | None]:
+    ) -> tuple[AdHocCommand, SimpleDataForm | None]:
         assert self._last_stage_data is not None
         form = None
-        if self._dataform_widget is not None:
+        if isinstance(self._dataform_widget, DataFormPage):
             form = self._dataform_widget.get_submit_form()
-        assert self._dataform_widget is not None
         return self._last_stage_data, form
 
     @property
@@ -331,16 +331,24 @@ class Stage(AssistantPage):
 
     def _show_form(self, form: Node | None) -> None:
         if self._dataform_widget is not None:
+            self._disconnect_object(self._dataform_widget)
             self._dataform_widget.run_destroy()
             self.remove(self._dataform_widget)
             self._dataform_widget = None
+        self.set_complete(True)
+
         if form is None:
             return
-        form = dataforms.extend_form(node=form)
-        options = {"entry-activates-default": True}
-        self._dataform_widget = DataFormWidget(form, options)
-        self._connect(self._dataform_widget, "is-valid", self._on_is_valid)
-        self._dataform_widget.validate()
+
+        data_form = dataforms.extend_form(node=form)
+        if isinstance(data_form, MultipleDataForm):
+            self._dataform_widget = DataFormWidget(data_form, {"read-only": True})
+        else:
+            self._dataform_widget = DataFormPage(
+                data_form, entry_activates_default=True
+            )
+            self._connect(self._dataform_widget, "is-valid", self._on_is_valid)
+            self._dataform_widget.validate()
         self.append(self._dataform_widget)
 
     def _show_notes(self, notes: list[AdHocCommandNote] | None) -> None:
@@ -361,7 +369,7 @@ class Stage(AssistantPage):
             self._notes.append(label)
             self.append(label)
 
-    def _on_is_valid(self, _widget: DataFormWidget, is_valid: bool) -> None:
+    def _on_is_valid(self, _widget: DataFormPage, is_valid: bool) -> None:
         self.complete = is_valid
         self.update_page_complete()
 
@@ -385,7 +393,7 @@ class Completed(AssistantPage):
         self.title = _("Completed")
         self._severity = AdHocNoteType.INFO
 
-        self._dataform_widget = None
+        self._dataform_widget: DataFormPage | DataFormWidget | None = None
 
         self._icon = SeverityIcon(self._severity)
         self._icon.set_visible(True)
@@ -441,9 +449,11 @@ class Completed(AssistantPage):
         if form is None:
             return
 
-        form = dataforms.extend_form(node=form)
-
-        self._dataform_widget = DataFormWidget(form, options={"read-only": True})
+        data_form = dataforms.extend_form(node=form)
+        if isinstance(data_form, MultipleDataForm):
+            self._dataform_widget = DataFormWidget(data_form, {"read-only": True})
+        else:
+            self._dataform_widget = DataFormPage(data_form, read_only=True)
         self.append(self._dataform_widget)
 
     def _show_notes(self, notes: list[AdHocCommandNote] | None) -> None:
