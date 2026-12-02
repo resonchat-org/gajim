@@ -105,7 +105,7 @@ _CallbackDict = dict[
 ]
 
 if app.is_flatpak():
-    app_overrides = "/app/app-overrides.json"
+    app_overrides = "/run/host/etc/gajim/app-overrides.json"
 else:
     app_overrides = "/etc/gajim/app-overrides.json"
 OVERRIDES_PATH = Path(app_overrides)
@@ -127,6 +127,7 @@ class Settings:
         self._in_memory = in_memory
 
         self._settings: SettingsDictT = {}
+        self._flatpak_overrides: dict[str, AllSettingsT] = {}
         self._app_overrides: dict[str, AllSettingsT] = {}
         self._account_settings: dict[str, Any | dict[str, dict[JID | str, Any]]] = {}
 
@@ -235,6 +236,7 @@ class Settings:
         self._load_account_settings()
         self._migrate_database()
         self._load_settings_from_path(init_config_path)
+        self._load_flatpak_overrides()
         self._load_app_overrides()
         self._commit()
 
@@ -272,6 +274,18 @@ class Settings:
         )
 
         self._commit_all()
+
+    def _load_flatpak_overrides(self) -> None:
+        if not app.is_flatpak():
+            return
+
+        self._flatpak_overrides = {
+            "plugins_update_check": False,
+            "plugins_auto_update": False,
+            "plugins_repository_enabled": False,
+        }
+
+        self._settings["app"].update(self._flatpak_overrides)
 
     def _load_app_overrides(self) -> None:
         if not OVERRIDES_PATH.exists():
@@ -512,7 +526,7 @@ class Settings:
         self._commit(schedule=schedule)
 
     def has_app_override(self, setting: str) -> bool:
-        return setting in self._app_overrides
+        return setting in self._flatpak_overrides or setting in self._app_overrides
 
     @overload
     def get_app_setting(self, setting: BoolSettings) -> bool: ...
@@ -558,6 +572,13 @@ class Settings:
 
         if setting not in APP_SETTINGS:
             raise ValueError(f"Invalid app setting: {setting}")
+
+        if setting in self._flatpak_overrides:
+            log.warning(
+                "Changing %s is not allowed because it is not needed in flatpak",
+                setting,
+            )
+            return
 
         if setting in self._app_overrides:
             log.warning(
