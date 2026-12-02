@@ -23,17 +23,17 @@ from gajim.common.helpers import to_user_string
 from gajim.common.i18n import _
 from gajim.common.util.decorators import event_filter
 
-from gajim.gtk.assistant import Assistant
 from gajim.gtk.assistant import AssistantErrorPage
 from gajim.gtk.assistant import AssistantPage
 from gajim.gtk.assistant import AssistantSuccessPage
+from gajim.gtk.assistant import DialogAssistant
 
 log = logging.getLogger("gajim.gtk.remove_account")
 
 
-class RemoveAccount(Assistant):
+class RemoveAccount(DialogAssistant):
     def __init__(self, account: str) -> None:
-        Assistant.__init__(self)
+        DialogAssistant.__init__(self, "RemoveAccount", 480, 420)
 
         self.account = account
 
@@ -42,7 +42,6 @@ class RemoveAccount(Assistant):
         except KeyError:
             self._client = None
 
-        self._destroyed = False
         self._account_removed = False
 
         self.add_button("remove", _("Remove"), "destructive-action")
@@ -101,7 +100,7 @@ class RemoveAccount(Assistant):
         enabled = self._client is not None and self._client.is_available()
         self.get_page("remove_choice").set_remove_from_server(enabled)
 
-    def _on_button_clicked(self, _assistant: Assistant, button_name: str) -> None:
+    def _on_button_clicked(self, _assistant: RemoveAccount, button_name: str) -> None:
         page = self.get_current_page()
         if button_name == "remove":
             if page == "remove_choice":
@@ -149,10 +148,6 @@ class RemoveAccount(Assistant):
             return
 
         self._account_removed = True
-
-    def _cleanup(self) -> None:
-        Assistant._cleanup(self)
-        self._destroyed = True
 
 
 class RemoveChoice(AssistantPage):

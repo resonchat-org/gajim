@@ -21,23 +21,22 @@ from gajim.common import passwords
 from gajim.common.helpers import to_user_string
 from gajim.common.i18n import _
 
-from gajim.gtk.assistant import Assistant
 from gajim.gtk.assistant import AssistantErrorPage
 from gajim.gtk.assistant import AssistantPage
 from gajim.gtk.assistant import AssistantSuccessPage
+from gajim.gtk.assistant import DialogAssistant
 from gajim.gtk.dataform import DataFormWidget
 from gajim.gtk.util.misc import ensure_not_destroyed
 
 log = logging.getLogger("gajim.gtk.change_password")
 
 
-class ChangePassword(Assistant):
+class ChangePassword(DialogAssistant):
     def __init__(self, account: str) -> None:
-        Assistant.__init__(self)
+        DialogAssistant.__init__(self, "ChangePassword", 480, 480)
 
         self.account = account
         self._client = app.get_client(account)
-        self._destroyed = False
 
         cur_password = passwords.get_password(self.account)
         assert cur_password is not None
@@ -76,7 +75,7 @@ class ChangePassword(Assistant):
     def get_page(self, name: str) -> AssistantPage:
         return self._pages[name]
 
-    def _on_button_clicked(self, _assistant: Assistant, button_name: str) -> None:
+    def _on_button_clicked(self, _assistant: ChangePassword, button_name: str) -> None:
         page = self.get_current_page()
         if button_name == "apply":
             self.show_page("progress", Gtk.StackTransitionType.SLIDE_LEFT)
@@ -119,10 +118,6 @@ class ChangePassword(Assistant):
             password = self.get_page("password").get_password()
             passwords.save_password(self.account, password)
             self.show_page("success")
-
-    def _cleanup(self) -> None:
-        Assistant._cleanup(self)
-        self._destroyed = True
 
 
 class EnterPassword(AssistantPage):
@@ -232,6 +227,18 @@ class NextStage(AssistantPage):
         self.set_valign(Gtk.Align.FILL)
         self.complete = False
         self.title = _("Change Password")
+        self._current_form: DataFormWidget | None = None
+
+    def run_destroy(self) -> None:
+        AssistantPage.run_destroy(self)
+        self._remove_form()
+
+    def _remove_form(self) -> None:
+        if self._current_form is None:
+            return
+
+        self._current_form.run_destroy()
+        self.remove(self._current_form)
         self._current_form = None
 
     def _on_is_valid(self, _widget: Gtk.Widget, is_valid: bool) -> None:
@@ -239,8 +246,7 @@ class NextStage(AssistantPage):
         self.update_page_complete()
 
     def set_form(self, form: SimpleDataForm) -> None:
-        if self._current_form is not None:
-            self.remove(self._current_form)
+        self._remove_form()
         self._current_form = DataFormWidget(form)
         self._connect(self._current_form, "is-valid", self._on_is_valid)
         self._current_form.validate()

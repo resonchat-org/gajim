@@ -50,7 +50,9 @@ from gajim.gtk.preference.app import VisualNotificationsPage
 from gajim.gtk.preference.server_info import AccountProviderContactsPage
 from gajim.gtk.preference.server_info import AccountProviderPage
 from gajim.gtk.preference.shortcuts import ShortcutsPage
+from gajim.gtk.settings import GajimPreferencePage
 from gajim.gtk.sidebar_switcher import SideBarMenuItem
+from gajim.gtk.sidebar_switcher import SideBarSplitView
 from gajim.gtk.sidebar_switcher import SideBarSwitcher
 from gajim.gtk.window import GajimAppWindow
 
@@ -89,9 +91,9 @@ class Preferences(GajimAppWindow, EventHelper):  # ty: ignore[invalid-method-ove
         EventHelper.__init__(self)
 
         self._need_relogin: dict[str, list[AllSettingsT]] = {}
-        self._account_menu_items: dict[str, SideBarMenuItem] = {}
+        self._pages: list[GajimPreferencePage] = []
 
-        self._side_bar_switcher = SideBarSwitcher()
+        self._side_bar_switcher = SideBarSwitcher(_("Preferences"))
         self._connect(self._side_bar_switcher, "prepare", self._on_prepare)
 
         menu: list[SideBarMenuItem] = []
@@ -115,7 +117,7 @@ class Preferences(GajimAppWindow, EventHelper):  # ty: ignore[invalid-method-ove
         for page in preferences:
             if page.label:
                 menu.append(SideBarMenuItem.from_pref_page(page=page))
-            self._nav_view.add(page)
+            self._add_page(page)
 
         menu.append(
             SideBarMenuItem(
@@ -127,31 +129,13 @@ class Preferences(GajimAppWindow, EventHelper):  # ty: ignore[invalid-method-ove
             )
         )
 
-        self._side_bar_switcher.set_with_menu(self._nav_view, menu)
+        self._side_bar_switcher.set_menu(menu)
 
         for account in app.get_accounts_sorted():
             self._add_account(account)
 
-        scrolled = Gtk.ScrolledWindow(
-            hscrollbar_policy=Gtk.PolicyType.NEVER,
-            vscrollbar_policy=Gtk.PolicyType.AUTOMATIC,
-        )
-        scrolled.set_child(self._side_bar_switcher)
-
-        toolbar = Adw.ToolbarView(content=scrolled)
-        toolbar.add_top_bar(Adw.HeaderBar())
-
-        sidebar_page = Adw.NavigationPage(
-            title=_("Preferences"), tag="sidebar", child=toolbar
-        )
-
-        content_page = Adw.NavigationPage(
-            title=" ", tag="content", child=self._nav_view
-        )
-
-        nav = Adw.NavigationSplitView(sidebar=sidebar_page, content=content_page)
-
-        self.set_child(nav)
+        self._split_view = SideBarSplitView(self._side_bar_switcher, self._nav_view)
+        self.set_child(self._split_view)
 
         self._connect(self, "close-request", self._on_close_request)
 
@@ -165,10 +149,18 @@ class Preferences(GajimAppWindow, EventHelper):  # ty: ignore[invalid-method-ove
     def _cleanup(self) -> None:
         self.unregister_events()
         self._need_relogin.clear()
-        self._account_menu_items.clear()
+        for page in self._pages:
+            page.run_destroy()
+        self._pages.clear()
+        self._split_view.run_destroy()
         self._side_bar_switcher.run_destroy()
         del self._side_bar_switcher
         del self._nav_view
+        del self._split_view
+
+    def _add_page(self, page: GajimPreferencePage) -> None:
+        self._pages.append(page)
+        self._nav_view.add(page)
 
     def update_proxy_list(self) -> None:
         page = cast(AdvancedPage, self._nav_view.find_page("advanced"))
@@ -192,7 +184,6 @@ class Preferences(GajimAppWindow, EventHelper):  # ty: ignore[invalid-method-ove
                 )
 
         self._side_bar_switcher.append_menu(account_menu)
-        self._account_menu_items[account] = account_menu
 
         app.settings.connect_signal(
             "account_label", self._on_account_label_changed, account
@@ -202,15 +193,18 @@ class Preferences(GajimAppWindow, EventHelper):  # ty: ignore[invalid-method-ove
 
     def _remove_account(self, account: str) -> None:
         del self._need_relogin[account]
-        menu = self._account_menu_items.pop(account)
-        self._side_bar_switcher.remove_menu(menu.key)
+        self._side_bar_switcher.remove_menu(account)
 
         for page_cls in ACCOUNT_PAGES:
             page = self._nav_view.find_page(f"{account}-{page_cls.key}")
-            assert page is not None
+            assert isinstance(page, GajimPreferencePage)
+            self._pages.remove(page)
+            page.run_destroy()
             self._nav_view.remove(page)
 
-    def _on_prepare(self, switcher: SideBarSwitcher, item: SideBarMenuItem) -> None:
+    def _on_prepare(
+        self, switcher: SideBarSwitcher, item: SideBarMenuItem, _reveal: bool
+    ) -> None:
         if not item.user_data:
             return
 
@@ -221,7 +215,7 @@ class Preferences(GajimAppWindow, EventHelper):  # ty: ignore[invalid-method-ove
             return
 
         for page_cls in ACCOUNT_PAGES:
-            self._nav_view.add(page_cls(account))
+            self._add_page(page_cls(account))
 
     def _check_relogin(self) -> bool:
         for account, r_settings in self._need_relogin.items():
@@ -273,7 +267,7 @@ class Preferences(GajimAppWindow, EventHelper):  # ty: ignore[invalid-method-ove
         self, label: str, _setting: str, account: str | None, *args: Any
     ) -> None:
         assert account is not None
-        self._account_menu_items[account].set_label(label)
+        self._side_bar_switcher.set_item_label(account, label)
 
     def _on_account_state_changed(self, event: AccountCreated | AccountRemoved) -> None:
         if isinstance(event, AccountCreated):

@@ -160,7 +160,7 @@ class ChatListRowBuilder(Builder):
 
 class ContactInfoBuilder(Builder):
     groups_model: Gtk.ListStore
-    main_stack: Gtk.Stack
+    nav_view: Adw.NavigationView
     vcard_scrolled: Gtk.ScrolledWindow
     avatar_image: Gtk.Image
     contact_name_controls_box: Gtk.Box
@@ -178,8 +178,8 @@ class ContactInfoBuilder(Builder):
     request_stack: Gtk.Stack
     to_subscription_button: Gtk.Button
     remove_history_button: Gtk.Button
-    encryption_omemo_box: Adw.Clamp
-    encryption_openpgp_box: Adw.Clamp
+    encryption_omemo_box: Gtk.Box
+    encryption_openpgp_box: Gtk.Box
     groups_page_stack: Gtk.Stack
     groups_treeview: Gtk.TreeView
     tree_selection: Gtk.TreeSelection
@@ -194,14 +194,14 @@ class ContactInfoBuilder(Builder):
     devices_page: Adw.PreferencesPage
 
 class CryptoTrustManagerBuilder(Builder):
-    qr_code_popover: Gtk.Popover
+    qr_code_dialog: Adw.Dialog
     comparing_instructions: Gtk.Label
     our_fingerprint_2: Gtk.Label
     qr_code_image: Gtk.Image
     stack: Gtk.Stack
     our_fingerprint_row: Adw.ActionRow
     copy_button: Gtk.Button
-    qr_menu_button: Gtk.MenuButton
+    qr_code_button: Gtk.Button
     manage_trust_button: Gtk.Button
     list_heading: Gtk.Label
     list_heading_box: Gtk.Box
@@ -336,11 +336,11 @@ class GroupchatConfigBuilder(Builder):
     error_label: Gtk.Label
 
 class GroupchatDetailsBuilder(Builder):
-    main_stack: Gtk.Stack
+    nav_view: Adw.NavigationView
     info_container: Gtk.Box
     settings_box: Gtk.Box
-    encryption_omemo_box: Adw.Clamp
-    encryption_openpgp_box: Adw.Clamp
+    encryption_omemo_box: Gtk.Box
+    encryption_openpgp_box: Gtk.Box
     blocks_box: Gtk.Box
     manage_box: Gtk.Box
     affiliation_box: Gtk.Box
@@ -349,6 +349,7 @@ class GroupchatDetailsBuilder(Builder):
 
 class GroupchatInfoScrolledBuilder(Builder):
     info_clamp: Adw.Clamp
+    info_box: Gtk.Box
     avatar_image: Gtk.Image
     name_box: Gtk.Box
     info_listbox: Gtk.ListBox
@@ -646,16 +647,16 @@ class StartChatDialogBuilder(Builder):
     account_select_button: Gtk.Button
 
 class ThemesWindowBuilder(Builder):
-    option_popover: Gtk.Popover
+    option_dialog: Adw.Dialog
     choose_option_listbox: Gtk.ListBox
     placeholder: Gtk.Box
     theme_store: Gtk.ListStore
-    theme_grid: Gtk.Grid
+    theme_grid: Gtk.Box
     theme_treeview: Gtk.TreeView
     theme_treeview_selection: Gtk.TreeSelection
     theme_name_cell_renderer: Gtk.CellRendererText
     option_listbox: Gtk.ListBox
-    add_option_button: Gtk.MenuButton
+    add_option_button: Gtk.Button
     add_theme_button: Gtk.Button
     remove_theme_button: Gtk.Button
 

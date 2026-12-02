@@ -9,6 +9,7 @@ from typing import cast
 from enum import IntEnum
 from pathlib import Path
 
+from gi.repository import Adw
 from gi.repository import Gtk
 
 from gajim.common import app
@@ -16,10 +17,12 @@ from gajim.common.i18n import _
 
 from gajim.gtk import sound
 from gajim.gtk.builder import get_builder
+from gajim.gtk.const import MIN_WINDOW_HEIGHT
+from gajim.gtk.const import MIN_WINDOW_WIDTH
 from gajim.gtk.filechoosers import FileChooserButton
 from gajim.gtk.filechoosers import Filter
 from gajim.gtk.sound import check_soundfile_path
-from gajim.gtk.window import GajimAppWindow
+from gajim.gtk.util.classes import SignalManager
 
 SOUNDS = {
     "attention_received": _("Attention Message Received"),
@@ -41,22 +44,25 @@ class Column(IntEnum):
     CONFIG = 3
 
 
-class ManageSounds(GajimAppWindow):
+class ManageSounds(Adw.Dialog, SignalManager):
     def __init__(self, transient_for: Gtk.Window | None = None) -> None:
-        GajimAppWindow.__init__(
+        Adw.Dialog.__init__(
             self,
-            name="ManageSounds",
             title=_("Manage Sounds"),
-            default_width=400,
-            default_height=400,
-            transient_for=transient_for,
-            modal=True,
-            add_window_padding=True,
-            header_bar=True,
+            content_width=480,
+            content_height=480,
+            follows_content_size=False,
         )
+        SignalManager.__init__(self)
+
+        self.set_size_request(MIN_WINDOW_WIDTH, MIN_WINDOW_HEIGHT)
+        self.set_name("ManageSounds")
 
         self._ui = get_builder("manage_sounds.ui")
-        self.set_child(self._ui.manage_sounds)
+        toolbar = Adw.ToolbarView(content=self._ui.manage_sounds)
+        toolbar.add_top_bar(Adw.HeaderBar())
+        self.set_child(toolbar)
+        self._connect(self, "closed", self._on_closed)
 
         liststore = Gtk.ListStore(bool, str, str, str)
         self._ui.sounds_treeview.set_model(liststore)
@@ -85,6 +91,10 @@ class ManageSounds(GajimAppWindow):
         self._connect(self._file_chooser_button, "path-picked", self._on_path_picked)
 
         self._fill_sound_treeview()
+
+    def _on_closed(self, _dialog: Adw.Dialog) -> None:
+        self._file_chooser_button.run_destroy()
+        self._disconnect_all()
 
     @staticmethod
     def _on_row_changed(
@@ -158,6 +168,3 @@ class ManageSounds(GajimAppWindow):
 
         snd_event_config_name = model[iter_][Column.CONFIG]
         sound.play(snd_event_config_name, None, force=True)
-
-    def _cleanup(self) -> None:
-        pass

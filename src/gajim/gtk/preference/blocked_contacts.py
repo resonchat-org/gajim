@@ -130,9 +130,8 @@ class BlockedContacts(Gtk.Grid, SignalManager):
     def _disable_spinner(self) -> None:
         self._spinner.set_visible(False)
 
-    def do_unroot(self) -> None:
+    def run_destroy(self) -> None:
         self._disconnect_all()
         del self._client
         del self._blocking_store
-        Gtk.Grid.do_unroot(self)
         app.check_finalize(self)

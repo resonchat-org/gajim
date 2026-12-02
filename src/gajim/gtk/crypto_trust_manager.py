@@ -6,13 +6,13 @@
 from __future__ import annotations
 
 from typing import Any
-from typing import cast
 from typing import Literal
 
 import locale
 import logging
 
 from gi.repository import Adw
+from gi.repository import GObject
 from gi.repository import Gtk
 
 from gajim.common import app
@@ -95,9 +95,13 @@ class CryptoTrustManager(Gtk.Box, EventHelper, SignalManager):
             self._on_remove_public_keys_clicked,
         )
         self._connect(self._ui.copy_button, "clicked", self._on_copy_button_clicked)
+        self._connect(self._ui.qr_code_button, "clicked", self._on_qr_code_clicked)
 
         self._ui.list.set_sort_func(self._sort_func, None)
         self._ui.list.set_filter_func(self._filter_func)
+        self._device_rows: list[DeviceRow] = []
+        self._qr_code_open = False
+        self._connect(self._ui.qr_code_dialog, "closed", self._on_qr_code_closed)
 
         self.register_events(
             [
@@ -112,14 +116,29 @@ class CryptoTrustManager(Gtk.Box, EventHelper, SignalManager):
 
         self._update()
 
-    def do_unroot(self) -> None:
+    def run_destroy(self) -> None:
+        if self._qr_code_open:
+            self._ui.qr_code_dialog.close()
         self.unregister_events()
         self._disconnect_all()
         self._ui.list.set_filter_func(None)
         self._ui.list.set_sort_func(None)
-
-        Gtk.Box.do_unroot(self)
+        self._clear_device_rows()
         app.check_finalize(self)
+
+    def _drop_device_row(self, row: DeviceRow) -> None:
+        self._disconnect_object(row)
+        self._device_rows.remove(row)
+        self._ui.list.remove(row)
+        row.run_destroy()
+
+    def _clear_device_rows(self) -> None:
+        rows = self._device_rows
+        self._device_rows = []
+        for row in rows:
+            self._disconnect_object(row)
+            row.run_destroy()
+        clear_listbox(self._ui.list)
 
     def _update(self) -> None:
         client = app.get_client(self._account)
@@ -177,7 +196,7 @@ class CryptoTrustManager(Gtk.Box, EventHelper, SignalManager):
 
     def update(self) -> None:
         assert self._contact is not None
-        clear_listbox(self._ui.list)
+        self._clear_device_rows()
 
         if isinstance(self._contact, BareContact) and self._contact.is_self:
             self._ui.remove_public_keys_button.set_visible(True)
@@ -224,7 +243,10 @@ class CryptoTrustManager(Gtk.Box, EventHelper, SignalManager):
         )
 
         for key in public_key_data:
-            self._ui.list.append(DeviceRow(contact, key, self._crypto_module))
+            row = DeviceRow(contact, key, self._crypto_module)
+            self._device_rows.append(row)
+            self._connect(row, "fingerprint-delete", self._drop_device_row)
+            self._ui.list.append(row)
 
         assert self._contact is not None
         if self._contact.is_groupchat:
@@ -238,7 +260,14 @@ class CryptoTrustManager(Gtk.Box, EventHelper, SignalManager):
         self._ui.qr_code_image.set_from_paintable(
             generate_qr_code(uri) if uri else None
         )
-        self._ui.qr_menu_button.set_visible(bool(uri))
+        self._ui.qr_code_button.set_visible(bool(uri))
+
+    def _on_qr_code_clicked(self, _button: Gtk.Button) -> None:
+        self._qr_code_open = True
+        self._ui.qr_code_dialog.present(self)
+
+    def _on_qr_code_closed(self, _dialog: Adw.Dialog) -> None:
+        self._qr_code_open = False
 
     def _on_show_inactive(self, _switch: Gtk.Switch, state: bool) -> None:
         self._ui.list.set_filter_func(None if state else self._filter_func)
@@ -271,6 +300,10 @@ class CryptoTrustManager(Gtk.Box, EventHelper, SignalManager):
 
 
 class DeviceRow(Adw.ActionRow, SignalManager):
+    __gsignals__ = {
+        "fingerprint-delete": (GObject.SignalFlags.RUN_LAST, None, ()),
+    }
+
     def __init__(
         self,
         contact: types.ChatContactT,
@@ -282,8 +315,6 @@ class DeviceRow(Adw.ActionRow, SignalManager):
         self.add_css_class("crypto-device-row")
 
         self._contact = contact
-        self._client = app.get_client(contact.account)
-
         self._crypto_module = crypto_module
 
         self._public_key_data = public_key_data
@@ -309,7 +340,9 @@ class DeviceRow(Adw.ActionRow, SignalManager):
         self._trust_label = TrustLabel(public_key_data.trust)
         self.add_suffix(self._trust_label)
 
-        self._trust_button = TrustButton(self)
+        self._trust_button = TrustButton()
+        self._trust_button.set_trust(self._trust)
+        self._connect(self._trust_button, "trust-changed", self._on_trust_changed)
         self.add_suffix(self._trust_button)
 
         self._copy_button = Gtk.Button(
@@ -321,17 +354,24 @@ class DeviceRow(Adw.ActionRow, SignalManager):
         self._connect(self._copy_button, "clicked", self._on_copy_button_clicked)
         self.add_suffix(self._copy_button)
 
-    def do_unroot(self) -> None:
-        del self._trust_button
+    def run_destroy(self) -> None:
         self._disconnect_all()
-        Adw.ActionRow.do_unroot(self)
+        self._trust_button.run_destroy()
         app.check_finalize(self)
+
+    def _on_trust_changed(self, _button: TrustButton, trust_value: int) -> None:
+        if trust_value < 0:
+            self.delete_fingerprint()
+            return
+
+        trust = Trust(trust_value)
+        self.set_trust(trust)
+        self._trust_button.set_trust(trust)
 
     def delete_fingerprint(self, *args: Any) -> None:
         def _on_response() -> None:
             self._crypto_module.remove_public_key(self._public_key_data)
-            listbox = cast(Gtk.ListBox, self.get_parent())
-            listbox.remove(self)
+            self.emit("fingerprint-delete")
 
         ConfirmationAlertDialog(
             _("Delete Fingerprint?"),
@@ -396,63 +436,69 @@ class TrustLabel(Gtk.Box):
         self._image.add_css_class(css_class)
 
 
-class TrustButton(Gtk.MenuButton):
-    def __init__(self, row: DeviceRow) -> None:
+class TrustButton(Gtk.MenuButton, SignalManager):
+    __gsignals__ = {
+        "trust-changed": (GObject.SignalFlags.RUN_LAST, None, (int,)),
+    }
+
+    def __init__(self) -> None:
         Gtk.MenuButton.__init__(self, halign=Gtk.Align.END, valign=Gtk.Align.CENTER)
-        self._row = row
-        self._trust_popover = TrustPopver(row, self)
+        SignalManager.__init__(self)
+        self._popover = TrustPopver()
+        self._connect(self._popover, "trust-changed", self._on_trust_changed)
 
         image = Gtk.Image.new_from_icon_name("lucide-shield-symbolic")
         self.set_child(image)
-        self.set_popover(self._trust_popover)
+        self.set_popover(self._popover)
         self.set_tooltip_text(_("Set Trust"))
 
-    def do_unroot(self) -> None:
-        del self._trust_popover
-        del self._row
+    def set_trust(self, trust: Trust) -> None:
+        self._popover.set_trust(trust)
 
-        Gtk.MenuButton.do_unroot(self)
+    def _on_trust_changed(self, _popover: TrustPopver, trust_value: int) -> None:
+        self.emit("trust-changed", trust_value)
+
+    def run_destroy(self) -> None:
+        self._disconnect_all()
+        self._popover.run_destroy()
         app.check_finalize(self)
 
 
 class TrustPopver(Gtk.Popover, SignalManager):
-    def __init__(self, row: DeviceRow, trust_button: TrustButton) -> None:
+    __gsignals__ = {
+        "trust-changed": (GObject.SignalFlags.RUN_LAST, None, (int,)),
+    }
+
+    def __init__(self) -> None:
         Gtk.Popover.__init__(self)
         SignalManager.__init__(self)
-        self._row = row
-        self._trust_button = trust_button
 
         self._listbox = Gtk.ListBox()
         self._listbox.set_selection_mode(Gtk.SelectionMode.NONE)
-        self.update()
         self.set_child(self._listbox)
         self._connect(self._listbox, "row-activated", self._activated)
         self.add_css_class("menu")
 
-    def do_unroot(self) -> None:
-        Gtk.Popover.do_unroot(self)
+    def run_destroy(self) -> None:
         self._disconnect_all()
-        del self._listbox
-        del self._row
-        del self._trust_button
         app.check_finalize(self)
 
-    def _activated(self, _listbox: Gtk.ListBox, row: MenuOption) -> None:
+    def _activated(self, _listbox: Gtk.ListBox, option: MenuOption) -> None:
         self.popdown()
-        if row.type_ is None:
-            self._row.delete_fingerprint()
-        else:
-            self._row.set_trust(row.type_)
-            self.update()
+        if option.type_ is None:
+            self.emit("trust-changed", -1)
+            return
 
-    def update(self) -> None:
+        self.emit("trust-changed", int(option.type_))
+
+    def set_trust(self, trust: Trust) -> None:
         self._listbox.remove_all()
 
-        if self._row.trust != Trust.VERIFIED:
+        if trust != Trust.VERIFIED:
             self._listbox.append(VerifiedOption())
-        if self._row.trust != Trust.BLIND:
+        if trust != Trust.BLIND:
             self._listbox.append(BlindOption())
-        if self._row.trust != Trust.UNTRUSTED:
+        if trust != Trust.UNTRUSTED:
             self._listbox.append(NotTrustedOption())
         self._listbox.append(DeleteOption())
 

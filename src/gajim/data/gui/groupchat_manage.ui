@@ -21,6 +21,10 @@
                       <object class="GtkBox">
                         <property name="orientation">vertical</property>
                         <property name="spacing">24</property>
+                        <style>
+                          <class name="my-24"/>
+                          <class name="mx-12"/>
+                        </style>
                         <child>
                           <object class="GtkOverlay" id="avatar_overlay">
                             <property name="halign">center</property>
@@ -98,9 +102,6 @@
                                 </child>
                               </object>
                             </child>
-                            <style>
-                              <class name="mt-12"/>
-                            </style>
                           </object>
                         </child>
                         <child>
@@ -135,9 +136,6 @@
                                 </property>
                               </object>
                             </child>
-                            <style>
-                              <class name="mb-18"/>
-                            </style>
                           </object>
                         </child>
                       </object>
@@ -152,6 +150,10 @@
                 <property name="child">
                   <object class="GtkBox">
                     <property name="orientation">vertical</property>
+                    <style>
+                      <class name="my-24"/>
+                      <class name="mx-12"/>
+                    </style>
                     <child>
                       <object class="GtkGrid" id="avatar_selector_grid">
                         <property name="name">settings_grid</property>
@@ -219,13 +221,16 @@
                     <property name="halign">center</property>
                     <property name="valign">start</property>
                     <property name="orientation">vertical</property>
+                    <style>
+                      <class name="my-24"/>
+                      <class name="mx-12"/>
+                    </style>
                     <child>
                       <object class="GtkBox">
                         <property name="orientation">vertical</property>
                         <property name="spacing">6</property>
                         <child>
                           <object class="GtkLabel">
-                            <property name="width-request">300</property>
                             <property name="margin-bottom">6</property>
                             <property name="label" translatable="yes">Destroy This Chat</property>
                             <property name="justify">center</property>

@@ -211,6 +211,7 @@ class StartChatDialog(GajimAppWindow):
         self._chat_filter.set_filters(StartChatDialog.last_chat_filters)
 
     def _cleanup(self, *args: Any) -> None:
+        self._muc_info_box.run_destroy()
         del self._nick_chooser
         del self._global_search_view
         del self._muc_info_box

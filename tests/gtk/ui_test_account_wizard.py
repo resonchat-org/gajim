@@ -46,11 +46,11 @@ app.cert_store = MagicMock()
 app.css_config = MagicMock()
 app.css_config.prefer_dark = MagicMock(return_value=False)
 
-window = AccountWizard()
-window._on_login_successful = partial(_on_login_successful, window)  # type: ignore
+wizard = AccountWizard()
+wizard._on_login_successful = partial(_on_login_successful, wizard)  # type: ignore
 
-success_page = window.get_page("success")
+success_page = wizard.get_page("success")
 success_page._save_config = partial(_save_config, success_page)  # type: ignore
-window.show()
+wizard.present()
 
 util.run_app()

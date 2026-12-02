@@ -4,6 +4,7 @@
 
 from typing import Any
 
+from gi.repository import Adw
 from gi.repository import Gtk
 
 from gajim.common import app
@@ -14,32 +15,44 @@ from gajim.gtk.avatar import make_workspace_avatar
 from gajim.gtk.avatar_selector import AvatarSelector
 from gajim.gtk.builder import get_builder
 from gajim.gtk.const import DEFAULT_WORKSPACE_COLOR
+from gajim.gtk.const import MIN_WINDOW_HEIGHT
+from gajim.gtk.const import MIN_WINDOW_WIDTH
+from gajim.gtk.util.classes import SignalManager
 from gajim.gtk.util.styling import make_rgba
 from gajim.gtk.util.styling import rgba_to_float
-from gajim.gtk.window import GajimAppWindow
 
 
-class WorkspaceDialog(GajimAppWindow):
-    def __init__(self, workspace_id: str | None = None) -> None:
-        GajimAppWindow.__init__(
+class WorkspaceDialog(Adw.Dialog, SignalManager):
+    def __init__(
+        self, workspace_id: str | None = None, transient_for: Gtk.Widget | None = None
+    ) -> None:
+        Adw.Dialog.__init__(
             self,
             name="WorkspaceDialog",
             title=_("Workspace Settings"),
-            default_width=500,
-            default_height=600,
-            transient_for=app.window,
-            modal=True,
-            add_window_padding=True,
-            header_bar=True,
+            content_width=500,
+            content_height=540,
+            follows_content_size=False,
         )
+        SignalManager.__init__(self)
+        self.set_size_request(MIN_WINDOW_WIDTH, MIN_WINDOW_HEIGHT)
 
         self._workspace_id = workspace_id
 
         self._ui = get_builder("workspace_dialog.ui")
-        self.set_child(self._ui.box)
+        self._ui.box.add_css_class("dialog-margin")
+        clamp = Adw.Clamp(maximum_size=420, child=self._ui.box)
+        viewport = Gtk.Viewport(scroll_to_focus=True, child=clamp)
+        scrolled = Gtk.ScrolledWindow(
+            hscrollbar_policy=Gtk.PolicyType.NEVER, child=viewport
+        )
+        toolbar = Adw.ToolbarView(content=scrolled)
+        toolbar.add_top_bar(Adw.HeaderBar())
+        toolbar.add_bottom_bar(self._ui.actions)
+        self.set_child(toolbar)
 
         self._avatar_selector = AvatarSelector()
-        self._avatar_selector.set_size_request(400, 300)
+        self._avatar_selector.set_size_request(-1, 180)
         self._ui.image_box.append(self._avatar_selector)
 
         name: str = _("My Workspace")
@@ -84,6 +97,7 @@ class WorkspaceDialog(GajimAppWindow):
         self._connect(self._ui.cancel_button, "clicked", self._on_cancel)
         self._connect(self._ui.save_button, "clicked", self._on_save)
         self._connect(self._ui.entry, "notify::text", self._on_text_changed)
+        self._connect(self, "closed", self._on_closed)
 
         self.set_default_widget(self._ui.save_button)
 
@@ -184,6 +198,9 @@ class WorkspaceDialog(GajimAppWindow):
         app.window.add_workspace(workspace_id)
         self.close()
 
-    def _cleanup(self) -> None:
+    def _on_closed(self, _dialog: Adw.Dialog) -> None:
+        self._disconnect_all()
         # https://gitlab.gnome.org/GNOME/gtk/-/issues/7992
         self._ui.entry.props.enable_emoji_completion = False
+        self._avatar_selector.run_destroy()
+        app.check_finalize(self)

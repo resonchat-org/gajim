@@ -2,6 +2,9 @@
 #
 # SPDX-License-Identifier: GPL-3.0-only
 
+from collections.abc import Mapping
+
+from gi.repository import Adw
 from gi.repository import Gdk
 from gi.repository import GObject
 from gi.repository import Gtk
@@ -10,126 +13,102 @@ from gajim.common import app
 from gajim.common.i18n import _
 
 from gajim.gtk.alert import ConfirmationAlertDialog
-from gajim.gtk.dropdown import GajimDropDown
+from gajim.gtk.const import MIN_WINDOW_HEIGHT
+from gajim.gtk.const import MIN_WINDOW_WIDTH
+from gajim.gtk.util.classes import SignalManager
 from gajim.gtk.util.misc import get_ui_string
 from gajim.gtk.util.window import get_app_window
-from gajim.gtk.window import GajimAppWindow
+
+_PROXY_TYPES: tuple[tuple[str, str], ...] = (
+    ("http", "HTTP"),
+    ("socks5", "SOCKS5"),
+)
+
+# Shown while no proxy is selected
+_NO_PROXY: Mapping[str, object] = {
+    "type": "http",
+    "host": "",
+    "port": "",
+    "useauth": False,
+    "user": "",
+    "pass": "",
+}
 
 
 @Gtk.Template(string=get_ui_string("manage_proxies.ui"))
-class ManageProxies(GajimAppWindow):
+class ManageProxies(Adw.Dialog, SignalManager):
     __gtype_name__ = "ManageProxies"
 
-    _proxies_treeview: Gtk.TreeView = Gtk.Template.Child()
-    _treeview_selection1: Gtk.TreeSelection = Gtk.Template.Child()
+    _proxy_list: Gtk.ListBox = Gtk.Template.Child()
     _add_proxy_button: Gtk.Button = Gtk.Template.Child()
     _remove_proxy_button: Gtk.Button = Gtk.Template.Child()
-    _settings_grid: Gtk.Grid = Gtk.Template.Child()
-    _proxypass_entry: Gtk.Entry = Gtk.Template.Child()
-    _proxyuser_entry: Gtk.Entry = Gtk.Template.Child()
-    _useauth_checkbutton: Gtk.CheckButton = Gtk.Template.Child()
-    _proxyport_entry: Gtk.Entry = Gtk.Template.Child()
-    _proxyhost_entry: Gtk.Entry = Gtk.Template.Child()
-    _proxytype_dropdown: GajimDropDown[str] = Gtk.Template.Child()
-    _proxyname_entry: Gtk.Entry = Gtk.Template.Child()
+    _proxy_group: Adw.PreferencesGroup = Gtk.Template.Child()
+    _settings_group: Adw.PreferencesGroup = Gtk.Template.Child()
+    _proxyname_entry: Adw.EntryRow = Gtk.Template.Child()
+    _proxytype_row: Adw.ComboRow = Gtk.Template.Child()
+    _proxyhost_entry: Adw.EntryRow = Gtk.Template.Child()
+    _proxyport_entry: Adw.EntryRow = Gtk.Template.Child()
+    _useauth_switch: Adw.SwitchRow = Gtk.Template.Child()
+    _proxyuser_entry: Adw.EntryRow = Gtk.Template.Child()
+    _proxypass_entry: Adw.PasswordEntryRow = Gtk.Template.Child()
 
-    def __init__(self, transient_for: Gtk.Window | None = None) -> None:
-        GajimAppWindow.__init__(
-            self,
-            name="ManageProxies",
-            title=_("Manage Proxies"),
-            default_width=500,
-            transient_for=transient_for,
-            modal=True,
-        )
+    def __init__(self, transient_for: Gtk.Widget | None = None) -> None:
+        Adw.Dialog.__init__(self)
+        SignalManager.__init__(self)
 
-        self._proxytype_dropdown.set_data(
-            {
-                "http": "HTTP",
-                "socks5": "SOCKS5",
-            }
-        )
-
-        self._connect(
-            self._proxies_treeview,
-            "cursor-changed",
-            self._on_proxies_treeview_cursor_changed,
-        )
-        self._connect(
-            self._add_proxy_button, "clicked", self._on_add_proxy_button_clicked
-        )
-        self._connect(
-            self._remove_proxy_button,
-            "clicked",
-            self._on_remove_proxy_button_clicked,
-        )
-
-        self._connect(
-            self._proxyuser_entry, "changed", self._on_proxyuser_entry_changed
-        )
-        self._connect(
-            self._proxypass_entry, "changed", self._on_proxypass_entry_changed
-        )
-        self._connect(self._useauth_checkbutton, "toggled", self._on_useauth_toggled)
-        self._connect(
-            self._proxyport_entry, "changed", self._on_proxyport_entry_changed
-        )
-        self._connect(
-            self._proxyhost_entry, "changed", self._on_proxyhost_entry_changed
-        )
-        self._connect(
-            self._proxytype_dropdown,
-            "notify::selected",
-            self._on_proxytype_dropdown_selected,
-        )
-        self._connect(
-            self._proxyname_entry, "changed", self._on_proxyname_entry_changed
-        )
-
-        self._init_list()
         self._block_signal = False
 
-        controller = Gtk.EventControllerKey()
-        self._connect(
-            self.get_default_controller(),
-            "key-pressed",
-            self._on_proxies_treeview_key_pressed,
+        self.set_size_request(MIN_WINDOW_WIDTH, MIN_WINDOW_HEIGHT)
+        self.set_content_width(480)
+        self.set_content_height(600)
+        self.set_follows_content_size(False)
+        self.set_name("ManageProxies")
+
+        self._proxytype_row.set_model(
+            Gtk.StringList.new([label for _key, label in _PROXY_TYPES])
         )
-        self._proxies_treeview.add_controller(controller)
 
-    def _cleanup(self) -> None:
-        self._proxytype_dropdown.run_destroy()
-        window_pref = get_app_window("Preferences")
-        window_account_wizard = get_app_window("AccountWizard")
-        if window_pref is not None:
-            window_pref.update_proxy_list()
-        if window_account_wizard is not None:
-            window_account_wizard.update_proxy_list()
+        self._connect(self._proxy_list, "row-selected", self._on_proxy_selected)
+        self._connect(self._add_proxy_button, "clicked", self._on_add_clicked)
+        self._connect(self._remove_proxy_button, "clicked", self._on_remove_clicked)
+        self._connect(self._proxyname_entry, "changed", self._on_name_changed)
+        self._connect(self._proxytype_row, "notify::selected", self._on_type_changed)
+        self._connect(self._proxyhost_entry, "changed", self._on_host_changed)
+        self._connect(self._proxyport_entry, "changed", self._on_port_changed)
+        self._connect(self._useauth_switch, "notify::active", self._on_useauth_changed)
+        self._connect(self._proxyuser_entry, "changed", self._on_user_changed)
+        self._connect(self._proxypass_entry, "changed", self._on_pass_changed)
+        self._connect(self, "closed", self._on_closed)
 
-    def _fill_proxies_treeview(self) -> None:
-        model = self._proxies_treeview.get_model()
-        assert isinstance(model, Gtk.ListStore)
-        model.clear()
-        for proxy in app.settings.get_proxies():
-            iter_ = model.append()
-            model.set_value(iter_, 0, proxy)
+        controller = Gtk.EventControllerKey()
+        self._connect(controller, "key-pressed", self._on_key_pressed)
+        self._proxy_list.add_controller(controller)
 
-    def _init_list(self) -> None:
-        self._remove_proxy_button.set_sensitive(False)
-        self._settings_grid.set_sensitive(False)
-        model = Gtk.ListStore(str)
-        self._proxies_treeview.set_model(model)
-        col = Gtk.TreeViewColumn(title=_("Proxies"))
-        self._proxies_treeview.append_column(col)
-        renderer = Gtk.CellRendererText()
-        col.pack_start(renderer, True)
-        col.add_attribute(renderer, "text", 0)
-        self._fill_proxies_treeview()
-        self._proxytype_dropdown.select_first()
+        self._fill_proxy_list()
 
-    def _on_add_proxy_button_clicked(self, _button: Gtk.Button) -> None:
-        model = self._proxies_treeview.get_model()
-        assert isinstance(model, Gtk.ListStore)
+    def _on_closed(self, _dialog: Adw.Dialog) -> None:
+        preferences = get_app_window("Preferences")
+        if preferences is not None:
+            preferences.update_proxy_list()
+
+        wizard = get_app_window("AccountWizard")
+        if wizard is not None:
+            wizard.update_proxy_list()
+
+        self._disconnect_all()
+
+    def _fill_proxy_list(self) -> None:
+        self._proxy_list.remove_all()
+        for name in app.settings.get_proxies():
+            self._proxy_list.append(Adw.ActionRow(title=name))
+
+    def _selected_row(self) -> Adw.ActionRow | None:
+        row = self._proxy_list.get_selected_row()
+        if isinstance(row, Adw.ActionRow):
+            return row
+        return None
+
+    def _on_add_clicked(self, _button: Gtk.Button) -> None:
         proxies = app.settings.get_proxies()
         i = 1
         while "proxy" + str(i) in proxies:
@@ -137,94 +116,62 @@ class ManageProxies(GajimAppWindow):
 
         proxy_name = "proxy" + str(i)
         app.settings.add_proxy(proxy_name)
-        iter_ = model.append()
-        model.set_value(iter_, 0, proxy_name)
-        self._proxies_treeview.set_cursor(model.get_path(iter_))
+        row = Adw.ActionRow(title=proxy_name)
+        self._proxy_list.append(row)
+        self._proxy_list.select_row(row)
 
-    def _on_remove_proxy_button_clicked(self, _button: Gtk.Button) -> None:
+    def _on_remove_clicked(self, _button: Gtk.Button) -> None:
         self._remove_selected_proxy()
 
     def _remove_selected_proxy(self) -> None:
-        def _on_response() -> None:
-            sel = self._proxies_treeview.get_selection()
-            if not sel:
-                return
-            (model, iter_) = sel.get_selected()
-            if not iter_:
-                return
-
-            assert isinstance(model, Gtk.ListStore)
-            proxy = model[iter_][0]
-            model.remove(iter_)
-            app.settings.remove_proxy(proxy)
-            self._remove_proxy_button.set_sensitive(False)
-            self._block_signal = True
-            self._on_proxies_treeview_cursor_changed(self._proxies_treeview)
-            self._block_signal = False
+        if self._selected_row() is None:
+            return
 
         ConfirmationAlertDialog(
             _("Remove Proxy?"),
             _("Do you want to remove this proxy?"),
             confirm_label=_("_Remove"),
             appearance="destructive",
-            callback=_on_response,
-            parent=self,
+            callback=self._on_remove_response,
         )
 
-    def _on_useauth_toggled(self, checkbutton: Gtk.CheckButton) -> None:
-        if self._block_signal:
+    def _on_remove_response(self) -> None:
+        row = self._selected_row()
+        if row is None:
             return
-        act = checkbutton.get_active()
-        proxy = self._proxyname_entry.get_text()
-        app.settings.set_proxy_setting(proxy, "useauth", act)
-        self._proxyuser_entry.set_sensitive(act)
-        self._proxypass_entry.set_sensitive(act)
 
-    def _on_proxies_treeview_cursor_changed(self, treeview: Gtk.TreeView) -> None:
+        name = row.get_title()
+        self._proxy_list.remove(row)
+        app.settings.remove_proxy(name)
+
+    def _on_proxy_selected(
+        self, _list: Gtk.ListBox, row: Gtk.ListBoxRow | None
+    ) -> None:
+        name = row.get_title() if isinstance(row, Adw.ActionRow) else ""
+        settings: Mapping[str, object] = _NO_PROXY
+        if name:
+            settings = app.settings.get_proxy_settings(name)
+        useauth = bool(settings["useauth"])
+
         self._block_signal = True
-        self._proxyhost_entry.set_text("")
-        self._proxyport_entry.set_text("")
-        self._proxyuser_entry.set_text("")
-        self._proxypass_entry.set_text("")
-
-        sel = treeview.get_selection()
-        if not sel:
-            self._proxyname_entry.set_text("")
-            self._settings_grid.set_sensitive(False)
-            self._block_signal = False
-            return
-
-        (model, iter_) = sel.get_selected()
-        if iter_ is None:
-            return
-
-        proxy = model[iter_][0]
-        self._proxyname_entry.set_text(proxy)
-
-        self._remove_proxy_button.set_sensitive(True)
-        self._proxyname_entry.set_editable(True)
-
-        self._settings_grid.set_sensitive(True)
-
-        settings = app.settings.get_proxy_settings(proxy)
-
+        self._proxyname_entry.set_text(name)
         self._proxyhost_entry.set_text(str(settings["host"]))
         self._proxyport_entry.set_text(str(settings["port"]))
         self._proxyuser_entry.set_text(str(settings["user"]))
         self._proxypass_entry.set_text(str(settings["pass"]))
-
-        self._proxytype_dropdown.select_key(str(settings["type"]))
-
-        self._useauth_checkbutton.set_active(bool(settings["useauth"]))
-        act = self._useauth_checkbutton.get_active()
-        self._proxyuser_entry.set_sensitive(act)
-        self._proxypass_entry.set_sensitive(act)
-
+        self._select_type(str(settings["type"]))
+        self._useauth_switch.set_active(useauth)
         self._block_signal = False
 
-    def _on_proxies_treeview_key_pressed(
+        self._proxyuser_entry.set_sensitive(useauth)
+        self._proxypass_entry.set_sensitive(useauth)
+        self._proxy_group.set_sensitive(bool(name))
+        self._settings_group.set_sensitive(bool(name))
+        self._remove_proxy_button.set_sensitive(bool(name))
+
+    def _on_key_pressed(
         self,
-        _event_controller_key: Gtk.EventControllerKey,
+        _controller: Gtk.EventControllerKey,
         keyval: int,
         _keycode: int,
         _state: Gdk.ModifierType,
@@ -235,17 +182,15 @@ class ManageProxies(GajimAppWindow):
 
         return Gdk.EVENT_PROPAGATE
 
-    def _on_proxyname_entry_changed(self, entry: Gtk.Entry) -> None:
+    def _on_name_changed(self, entry: Adw.EntryRow) -> None:
         if self._block_signal:
             return
-        sel = self._proxies_treeview.get_selection()
-        if not sel:
+
+        row = self._selected_row()
+        if row is None:
             return
-        (model, iter_) = sel.get_selected()
-        if not iter_:
-            return
-        old_name = model.get_value(iter_, 0)
-        assert isinstance(old_name, str)
+
+        old_name = row.get_title()
         new_name = entry.get_text()
         if new_name == "":
             return
@@ -253,49 +198,51 @@ class ManageProxies(GajimAppWindow):
             return
 
         app.settings.rename_proxy(old_name, new_name)
-        assert isinstance(model, Gtk.ListStore)
-        model.set_value(iter_, 0, new_name)
+        row.set_title(new_name)
 
-    def _on_proxytype_dropdown_selected(
-        self, dropdown: GajimDropDown[str], _param: GObject.ParamSpec
-    ) -> None:
-        if self._block_signal:
+    def _on_type_changed(self, _row: Adw.ComboRow, _param: GObject.ParamSpec) -> None:
+        selected = self._proxytype_row.get_selected()
+        if selected >= len(_PROXY_TYPES):
             return
+        self._save("type", _PROXY_TYPES[selected][0])
 
-        type_ = self._proxytype_dropdown.get_selected_key()
-        self._proxyhost_entry.set_sensitive(True)
-        self._proxyport_entry.set_sensitive(True)
-        proxy = self._proxyname_entry.get_text()
-        app.settings.set_proxy_setting(proxy, "type", type_)
+    def _on_host_changed(self, entry: Adw.EntryRow) -> None:
+        self._save("host", entry.get_text())
 
-    def _on_proxyhost_entry_changed(self, entry: Gtk.Entry) -> None:
-        if self._block_signal:
-            return
-        value = entry.get_text()
-        proxy = self._proxyname_entry.get_text()
-        app.settings.set_proxy_setting(proxy, "host", value)
-
-    def _on_proxyport_entry_changed(self, entry: Gtk.Entry) -> None:
-        if self._block_signal:
-            return
-        value = entry.get_text()
+    def _on_port_changed(self, entry: Adw.EntryRow) -> None:
         try:
-            value = int(value)
-        except Exception:
-            value = 0
-        proxy = self._proxyname_entry.get_text()
-        app.settings.set_proxy_setting(proxy, "port", value)
+            port = int(entry.get_text())
+        except ValueError:
+            port = 0
+        self._save("port", port)
 
-    def _on_proxyuser_entry_changed(self, entry: Gtk.Entry) -> None:
+    def _on_useauth_changed(
+        self, switch: Adw.SwitchRow, _param: GObject.ParamSpec
+    ) -> None:
+        useauth = switch.get_active()
+        self._proxyuser_entry.set_sensitive(useauth)
+        self._proxypass_entry.set_sensitive(useauth)
+        self._save("useauth", useauth)
+
+    def _on_user_changed(self, entry: Adw.EntryRow) -> None:
+        self._save("user", entry.get_text())
+
+    def _on_pass_changed(self, entry: Adw.EntryRow) -> None:
+        self._save("pass", entry.get_text())
+
+    def _save(self, setting: str, value: bool | int | str) -> None:
         if self._block_signal:
             return
-        value = entry.get_text()
-        proxy = self._proxyname_entry.get_text()
-        app.settings.set_proxy_setting(proxy, "user", value)
 
-    def _on_proxypass_entry_changed(self, entry: Gtk.Entry) -> None:
-        if self._block_signal:
+        name = self._proxyname_entry.get_text()
+        if name == "":
             return
-        value = entry.get_text()
-        proxy = self._proxyname_entry.get_text()
-        app.settings.set_proxy_setting(proxy, "pass", value)
+
+        app.settings.set_proxy_setting(name, setting, value)
+
+    def _select_type(self, type_: str) -> None:
+        for index, (key, _label) in enumerate(_PROXY_TYPES):
+            if key == type_:
+                self._proxytype_row.set_selected(index)
+                return
+        self._proxytype_row.set_selected(0)

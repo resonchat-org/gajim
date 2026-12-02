@@ -10,8 +10,10 @@ from typing import overload
 from typing import TYPE_CHECKING
 
 import logging
+from collections.abc import Iterator
 from importlib import import_module
 
+from gi.repository import Adw
 from gi.repository import Gdk
 from gi.repository import Gtk
 from nbxmpp import JID
@@ -328,7 +330,7 @@ def get_app_window(
     name: Literal["OpenPGPSecret"],
     account: str | None = None,
     jid: str | JID | None = None,
-) -> OpenPGPWizard | None: ...
+) -> OpenPGPSecret | None: ...
 
 
 @overload
@@ -439,26 +441,34 @@ def get_app_window(
 ) -> WorkspaceDialog | None: ...
 
 
+def _matches_window(
+    window: Gtk.Widget, account: str | None, jid: str | JID | None
+) -> bool:
+    return (account is None or account == getattr(window, "account", None)) and (
+        jid is None or jid == getattr(window, "jid", None)
+    )
+
+
+def _windows_named(name: str) -> Iterator[Gtk.Widget]:
+    for win in app.app.get_windows():
+        if win.get_name() == name:
+            yield getattr(win, "wrapper", win)
+
+        if not isinstance(win, Adw.ApplicationWindow):
+            continue
+        dialogs = win.get_dialogs()
+        for index in range(dialogs.get_n_items()):
+            dialog = dialogs.get_item(index)
+            if isinstance(dialog, Gtk.Widget) and dialog.get_name() == name:
+                yield dialog
+
+
 def get_app_window(
     name: str, account: str | None = None, jid: str | JID | None = None
 ) -> GajimWindowT | None:
-    for win in app.app.get_windows():
-        if win.get_name() != name:
-            continue
-
-        if hasattr(win, "wrapper"):
-            win = win.wrapper  # type: ignore
-
-        if account is not None:
-            if account != win.account:  # type: ignore
-                continue
-
-        if jid is not None:
-            if jid != win.jid:  # type: ignore
-                continue
-
-        return win  # type: ignore
-
+    for widget in _windows_named(name):
+        if _matches_window(widget, account, jid):
+            return widget  # type: ignore
     return None
 
 
@@ -549,11 +559,16 @@ def open_window(name: Literal["WorkspaceDialog"], **kwargs: Any) -> WorkspaceDia
 
 
 def open_window(name: GajimWindowNameT, **kwargs: Any) -> GajimWindowT:
-    window = get_app_window(name, kwargs.get("account"), kwargs.get("jid"))
+    jid = str(kwargs["jids"][0]) if name == "AdHocCommands" else kwargs.get("jid")
+    window = get_app_window(name, kwargs.get("account"), jid)
     if window is None:
         module = import_module(WINDOW_MODULES[name])
         window_cls = getattr(module, name)
         window = window_cls(**kwargs)
 
-    window.present()
+    if isinstance(window, Adw.Dialog):
+        parent = kwargs.get("transient_for") or app.app.get_active_window()
+        window.present(parent)
+    else:
+        window.present()
     return window

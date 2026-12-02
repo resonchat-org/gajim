@@ -60,6 +60,7 @@ class AccountGeneralGroup(GajimPreferencesGroup):
                 SettingType.ACCOUNT_CONFIG,
                 "account_label",
                 desc=_("Add a label to distinguish accounts in Gajim"),
+                props={"width": 144},
             ),
             Setting(
                 SettingKind.DROPDOWN,
@@ -139,7 +140,7 @@ class AccountGeneralAdvancedGroup(GajimPreferencesGroup):
             title=_("Danger Zone"),
         )
 
-        self.add(AccountActiveSwitch(account))
+        self.adopt(AccountActiveSwitch(account))
 
         settings = [
             Setting(
@@ -410,8 +411,7 @@ class AccountOmemoTrustGroup(GajimPreferencesGroup):
     def __init__(self, account: str) -> None:
         GajimPreferencesGroup.__init__(self, key="account-omemo-trust", account=account)
 
-        crypto_trust_manager = CryptoTrustManager("OMEMO", account)
-        self.add(crypto_trust_manager)
+        self.adopt(CryptoTrustManager("OMEMO", account))
 
 
 class AccountOpenPGPSettingsGroup(GajimPreferencesGroup):
@@ -492,8 +492,7 @@ class AccountOpenPGPTrustGroup(GajimPreferencesGroup):
             self, key="account-openpgp-trust", account=account
         )
 
-        crypto_trust_manager = CryptoTrustManager("OpenPGP", account)
-        self.add(crypto_trust_manager)
+        self.adopt(CryptoTrustManager("OpenPGP", account))
 
 
 class AccountConnectionGroup(GajimPreferencesGroup):
@@ -545,6 +544,7 @@ class AccountConnectionGroup(GajimPreferencesGroup):
                     "Identifier for this device. "
                     "Don’t change this unless you know what you are doing."
                 ),
+                props={"width": 144},
             ),
             Setting(
                 SettingKind.SWITCH,
@@ -654,9 +654,9 @@ class AccountConnectionDetailsGroup(Adw.PreferencesGroup, SignalManager):
         )
         app.window.get_clipboard().set(string)
 
-    def do_unroot(self) -> None:
-        Adw.PreferencesGroup.do_unroot(self)
+    def run_destroy(self) -> None:
         self._disconnect_all()
+        app.check_finalize(self)
 
 
 class AccountManageRosterGroup(GajimPreferencesGroup):
@@ -668,7 +668,7 @@ class AccountManageRosterGroup(GajimPreferencesGroup):
             title=_("Contact List"),
         )
 
-        self.add(ManageRoster(account))
+        self.adopt(ManageRoster(account))
 
 
 class AccountBlockedContactsGroup(GajimPreferencesGroup):
@@ -680,7 +680,7 @@ class AccountBlockedContactsGroup(GajimPreferencesGroup):
             title=_("Blocked Contacts"),
         )
 
-        self.add(BlockedContacts(account))
+        self.adopt(BlockedContacts(account))
 
 
 class AccountArchivingGroup(GajimPreferencesGroup):
@@ -723,7 +723,7 @@ class AccountArchivingPreferencesGroup(GajimPreferencesGroup):
             title=_("Preferences"),
         )
 
-        self.add(ArchivingPreferences(account))
+        self.adopt(ArchivingPreferences(account))
 
 
 class AccountAdvancedGroup(GajimPreferencesGroup):
@@ -955,7 +955,7 @@ class AccountConnectionDetailsPage(GajimPreferencePage):
             self.set_content(PlaceholderBox(valign=Gtk.Align.CENTER))
             return
 
-        self.add(AccountConnectionDetailsGroup(account))
+        self.add(self.adopt(AccountConnectionDetailsGroup(account)))
 
 
 class AccountConnectionCertificatePage(GajimPreferencePage):
@@ -981,7 +981,7 @@ class AccountConnectionCertificatePage(GajimPreferencePage):
             )
             return
 
-        self.set_content(CertificatePage(account, client.certificate))
+        self.set_content(self.adopt(CertificatePage(account, client.certificate)))
 
 
 class AccountConnectionPage(GajimPreferencePage):
@@ -1139,8 +1139,7 @@ class AccountActiveSwitch(Adw.ActionRow, SignalManager, EventHelper):
 
         self._connect(self._switch, "state-set", self._on_state_set, account)
 
-    def do_unroot(self) -> None:
-        Adw.ActionRow.do_unroot(self)
+    def run_destroy(self) -> None:
         self._disconnect_all()
         self.unregister_events()
         app.check_finalize(self)

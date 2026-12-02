@@ -77,7 +77,7 @@
         </child>
         <child>
           <object class="GajimDropDown" id="_proxies_dropdown">
-            <property name="width-request">250</property>
+            <property name="hexpand">1</property>
             <property name="margin-bottom">18</property>
             <layout>
               <property name="column">1</property>

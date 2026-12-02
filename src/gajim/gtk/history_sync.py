@@ -26,17 +26,17 @@ from gajim.common.events import RawMamMessageReceived
 from gajim.common.i18n import _
 from gajim.common.util.decorators import event_filter
 
-from gajim.gtk.assistant import Assistant
 from gajim.gtk.assistant import AssistantPage
 from gajim.gtk.assistant import AssistantSuccessPage
+from gajim.gtk.assistant import DialogAssistant
 from gajim.gtk.dropdown import GajimDropDown
 
 log = logging.getLogger("gajim.gtk.history_sync")
 
 
-class HistorySyncAssistant(Assistant):
+class HistorySyncAssistant(DialogAssistant):
     def __init__(self, account: str) -> None:
-        Assistant.__init__(self, name="HistorySyncAssistant", width=600)
+        DialogAssistant.__init__(self, "HistorySyncAssistant", 520, 440)
 
         self.account = account
         self._client = app.get_client(account)
@@ -89,10 +89,6 @@ class HistorySyncAssistant(Assistant):
             success_page.set_text(_("Gajim is fully synchronized with the archive."))
             self.show_page("success")
 
-    def _cleanup(self) -> None:
-        self.get_page("select").run_destroy()
-        Assistant._cleanup(self)
-
     def get_active_query_id(self) -> str | None:
         return self._query_id
 
@@ -109,7 +105,7 @@ class HistorySyncAssistant(Assistant):
         return self._pages[name]
 
     @staticmethod
-    def _visible_func(_assistant: Assistant, page_name: str) -> list[str]:
+    def _visible_func(_assistant: HistorySyncAssistant, page_name: str) -> list[str]:
         if page_name == "select":
             return ["close", "synchronize"]
 
@@ -121,7 +117,9 @@ class HistorySyncAssistant(Assistant):
 
         raise ValueError(f"page {page_name} unknown")
 
-    def _on_button_clicked(self, _assistant: Assistant, button_name: str) -> None:
+    def _on_button_clicked(
+        self, _assistant: HistorySyncAssistant, button_name: str
+    ) -> None:
         if button_name == "synchronize":
             self._prepare_query()
             self.show_page("progress", Gtk.StackTransitionType.SLIDE_LEFT)
@@ -152,6 +150,9 @@ class HistorySyncAssistant(Assistant):
         )
 
     def _received_count(self, task: Task) -> None:
+        if self._destroyed:
+            return
+
         try:
             result = task.finish()
         except (StanzaError, MalformedStanzaError):
@@ -166,7 +167,7 @@ class HistorySyncAssistant(Assistant):
 
     @event_filter(["account"])
     def _received_finished(self, event: ArchivingIntervalFinished) -> None:
-        if event.query_id != self._query_id:
+        if self._destroyed or event.query_id != self._query_id:
             return
         self._query_id = None
         log.info("Query finished")
@@ -239,6 +240,7 @@ class SelectTime(AssistantPage):
 
     def run_destroy(self) -> None:
         self._dropdown.run_destroy()
+        AssistantPage.run_destroy(self)
 
     def get_timedelta(self) -> timedelta | None:
         key = self._dropdown.get_selected_key()

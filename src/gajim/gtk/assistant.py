@@ -8,73 +8,70 @@ from typing import Any
 from typing import cast
 from typing import Literal
 from typing import overload
+from typing import TYPE_CHECKING
 
 from collections.abc import Callable
 
 from gi.repository import Adw
 from gi.repository import GObject
 from gi.repository import Gtk
+from gi.repository import Pango
 
 from gajim.common import app
 from gajim.common.ged import EventHelper
 
 from gajim.gtk.builder import get_builder
+from gajim.gtk.const import MIN_WINDOW_HEIGHT
+from gajim.gtk.const import MIN_WINDOW_WIDTH
 from gajim.gtk.util.classes import SignalManager
 from gajim.gtk.window import GajimAppWindow
 
+_ASSISTANT_SIGNALS = {
+    "button-clicked": (
+        GObject.SignalFlags.RUN_LAST | GObject.SignalFlags.ACTION,
+        None,
+        (str,),
+    ),
+    "page-changed": (
+        GObject.SignalFlags.RUN_LAST | GObject.SignalFlags.ACTION,
+        None,
+        (str,),
+    ),
+}
 
-class Assistant(GajimAppWindow, EventHelper):  # ty: ignore[invalid-method-override]
-    __gsignals__ = {
-        "button-clicked": (
-            GObject.SignalFlags.RUN_LAST | GObject.SignalFlags.ACTION,
-            None,
-            (str,),
-        ),
-        "page-changed": (
-            GObject.SignalFlags.RUN_LAST | GObject.SignalFlags.ACTION,
-            None,
-            (str,),
-        ),
-    }
 
-    def __init__(
-        self,
-        name: str = "Assistant",
-        transient_for: Gtk.Window | None = None,
-        width: int = 550,
-        height: int = 400,
-        transition_duration: int = 200,
-        modal: bool = False,
+class AssistantController(SignalManager):
+    if TYPE_CHECKING:
+        # Provided by the GObject the controller is mixed into
+        def emit(self, signal_name: str, /, *args: object) -> Any: ...
+        def set_title(self, title: str, /) -> None: ...
+        def set_default_widget(
+            self, default_widget: Gtk.Widget | None = None, /
+        ) -> None: ...
+
+    def setup_assistant(
+        self, padding_class: str, *, transition_duration: int = 200
     ) -> None:
-        GajimAppWindow.__init__(
-            self,
-            name=name,
-            transient_for=transient_for,
-            default_width=width,
-            default_height=height,
-            modal=modal,
-        )
-
-        EventHelper.__init__(self)
-
         self._pages: dict[str, AssistantPage] = {}
         self._buttons: dict[str, tuple[Gtk.Button, bool]] = {}
-        self._button_visible_func = None
+        self._button_visible_func: Callable[..., list[str]] | None = None
         self._get_current_page_name: str | None = None
         self._last_page_name: str | None = None
 
         self._ui = get_builder("assistant.ui")
-        self._ui.main_box.add_css_class("window-padding")
+        self._ui.main_box.add_css_class(padding_class)
 
         toolbar_view = Adw.ToolbarView(content=self._ui.main_box)
         toolbar_view.add_top_bar(Adw.HeaderBar())
-        self.set_content(toolbar_view)
+        self._set_assistant_widget(toolbar_view)
 
         self._ui.stack.set_transition_duration(transition_duration)
-
         self._connect(
             self._ui.stack, "notify::visible-child-name", self._on_visible_child_name
         )
+
+    def _set_assistant_widget(self, toolbar: Adw.ToolbarView) -> None:
+        raise NotImplementedError
 
     def show_first_page(self) -> None:
         page_name = self._ui.stack.get_visible_child_name()
@@ -91,12 +88,14 @@ class Assistant(GajimAppWindow, EventHelper):  # ty: ignore[invalid-method-overr
         self.set_title(page_widget.title)
 
     def _hide_buttons(self) -> None:
+        self.set_default_widget(None)
         for button, _complete in self._buttons.values():
             button.set_visible(False)
 
     def _set_buttons_visible(self) -> None:
         page_name = self._ui.stack.get_visible_child_name()
         assert page_name is not None
+        default = None
         if self._button_visible_func is None:
             buttons = self._pages[page_name].get_visible_buttons()
             if buttons is not None:
@@ -104,8 +103,6 @@ class Assistant(GajimAppWindow, EventHelper):  # ty: ignore[invalid-method-overr
                     default = buttons[0]
                 else:
                     default = self._pages[page_name].get_default_button()
-                if default is not None:
-                    self.set_default_button(default)
         else:
             buttons = self._button_visible_func(self, page_name)
 
@@ -117,6 +114,9 @@ class Assistant(GajimAppWindow, EventHelper):  # ty: ignore[invalid-method-overr
         for button_name in buttons:
             button, _complete = self._buttons[button_name]
             button.set_visible(True)
+
+        if default is not None:
+            self.set_default_button(default)
 
     def set_button_visible_func(self, func: Callable[..., list[str]]) -> None:
         self._button_visible_func = func
@@ -207,9 +207,72 @@ class Assistant(GajimAppWindow, EventHelper):  # ty: ignore[invalid-method-overr
                 self.emit("button-clicked", button_name)
                 return
 
+    def _release_pages(self) -> None:
+        for page in self._pages.values():
+            page.run_destroy()
+        self._pages.clear()
+
+
+class DialogAssistant(Adw.Dialog, EventHelper, AssistantController):
+    __gsignals__ = _ASSISTANT_SIGNALS.copy()
+
+    def __init__(self, name: str, content_width: int, content_height: int) -> None:
+        Adw.Dialog.__init__(
+            self,
+            content_width=content_width,
+            content_height=content_height,
+            follows_content_size=False,
+        )
+        SignalManager.__init__(self)
+        EventHelper.__init__(self)
+        self.set_size_request(MIN_WINDOW_WIDTH, MIN_WINDOW_HEIGHT)
+        self.set_name(name)
+        self._destroyed = False
+        self.setup_assistant("dialog-margin")
+        # Runs after any handler a subclass connects to "closed"
+        self._connect_after(self, "closed", self._on_dialog_closed)
+
+    def _set_assistant_widget(self, toolbar: Adw.ToolbarView) -> None:
+        self.set_child(toolbar)
+
+    def _on_dialog_closed(self, _dialog: Adw.Dialog) -> None:
+        self._destroyed = True
+        self.unregister_events()
+        self._disconnect_all()
+        self._release_pages()
+        app.check_finalize(self)
+
+
+class Assistant(GajimAppWindow, EventHelper, AssistantController):  # ty: ignore[invalid-method-override]
+    __gsignals__ = _ASSISTANT_SIGNALS.copy()
+
+    def __init__(
+        self,
+        name: str = "Assistant",
+        transient_for: Gtk.Window | None = None,
+        width: int = 550,
+        height: int = 400,
+        transition_duration: int = 200,
+        modal: bool = False,
+    ) -> None:
+        GajimAppWindow.__init__(
+            self,
+            name=name,
+            transient_for=transient_for,
+            default_width=width,
+            default_height=height,
+            modal=modal,
+        )
+
+        EventHelper.__init__(self)
+        self.setup_assistant("window-padding", transition_duration=transition_duration)
+
+    def _set_assistant_widget(self, toolbar: Adw.ToolbarView) -> None:
+        self.set_content(toolbar)
+
     def _cleanup(self) -> None:
         self.unregister_events()
-        self._pages.clear()
+        self._release_pages()
         del self._pages
         self._buttons.clear()
         del self._buttons
@@ -235,8 +298,7 @@ class AssistantPage(Gtk.Box, SignalManager):
         self.title: str = ""
         self.complete: bool = True
 
-    def do_unroot(self) -> None:
-        Gtk.Box.do_unroot(self)
+    def run_destroy(self) -> None:
         self._disconnect_all()
         app.check_finalize(self)
 
@@ -271,6 +333,7 @@ class DefaultPage(AssistantPage):
 
         self._label = Gtk.Label(
             wrap=True,
+            wrap_mode=Pango.WrapMode.WORD_CHAR,
             max_width_chars=50,
             halign=Gtk.Align.CENTER,
             justify=Gtk.Justification.CENTER,

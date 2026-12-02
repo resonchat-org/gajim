@@ -11,7 +11,9 @@ from typing import NamedTuple
 
 from enum import IntEnum
 
+from gi.repository import Adw
 from gi.repository import Gdk
+from gi.repository import GObject
 from gi.repository import Gtk
 from gi.repository import Pango
 
@@ -24,10 +26,11 @@ from gajim.common.i18n import _
 from gajim.gtk.alert import ConfirmationAlertDialog
 from gajim.gtk.alert import InformationAlertDialog
 from gajim.gtk.builder import get_builder
+from gajim.gtk.const import MIN_WINDOW_HEIGHT
+from gajim.gtk.const import MIN_WINDOW_WIDTH
 from gajim.gtk.util.classes import SignalManager
 from gajim.gtk.util.misc import iterate_listbox_children
 from gajim.gtk.util.window import get_app_window
-from gajim.gtk.window import GajimAppWindow
 
 
 class StyleOption(NamedTuple):
@@ -75,22 +78,37 @@ class Column(IntEnum):
     THEME = 0
 
 
-class Themes(GajimAppWindow):
-    def __init__(self, transient: Gtk.Window) -> None:
-        GajimAppWindow.__init__(
+class Themes(Adw.Dialog, SignalManager):
+    def __init__(self, transient_for: Gtk.Window | None = None) -> None:
+        Adw.Dialog.__init__(
             self,
-            name="Themes",
             title=_("Gajim Themes"),
-            default_width=600,
-            default_height=400,
-            transient_for=transient,
-            modal=True,
-            add_window_padding=True,
-            header_bar=True,
+            content_width=640,
+            content_height=520,
+            follows_content_size=False,
         )
+        SignalManager.__init__(self)
+
+        self.set_size_request(MIN_WINDOW_WIDTH, MIN_WINDOW_HEIGHT)
+        self.set_name("Themes")
 
         self._ui = get_builder("themes_window.ui")
-        self.set_child(self._ui.theme_grid)
+        toolbar = Adw.ToolbarView(content=self._ui.theme_grid)
+        toolbar.add_top_bar(Adw.HeaderBar())
+        self.set_child(toolbar)
+
+        condition = Adw.BreakpointCondition.parse("max-width: 600sp")
+        assert condition is not None
+        narrow = Adw.Breakpoint.new(condition)
+        narrow.add_setter(
+            self._ui.theme_grid,
+            "orientation",
+            GObject.Value(Gtk.Orientation.__gtype__, Gtk.Orientation.VERTICAL),
+        )
+        self.add_breakpoint(narrow)
+        self._option_open = False
+        self._connect(self._ui.option_dialog, "closed", self._on_option_closed)
+        self._connect(self, "closed", self._on_closed)
 
         self._get_themes()
         self._ui.option_listbox.set_placeholder(self._ui.placeholder)
@@ -106,6 +124,18 @@ class Themes(GajimAppWindow):
         )
         self._connect(self._ui.add_theme_button, "clicked", self._on_add_new_theme)
         self._connect(self._ui.remove_theme_button, "clicked", self._on_remove_theme)
+        self._connect(
+            self._ui.add_option_button, "clicked", self._on_add_option_clicked
+        )
+
+    def _on_option_closed(self, _dialog: Adw.Dialog) -> None:
+        self._option_open = False
+
+    def _on_closed(self, _dialog: Adw.Dialog) -> None:
+        self._clear_options()
+        if self._option_open:
+            self._ui.option_dialog.close()
+        self._disconnect_all()
 
     def _get_themes(self) -> None:
         current_theme = app.settings.get("roster_theme")
@@ -187,11 +217,17 @@ class Themes(GajimAppWindow):
 
         row = Option(row.option, value)
         self._ui.option_listbox.append(row)
-        self._ui.option_popover.popdown()
+        self._ui.option_dialog.close()
+
+    def _on_add_option_clicked(self, _button: Gtk.Button) -> None:
+        self._option_open = True
+        self._ui.option_dialog.present(self)
 
     def _clear_options(self) -> None:
-        for row in iterate_listbox_children(self._ui.option_listbox):
-            self._ui.option_listbox.remove(row)
+        listbox = self._ui.option_listbox
+        while row := listbox.get_row_at_index(0):
+            cast(Option, row).run_destroy()
+            listbox.remove(row)
 
     def _fill_choose_listbox(self) -> None:
         for option in CSS_STYLE_OPTIONS:
@@ -264,11 +300,7 @@ class Themes(GajimAppWindow):
             confirm_label=_("_Delete"),
             appearance="destructive",
             callback=_on_response,
-            parent=self,
         )
-
-    def _cleanup(self) -> None:
-        pass
 
 
 class Option(Gtk.ListBoxRow, SignalManager):  # noqa: PLW1641
@@ -285,6 +317,8 @@ class Option(Gtk.ListBoxRow, SignalManager):  # noqa: PLW1641
         label.set_text(option.label)
         label.set_hexpand(True)
         label.set_halign(Gtk.Align.START)
+        label.set_xalign(0)
+        label.set_ellipsize(Pango.EllipsizeMode.END)
         self._box.append(label)
 
         if option.attr in (StyleAttr.COLOR, StyleAttr.BACKGROUND):
@@ -301,8 +335,7 @@ class Option(Gtk.ListBoxRow, SignalManager):  # noqa: PLW1641
 
         self.set_child(self._box)
 
-    def do_unroot(self) -> None:
-        Gtk.ListBoxRow.do_unroot(self)
+    def run_destroy(self) -> None:
         self._disconnect_all()
         app.check_finalize(self)
 
@@ -350,8 +383,8 @@ class Option(Gtk.ListBoxRow, SignalManager):  # noqa: PLW1641
         themes_win.reload_roster_theme()
 
     def _on_remove(self, *args: Any) -> None:
-        listbox = cast(Gtk.ListBox, self.get_parent())
-        listbox.remove(self)
+        self.run_destroy()
+        cast(Gtk.ListBox, self.get_parent()).remove(self)
         app.css_config.remove_value(self.option.selector, self.option.attr, pre=True)
         app.ged.raise_event(StyleChanged())
 

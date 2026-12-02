@@ -727,11 +727,7 @@ class ThemesGroup(GajimPreferencesGroup):
         for setting in settings:
             self.add_setting(setting)
 
-        app.ged.register_event_handler("theme-update", ged.GUI1, self._on_theme_update)
-
-    def do_unroot(self) -> None:
-        app.ged.remove_event_handler("theme-update", ged.GUI1, self._on_theme_update)
-        GajimPreferencesGroup.do_unroot(self)
+        self.register_event("theme-update", ged.GUI1, self._on_theme_update)
 
     @staticmethod
     def _on_app_font_size_changed(_value: float, *args: Any) -> None:
@@ -749,15 +745,15 @@ class ThemesGroup(GajimPreferencesGroup):
     def _on_edit_themes(self, _button: Gtk.Button) -> None:
         window = get_app_window("Preferences")
         assert window is not None
-        open_window("Themes", transient=window)
+        open_window("Themes", transient_for=window)
 
     def _on_theme_changed(self, value: str, *args: Any) -> None:
-        app.ged.remove_event_handler("theme-update", ged.GUI1, self._on_theme_update)
+        self.unregister_events()
 
         app.css_config.change_theme(value)
         app.ged.raise_event(ThemeUpdate())
 
-        app.ged.register_event_handler("theme-update", ged.GUI1, self._on_theme_update)
+        self.register_event("theme-update", ged.GUI1, self._on_theme_update)
 
     @staticmethod
     def _on_dark_theme(value: str, *args: Any) -> None:
@@ -1166,11 +1162,8 @@ class AdvancedGroup(GajimPreferencesGroup):
     def _on_open_debug_logs(*args: Any) -> None:
         open_file(configpaths.get("DEBUG"))
 
-    @staticmethod
-    def _on_advanced_config_editor(*args: Any) -> None:
-        window = get_app_window("Preferences")
-        assert window is not None
-        open_window("AdvancedConfig", transient_for=window)
+    def _on_advanced_config_editor(self, *args: Any) -> None:
+        open_window("AdvancedConfig", transient_for=self)
 
     @staticmethod
     def _on_debug(*args: Any) -> None:

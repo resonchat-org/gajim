@@ -178,7 +178,7 @@ class BlockViewItemLabel(Gtk.Label):
         Gtk.Label.__init__(
             self,
             ellipsize=Pango.EllipsizeMode.END,
-            width_chars=20,
+            max_width_chars=20,
             xalign=0,
         )
 
@@ -199,7 +199,3 @@ class BlockViewItemLabel(Gtk.Label):
         for bind in self.__bindings:
             bind.unbind()
         self.__bindings.clear()
-
-    def do_unroot(self) -> None:
-        Gtk.Label.do_unroot(self)
-        app.check_finalize(self)

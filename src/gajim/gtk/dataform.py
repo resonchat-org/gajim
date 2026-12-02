@@ -80,9 +80,9 @@ class DataFormWidget(Gtk.ScrolledWindow, SignalManager):
 
         self.set_child(self._form_widget)
 
-    def do_unroot(self) -> None:
-        Gtk.ScrolledWindow.do_unroot(self)
+    def run_destroy(self) -> None:
         self._disconnect_all()
+        self._form_widget.run_destroy()
         del self._form_widget
         app.check_finalize(self)
 
@@ -179,13 +179,12 @@ class FormGrid(Gtk.Grid, SignalManager):
         self._analyse_fields(form_node, options)
         self._parse_form(form_node, options)
 
-    def do_unroot(self) -> None:
+    def run_destroy(self) -> None:
         self._disconnect_all()
         for row in self.rows:
             if isinstance(row, Field):
                 row.destroy()
         self.rows.clear()
-        Gtk.Grid.do_unroot(self)
         app.check_finalize(self)
 
     def _add_row(
@@ -296,6 +295,8 @@ class Title:
         self._label = Gtk.Label(
             label=title,
             wrap=True,
+            wrap_mode=Pango.WrapMode.WORD_CHAR,
+            max_width_chars=40,
             justify=Gtk.Justification.CENTER,
         )
         self._label.add_css_class("title-2")
@@ -306,7 +307,12 @@ class Title:
 
 class Instructions:
     def __init__(self, instructions: str) -> None:
-        self._label = Gtk.Label(wrap=True, justify=Gtk.Justification.CENTER)
+        self._label = Gtk.Label(
+            wrap=True,
+            wrap_mode=Pango.WrapMode.WORD_CHAR,
+            max_width_chars=40,
+            justify=Gtk.Justification.CENTER,
+        )
         self._label.set_markup(make_href_markup(instructions))
 
     def add(self, form_grid: FormGrid, row_number: int) -> None:
@@ -330,7 +336,8 @@ class Field(GObject.GObject, SignalManager):
             label=field.label,
             tooltip_text=field.description,
             wrap=True,
-            width_chars=15,
+            wrap_mode=Pango.WrapMode.WORD_CHAR,
+            max_width_chars=15,
             xalign=bool(options.get("right-align")),
         )
 
@@ -490,7 +497,7 @@ class ListSingleField(Field):
         if self._chat_type_drop_down is not None:
             self._chat_type_drop_down.run_destroy()
         if self._treeview is not None:
-            app.check_finalize(self._treeview)
+            self._treeview.run_destroy()
         del self._treeview
 
     def _setup_dropdown(self, field: NBXMPPListField) -> None:
@@ -502,6 +509,7 @@ class ListSingleField(Field):
 
         self._chat_type_drop_down = GajimDropDown(data=data)
         self._chat_type_drop_down.set_valign(Gtk.Align.CENTER)
+        self._chat_type_drop_down.set_hexpand(True)
         self._chat_type_drop_down.select_key(field.value)
         self._widget = self._chat_type_drop_down
         self._connect(self._widget, "notify::selected", self._changed)
@@ -523,7 +531,7 @@ class ListSingleField(Field):
         self._widget.set_vexpand(True)
         self._widget.set_min_content_height(100)
         self._widget.set_max_content_height(300)
-        self._widget.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+        self._widget.set_policy(Gtk.PolicyType.AUTOMATIC, Gtk.PolicyType.AUTOMATIC)
         self._widget.set_child(self._treeview)
 
     def _on_cursor_changed(self, *_args: Any) -> None:
@@ -558,7 +566,6 @@ class ListSingleTreeView(Gtk.TreeView):
         col = Gtk.TreeViewColumn(field.label)
         cell = Gtk.CellRendererText()
         cell.set_property("ellipsize", Pango.EllipsizeMode.END)
-        cell.set_property("width-chars", 80)
         col.pack_start(cell, True)
         col.set_attributes(cell, text=0)
         self.append_column(col)
@@ -574,8 +581,7 @@ class ListSingleTreeView(Gtk.TreeView):
 
         self.set_model(self._store)
 
-    def do_unroot(self) -> None:
-        Gtk.TreeView.do_unroot(self)
+    def run_destroy(self) -> None:
         del self._field
         del self._multi_field
         del self._store
@@ -590,20 +596,37 @@ class ListMultiField(Field):
         self._label.set_valign(Gtk.Align.START)
 
         self._treeview = ListMultiTreeView(field, self)
+        self._treeview.set_hexpand(True)
 
         self._widget = Gtk.ScrolledWindow()
         self._widget.set_propagate_natural_height(True)
+        self._widget.set_hexpand(True)
         self._widget.set_min_content_height(100)
         self._widget.set_max_content_height(300)
         self._widget.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
         self._widget.set_child(self._treeview)
+
+    def add(self, form_grid: FormGrid, row_number: int) -> None:
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6, hexpand=True)
+        header = Gtk.Box(spacing=6)
+        self._label.set_xalign(0)
+        self._label.set_hexpand(True)
+        header.append(self._label)
+        header.append(self._warning_box)
+        box.append(header)
+        assert self._widget is not None
+        box.append(self._widget)
+        form_grid.attach(box, 0, row_number, 2, 1)
+
+        is_valid, error = self._field.is_valid()
+        self._set_warning(is_valid, error)
 
     def validate(self) -> None:
         self._validate()
 
     def destroy(self) -> None:
         Field.destroy(self)
-        app.check_finalize(self._treeview)
+        self._treeview.run_destroy()
         del self._treeview
 
 
@@ -621,20 +644,22 @@ class ListMultiTreeView(Gtk.TreeView, SignalManager):
         self._store = Gtk.ListStore(str, str, str, bool)
 
         col = Gtk.TreeViewColumn()
-        cell = Gtk.CellRendererText()
-        cell.set_property("ellipsize", Pango.EllipsizeMode.END)
-        cell.set_property("width-chars", 40)
-        col.pack_start(cell, True)
-        col.set_attributes(cell, text=0)
+        col.set_expand(True)
+        self._text_cell = Gtk.CellRendererText()
+        self._text_cell.set_property("wrap-mode", Pango.WrapMode.WORD_CHAR)
+        col.pack_start(self._text_cell, True)
+        col.set_attributes(self._text_cell, text=0)
+        self._connect(col, "notify::width", self._on_text_column_width)
         self.append_column(col)
 
         col = Gtk.TreeViewColumn()
+        col.set_expand(False)
         cell = Gtk.CellRendererToggle()
         cell.set_activatable(True)
         cell.set_property("xalign", 1)
         cell.set_property("xpad", 10)
         self._connect(cell, "toggled", self._toggled)
-        col.pack_start(cell, True)
+        col.pack_start(cell, False)
         col.set_attributes(cell, active=3)
 
         if not multi_field.read_only:
@@ -648,13 +673,16 @@ class ListMultiTreeView(Gtk.TreeView, SignalManager):
                 continue
             self._store.append([label, value, label, value in field.values])
 
-        if any(filter(lambda x: len(x[0]) > 40, field.options)):
-            self.set_tooltip_column(2)
-
         self.set_model(self._store)
 
-    def do_unroot(self) -> None:
-        Gtk.TreeView.do_unroot(self)
+    def _on_text_column_width(
+        self, column: Gtk.TreeViewColumn, _param: GObject.ParamSpec
+    ) -> None:
+        width = column.get_width()
+        if width > 0 and self._text_cell.get_property("wrap-width") != width:
+            self._text_cell.set_property("wrap-width", width)
+
+    def run_destroy(self) -> None:
         self._disconnect_all()
         del self._field
         del self._multi_field
@@ -714,7 +742,7 @@ class JidMultiField(Field):
 
     def destroy(self) -> None:
         Field.destroy(self)
-        app.check_finalize(self._treeview)
+        self._treeview.run_destroy()
         del self._treeview
         del self._scrolled_window
         del self._remove_button
@@ -766,6 +794,7 @@ class JidMultiTreeView(Gtk.TreeView, SignalManager):
         col = Gtk.TreeViewColumn()
         cell = Gtk.CellRendererText()
         cell.set_property("editable", True)
+        cell.set_property("ellipsize", Pango.EllipsizeMode.END)
         cell.set_property("placeholder-text", "user@example.org")
         self._connect(cell, "edited", self._jid_edited)
         col.pack_start(cell, True)
@@ -779,8 +808,7 @@ class JidMultiTreeView(Gtk.TreeView, SignalManager):
 
         self.set_model(self._store)
 
-    def do_unroot(self) -> None:
-        Gtk.TreeView.do_unroot(self)
+    def run_destroy(self) -> None:
         self._disconnect_all()
         del self._field
         del self._multi_field
@@ -811,12 +839,18 @@ class TextSingleField(Field):
         Field.__init__(self, field, form_grid, options)
 
         if self.read_only:
-            self._widget = Gtk.Label(label=field.value, selectable=True)
-            self._widget.set_xalign(0)
-            self._widget.set_selectable(True)
+            self._widget = Gtk.Label(
+                label=field.value,
+                selectable=True,
+                wrap=True,
+                wrap_mode=Pango.WrapMode.WORD_CHAR,
+                max_width_chars=40,
+                xalign=0,
+            )
         else:
             self._widget = Gtk.Entry()
             self._widget.set_text(field.value)
+            self._widget.set_hexpand(True)
             self._connect(self._widget, "changed", self._changed)
             if options.get("entry-activates-default", False):
                 self._widget.set_activates_default(True)
@@ -871,6 +905,7 @@ class TextMultiField(Field):
             self._widget = Gtk.ScrolledWindow()
             self._widget.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
             self._widget.set_propagate_natural_height(True)
+            self._widget.set_hexpand(True)
             self._widget.set_min_content_height(100)
 
             self._widget.set_child(self._textview)
@@ -955,8 +990,7 @@ class FakeDataFormWidget(Gtk.ScrolledWindow, SignalManager):
             self._add_fields()
         self.set_child(self._grid)
 
-    def do_unroot(self) -> None:
-        Gtk.ScrolledWindow.do_unroot(self)
+    def run_destroy(self) -> None:
         self._disconnect_all()
         app.check_finalize(self._grid)
         del self._grid
@@ -1010,8 +1044,7 @@ class DataFormReportedTable(Gtk.Grid, SignalManager):
         self._build_treeview()
         self._build_scrolled_window()
 
-    def do_unroot(self) -> None:
-        Gtk.Grid.do_unroot(self)
+    def run_destroy(self) -> None:
         self._disconnect_all()
         del self._list_store
         del self._treeview

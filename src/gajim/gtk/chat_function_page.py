@@ -98,8 +98,10 @@ class ChatFunctionPage(Gtk.Box, SignalManager):
         self._subheading = Gtk.Label(
             max_width_chars=40,
             wrap=True,
-            wrap_mode=Pango.WrapMode.WORD,
-            halign=Gtk.Align.START,
+            wrap_mode=Pango.WrapMode.WORD_CHAR,
+            ellipsize=Pango.EllipsizeMode.END,
+            lines=2,
+            xalign=0,
         )
         self._subheading.add_css_class("dimmed")
         context_grid.attach(self._subheading, 1, 1, 1, 1)
@@ -149,6 +151,8 @@ class ChatFunctionPage(Gtk.Box, SignalManager):
 
         if self._widget is not None:
             self._disconnect_object(self._widget)
+        if isinstance(self._widget, DataFormWidget):
+            self._widget.run_destroy()
         container_remove_all(self._content_box)
 
         self._widget = None
@@ -177,6 +181,12 @@ class ChatFunctionPage(Gtk.Box, SignalManager):
         self._mode = mode
         self._data = data
 
+        invite = mode == FunctionMode.INVITE
+        align = Gtk.Align.FILL if invite else Gtk.Align.CENTER
+        self.set_halign(align)
+        self.set_valign(align)
+        self._content_box.set_halign(align)
+
         self._avatar.set_from_paintable(
             contact.get_avatar(AvatarSize.ROSTER, self.get_scale_factor())
         )
@@ -186,13 +196,14 @@ class ChatFunctionPage(Gtk.Box, SignalManager):
         else:
             self._heading.set_text(self._contact.name)
 
-        self._subheading.set_text(str(self._contact.jid))
+        jid = str(self._contact.jid)
+        self._subheading.set_text(jid)
+        self._subheading.set_tooltip_text(jid)
 
         if mode == FunctionMode.INVITE:
             self._confirm_button.set_label(_("Invite"))
             self._confirm_button.add_css_class("suggested-action")
-            self._widget = GroupChatInviter(str(contact.jid))
-            self._widget.set_size_request(-1, 500)
+            self._widget = GroupChatInviter(jid)
             self._connect(self._widget, "listbox-changed", self._on_ready)
             self._widget.load_contacts()
             self._widget.grab_focus()
@@ -269,7 +280,17 @@ class ChatFunctionPage(Gtk.Box, SignalManager):
         app.window.set_default_widget(self._confirm_button)
 
         assert self._widget is not None
-        self._content_box.append(self._widget)
+        if invite:
+            viewport = Gtk.Viewport(child=self._widget, scroll_to_focus=True)
+            scrolled = Gtk.ScrolledWindow(
+                child=viewport,
+                hscrollbar_policy=Gtk.PolicyType.NEVER,
+                hexpand=True,
+                vexpand=True,
+            )
+            self._content_box.append(scrolled)
+        else:
+            self._content_box.append(self._widget)
         if isinstance(self._widget, InputWidget):
             self._widget.focus()
         elif isinstance(self._widget, DataFormWidget):
@@ -439,9 +460,7 @@ class InputWidget(Gtk.Box, SignalManager):
         sub_label.add_css_class("dimmed")
         self.append(sub_label)
 
-        self._entry = Gtk.Entry()
-        self._entry.set_activates_default(True)
-        self._entry.set_size_request(300, -1)
+        self._entry = Gtk.Entry(activates_default=True, max_width_chars=30)
         self._connect(self._entry, "changed", self._on_entry_changed)
         self.append(self._entry)
 

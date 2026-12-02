@@ -4,6 +4,8 @@
 
 from unittest.mock import MagicMock
 
+from gi.repository import Adw
+
 from gajim.common import app
 from tests.gtk import util
 
@@ -14,7 +16,9 @@ ACCOUNT = "test"
 util.init_settings()
 app.settings.get_workspace_count = MagicMock(return_value=2)
 
-window = WorkspaceDialog()
-window.show()
+window = Adw.Window(default_width=360, default_height=480)
+dialog = WorkspaceDialog()
+window.present()
+dialog.present(window)
 
 util.run_app()

@@ -82,12 +82,12 @@ class GroupchatOutcasts(Gtk.Box, SignalManager):
             self._contact.jid, "outcast", callback=self._on_outcasts_received
         )
 
-    def do_unroot(self) -> None:
+    def run_destroy(self) -> None:
         self._disconnect_all()
+        self._apply_button.run_destroy()
         del self._treeview
         del self._store
         del self._apply_button
-        Gtk.Box.do_unroot(self)
         app.check_finalize(self)
 
     def _on_apply(self, _button: Gtk.Button) -> None:

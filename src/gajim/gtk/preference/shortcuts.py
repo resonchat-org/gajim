@@ -6,6 +6,9 @@ from __future__ import annotations
 
 from typing import cast
 
+from collections.abc import Callable
+from functools import partial
+
 from gi.repository import Adw
 from gi.repository import Gdk
 from gi.repository import GObject
@@ -52,39 +55,48 @@ class ShortcutsPage(GajimPreferencePage, SignalManager):
             self.add(preferences_group)
 
         self._manager = app.app.get_shortcut_manager()
+        self._rows: list[ShortcutRow] = []
+        self._editor: KeyEntryDialog | None = None
         for shortcut in self._manager.iter_shortcuts():
             if not shortcut.allow_rebind:
                 continue
 
             row = ShortcutRow(shortcut)
+            self._rows.append(row)
             self._connect(row, "activated", self._on_activated)
-
             preferences_groups[shortcut.category].add(row)
 
-    def do_unroot(self) -> None:
+    def run_destroy(self) -> None:
+        editor = self._editor
+        self._editor = None
         self._disconnect_all()
-        GajimPreferencePage.do_unroot(self)
+        if editor is not None:
+            editor.close()
+        for row in self._rows:
+            row.run_destroy()
+        self._rows.clear()
+        GajimPreferencePage.run_destroy(self)
 
     def _on_activated(self, row: ShortcutRow) -> None:
-        parent = cast(Adw.ApplicationWindow, self.get_root())
-        dialog = KeyEntryDialog(parent=parent)
-        dialog.connect("response", self._on_shortcut_edited, row.shortcut)
+        parent = cast(Gtk.Window, self.get_root())
+        self._editor = KeyEntryDialog(
+            parent, partial(self._on_shortcut_edited, row.shortcut)
+        )
 
     def _on_shortcut_edited(
         self,
-        dialog: KeyEntryDialog,
-        response_id: str,
         shortcut: GajimShortcut,
+        response_id: str,
+        accelerators: list[str] | None,
     ) -> None:
+        self._editor = None
         if response_id == "close":
             return
 
         if response_id == "reset":
             shortcut.reset()
-            self._manager.store_user_shortcuts()
-            return
-
-        shortcut.set_custom_accelerators(dialog.get_accelerators())
+        else:
+            shortcut.set_custom_accelerators(accelerators)
         self._manager.store_user_shortcuts()
 
 
@@ -106,9 +118,9 @@ class ShortcutRow(Adw.ActionRow, SignalManager):
 
         self._connect(self._shortcut, "notify::trigger", self._on_trigger_changed)
 
-    def do_unroot(self) -> None:
+    def run_destroy(self) -> None:
         self._disconnect_all()
-        Adw.ActionRow.do_unroot(self)
+        app.check_finalize(self)
 
     def _update_fields(self):
         self._accelerator_badge.set_visible(self._shortcut.has_custom_accel())
@@ -132,7 +144,11 @@ class ShortcutRow(Adw.ActionRow, SignalManager):
 
 
 class KeyEntryDialog(AlertDialog):
-    def __init__(self, parent: Gtk.Window) -> None:
+    def __init__(
+        self,
+        parent: Gtk.Window,
+        callback: Callable[[str, list[str] | None], None],
+    ) -> None:
         AlertDialog.__init__(
             self,
             heading=_("Edit Shortcut"),
@@ -145,6 +161,7 @@ class KeyEntryDialog(AlertDialog):
                 DialogResponse("reset", _("Reset")),
                 DialogResponse("apply", _("Apply"), "suggested", True),
             ],
+            callback=callback,
             parent=parent,
         )
 
@@ -153,7 +170,7 @@ class KeyEntryDialog(AlertDialog):
         controller = Gtk.EventControllerKey(
             propagation_phase=Gtk.PropagationPhase.CAPTURE
         )
-        controller.connect("key-pressed", self._on_key_pressed)
+        self._connect(controller, "key-pressed", self._on_key_pressed)
         self.add_controller(controller)
 
         self._shortcut_label = Adw.ShortcutLabel(
@@ -163,6 +180,10 @@ class KeyEntryDialog(AlertDialog):
         self._shortcut_label.add_css_class("accent")
         self._shortcut_label.add_css_class("py-6")
         self.set_extra_child(self._shortcut_label)
+
+    def _emit_response(self, response_id: str) -> None:
+        if self._callback is not None:
+            self._callback(response_id, self.get_accelerators())
 
     def get_accelerators(self) -> list[str] | None:
         if self._accelerator_name:

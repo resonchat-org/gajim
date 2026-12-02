@@ -93,12 +93,12 @@ class GroupchatAffiliation(Gtk.Box, SignalManager):
                 user_data=affiliation,
             )
 
-    def do_unroot(self) -> None:
+    def run_destroy(self) -> None:
         self._disconnect_all()
+        self._apply_button.run_destroy()
         del self._treeview
         del self._store
         del self._apply_button
-        Gtk.Box.do_unroot(self)
         app.check_finalize(self)
 
     def _on_apply(self, _button: Gtk.Button) -> None:

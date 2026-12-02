@@ -1,51 +1,67 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <interface>
   <requires lib="gtk" version="4.0"/>
-  <object class="GtkPopover" id="qr_code_popover">
+  <object class="AdwDialog" id="qr_code_dialog">
+    <property name="title" translatable="yes">Fingerprint for this Device</property>
+    <property name="content-width">400</property>
+    <property name="content-height">480</property>
+    <property name="follows-content-size">0</property>
     <property name="child">
-      <object class="GtkBox">
-        <property name="orientation">vertical</property>
-        <property name="spacing">12</property>
-        <child>
-          <object class="GtkLabel">
-            <property name="label" translatable="yes">This Device</property>
-            <style>
-              <class name="title-3"/>
-            </style>
-          </object>
+      <object class="AdwToolbarView">
+        <child type="top">
+          <object class="AdwHeaderBar"/>
         </child>
-        <child>
-          <object class="GtkLabel" id="comparing_instructions">
-            <property name="margin-bottom">13</property>
-            <property name="wrap">1</property>
-            <property name="max-width-chars">42</property>
-            <property name="xalign">0</property>
-            <style>
-              <class name="dimmed"/>
-            </style>
+        <property name="content">
+          <object class="GtkScrolledWindow">
+            <property name="hscrollbar-policy">never</property>
+            <property name="propagate-natural-height">0</property>
+            <property name="propagate-natural-width">0</property>
+            <property name="vexpand">1</property>
+            <property name="child">
+              <object class="GtkBox">
+                <property name="orientation">vertical</property>
+                <property name="spacing">12</property>
+                <property name="margin-top">12</property>
+                <property name="margin-bottom">18</property>
+                <property name="margin-start">18</property>
+                <property name="margin-end">18</property>
+                <child>
+                  <object class="GtkLabel" id="comparing_instructions">
+                    <property name="wrap">1</property>
+                    <property name="justify">center</property>
+                    <property name="max-width-chars">32</property>
+                    <property name="xalign">0.5</property>
+                    <property name="hexpand">1</property>
+                    <style>
+                      <class name="dimmed"/>
+                    </style>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkLabel" id="our_fingerprint_2">
+                    <property name="wrap">1</property>
+                    <property name="justify">center</property>
+                    <property name="xalign">0.5</property>
+                    <property name="hexpand">1</property>
+                    <style>
+                      <class name="monospace"/>
+                    </style>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkImage" id="qr_code_image">
+                    <property name="halign">center</property>
+                    <property name="pixel-size">200</property>
+                  </object>
+                </child>
+              </object>
+            </property>
           </object>
-        </child>
-        <child>
-          <object class="GtkLabel" id="our_fingerprint_2">
-            <style>
-              <class name="monospace"/>
-            </style>
-          </object>
-        </child>
-        <child>
-          <object class="GtkImage" id="qr_code_image">
-            <property name="halign">center</property>
-            <property name="pixel-size">200</property>
-          </object>
-        </child>
-        <style>
-          <class name="p-18"/>
-        </style>
+        </property>
       </object>
     </property>
   </object>
   <object class="GtkStack" id="stack">
-    <property name="width-request">400</property>
     <property name="hexpand">1</property>
     <property name="vexpand">1</property>
     <property name="transition-type">crossfade</property>
@@ -91,23 +107,12 @@
                           </object>
                         </child>
                         <child>
-                          <object class="GtkMenuButton" id="qr_menu_button">
+                          <object class="GtkButton" id="qr_code_button">
                             <property name="focusable">1</property>
-                            <property name="receives-default">1</property>
                             <property name="tooltip-text" translatable="yes">Scan QR Code</property>
-                            <property name="hexpand">1</property>
                             <property name="halign">end</property>
                             <property name="valign">center</property>
-                            <property name="direction">up</property>
-                            <property name="popover">qr_code_popover</property>
-                            <child>
-                              <object class="GtkImage">
-                                <property name="icon-name">lucide-scan-qr-code-symbolic</property>
-                              </object>
-                            </child>
-                            <style>
-                              <class name="image-button"/>
-                            </style>
+                            <property name="icon-name">lucide-scan-qr-code-symbolic</property>
                           </object>
                         </child>
                         <child>
@@ -156,6 +161,9 @@
                 <child>
                   <object class="GtkLabel">
                     <property name="label" translatable="yes">Show Inactive Devices</property>
+                    <property name="ellipsize">end</property>
+                    <property name="hexpand">1</property>
+                    <property name="xalign">0</property>
                   </object>
                 </child>
                 <child>
@@ -163,8 +171,8 @@
                     <property name="visible">0</property>
                     <property name="label" translatable="yes">Remove Public Keys…</property>
                     <property name="focusable">1</property>
+                    <property name="can-shrink">1</property>
                     <property name="halign">end</property>
-                    <property name="hexpand">1</property>
                     <style>
                       <class name="destructive-action"/>
                     </style>

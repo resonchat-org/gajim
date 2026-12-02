@@ -4,6 +4,8 @@
   <object class="GtkStack" id="stack">
     <property name="hexpand">1</property>
     <property name="vexpand">1</property>
+    <property name="hhomogeneous">0</property>
+    <property name="vhomogeneous">0</property>
     <child>
       <object class="GtkStackPage">
         <property name="name">loading</property>
@@ -33,6 +35,8 @@
         <property name="child">
           <object class="GtkBox" id="config_box">
             <property name="orientation">vertical</property>
+            <property name="hexpand">1</property>
+            <property name="vexpand">1</property>
             <child>
               <placeholder/>
             </child>

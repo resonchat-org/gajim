@@ -55,6 +55,7 @@ from gajim.gtk.chat_list import ChatList
 from gajim.gtk.chat_list_row import ChatListRow
 from gajim.gtk.chat_stack import ChatStack
 from gajim.gtk.const import MAIN_WIN_ACTIONS
+from gajim.gtk.const import MIN_WINDOW_WIDTH
 from gajim.gtk.emoji_chooser import EmojiChooser
 from gajim.gtk.main_stack import MainStack
 from gajim.gtk.preview.preview import PreviewWidget
@@ -110,6 +111,8 @@ class MainWindow(Adw.ApplicationWindow, EventHelper):  # ty: ignore[invalid-meth
 
         Adw.ApplicationWindow.__init__(self)
         EventHelper.__init__(self)
+
+        self.set_size_request(MIN_WINDOW_WIDTH, self.get_size_request().height)
 
         self.set_application(app.app)
         self.set_title(GLib.get_application_name())
@@ -1075,7 +1078,7 @@ class MainWindow(Adw.ApplicationWindow, EventHelper):  # ty: ignore[invalid-meth
         workspace_id = param.get_string() or None
         if workspace_id is None:
             workspace_id = self.get_active_workspace()
-        open_window("WorkspaceDialog", workspace_id=workspace_id)
+        open_window("WorkspaceDialog", workspace_id=workspace_id, transient_for=self)
 
     def _remove_workspace(self, _action: Gio.SimpleAction, param: GLib.Variant) -> None:
         workspace_id = param.get_string() or None

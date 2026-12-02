@@ -262,8 +262,8 @@ class AddContactAddressPage(AssistantPage):
 
         self._set_complete()
 
-    def do_unroot(self) -> None:
-        AssistantPage.do_unroot(self)
+    def run_destroy(self) -> None:
+        AssistantPage.run_destroy(self)
         self._dropdown.run_destroy()
 
     def get_visible_buttons(self) -> list[str]:
@@ -547,6 +547,10 @@ class AddContactGroupChatPage(AssistantPage):
 
         self._info_box = GroupChatInfoScrolled(minimal=True)
         self.append(self._info_box)
+
+    def run_destroy(self) -> None:
+        AssistantPage.run_destroy(self)
+        self._info_box.run_destroy()
 
     def get_visible_buttons(self) -> list[str]:
         return ["back", "join"]

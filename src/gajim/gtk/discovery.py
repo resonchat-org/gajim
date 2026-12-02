@@ -35,8 +35,10 @@ import weakref
 from collections.abc import Callable
 from collections.abc import Iterator
 
+from gi.repository import Adw
 from gi.repository import GLib
 from gi.repository import Gtk
+from gi.repository import Pango
 from nbxmpp.errors import StanzaError
 from nbxmpp.modules.pubsub import PubSubSubscription
 from nbxmpp.namespaces import Namespace
@@ -54,9 +56,11 @@ from gajim.common.util.jid import parse_jid
 
 from gajim.gtk.alert import InformationAlertDialog
 from gajim.gtk.builder import get_builder
+from gajim.gtk.const import MIN_WINDOW_HEIGHT
+from gajim.gtk.const import MIN_WINDOW_WIDTH
+from gajim.gtk.util.classes import SignalManager
 from gajim.gtk.util.icons import icon_exists
 from gajim.gtk.util.window import open_window
-from gajim.gtk.window import GajimAppWindow
 
 _T = TypeVar("_T")
 _InfoCacheT = tuple[list[DiscoIdentity], list[str], list[Any]]
@@ -560,7 +564,7 @@ class ServicesCache:
                 del self._cbs[cbkey]
 
 
-class ServiceDiscoveryWindow(GajimAppWindow):
+class ServiceDiscoveryWindow(Adw.Dialog, SignalManager):
     """
     Class that represents the Services Discovery window
     """
@@ -572,15 +576,17 @@ class ServiceDiscoveryWindow(GajimAppWindow):
         node: str = "",
         address_entry: bool = False,
         parent: ServiceDiscoveryWindow | None = None,
+        transient_for: Gtk.Widget | None = None,
     ) -> None:
-        GajimAppWindow.__init__(
+        Adw.Dialog.__init__(
             self,
             name="ServiceDiscoveryWindow",
-            default_width=550,
-            default_height=550,
-            add_window_padding=True,
-            header_bar=True,
+            content_width=550,
+            content_height=550,
+            follows_content_size=False,
         )
+        SignalManager.__init__(self)
+        self.set_size_request(MIN_WINDOW_WIDTH, MIN_WINDOW_HEIGHT)
 
         self._account = account
         self.parent = parent
@@ -588,12 +594,13 @@ class ServiceDiscoveryWindow(GajimAppWindow):
             jid = app.get_hostname_from_account(account)
             node = ""
 
-        self.jid: str | None = None
+        self.jid: str | None = jid
         self.browser = None
         self.children: list[ServiceDiscoveryWindow] = []
         self.dying = False
-        self.node = ""
+        self.node = node
         self.reloading = False
+        self._started = False
 
         # Check connection
         if not app.account_is_available(account):
@@ -615,7 +622,10 @@ class ServiceDiscoveryWindow(GajimAppWindow):
             self.cache = cast(ServicesCache, cache)
 
         self._ui = get_builder("service_discovery_window.ui")
-        self.set_child(self._ui.service_discovery)
+        self._ui.service_discovery.add_css_class("dialog-margin")
+        toolbar = Adw.ToolbarView(content=self._ui.service_discovery)
+        toolbar.add_top_bar(Adw.HeaderBar())
+        self.set_child(toolbar)
 
         # self.window = self._ui.service_discovery_window
         self.services_treeview = self._ui.services_treeview
@@ -637,7 +647,8 @@ class ServiceDiscoveryWindow(GajimAppWindow):
         )
         self._connect(self._ui.browse_button, "clicked", self._on_go_button_clicked)
 
-        self._connect(self, "close-request", self._on_close_request)
+        self._connect(self, "closed", self._on_closed)
+        self._connect(self, "map", self._on_first_map)
 
         self.services_scrollwin = self._ui.services_scrollwin
         self.progressbar = self._ui.services_progressbar
@@ -651,6 +662,9 @@ class ServiceDiscoveryWindow(GajimAppWindow):
         self.address_comboboxtext = None
         if address_entry:
             self.address_comboboxtext = self._ui.address_comboboxtext
+            for renderer in self.address_comboboxtext.get_cells():
+                if isinstance(renderer, Gtk.CellRendererText):
+                    renderer.set_property("ellipsize", Pango.EllipsizeMode.END)
 
             self.latest_addresses = app.settings.get("latest_disco_addresses").split()
             if jid in self.latest_addresses:
@@ -667,7 +681,14 @@ class ServiceDiscoveryWindow(GajimAppWindow):
             self._ui.address_box.set_visible(False)
 
         self._initial_state()
-        self.travel(jid, node)
+
+    def _on_first_map(self, _dialog: Adw.Dialog) -> None:
+        if self._started:
+            return
+
+        self._started = True
+        assert self.jid is not None
+        self.travel(self.jid, self.node)
 
     @property
     def account(self) -> str:
@@ -693,10 +714,7 @@ class ServiceDiscoveryWindow(GajimAppWindow):
         else:
             self.banner_subheader.set_visible(False)
 
-    def _cleanup(self) -> None:
-        self._destroy()
-
-    def _destroy(self, chain: bool = False) -> None:
+    def _destroy(self, chain: bool = False, *, close_dialog: bool = True) -> None:
         """
         Close the browser. This can optionally close its children and propagate
         to the parent. This should happen on actions like register, or join to
@@ -705,19 +723,20 @@ class ServiceDiscoveryWindow(GajimAppWindow):
         if self.dying:
             return
         self.dying = True
+        self._disconnect_all()
 
         # self.browser._get_agent_address() would break when no browser.
         if self.browser:
-            self.set_visible(False)
             self.browser.cleanup()
             self.browser = None
-        self.close()
+        if close_dialog:
+            self.force_close()
 
         for child in self.children[:]:
             child.parent = None
             if chain:
                 child._destroy(chain=chain)
-                self.children.remove(child)
+        self.children.clear()
         if self.parent:
             if self in self.parent.children:
                 self.parent.children.remove(self)
@@ -726,6 +745,7 @@ class ServiceDiscoveryWindow(GajimAppWindow):
                 self.parent = None
         else:
             self.cache.cleanup()
+        app.check_finalize(self)
 
     def reload(self) -> None:
         if not self.jid:
@@ -803,11 +823,13 @@ class ServiceDiscoveryWindow(GajimAppWindow):
             jid=jid,
             node=node,
             parent=self,
+            transient_for=self,
         )
-        self.children.append(win)
+        if win.parent is self and win not in self.children:
+            self.children.append(win)
 
-    def _on_close_request(self, _widget: Gtk.ApplicationWindow) -> None:
-        self._destroy()
+    def _on_closed(self, _dialog: Adw.Dialog) -> None:
+        self._destroy(close_dialog=False)
 
     def _on_address_comboboxtext_changed(self, combo: Gtk.ComboBoxText) -> None:
         if combo.get_active() != -1:
@@ -818,7 +840,7 @@ class ServiceDiscoveryWindow(GajimAppWindow):
             try:
                 jid = parse_jid(jid)
             except InvalidFormat as s:
-                InformationAlertDialog(_("Invalid Server Name"), str(s))
+                InformationAlertDialog(_("Invalid Server Name"), str(s), parent=self)
                 return
             self.travel(jid, "")
 
@@ -1438,11 +1460,13 @@ class ToplevelAgentBrowser(AgentBrowser):
         if not iter_:
             return
         service = model[iter_][0]
+        parent = self.window.get_root()
+        assert isinstance(parent, Gtk.Window)
         open_window(
             "ComponentSearch",
             account=self.account,
             jid=service,
-            transient_for=self.window,
+            transient_for=parent,
         )
 
     def cleanup(self) -> None:
@@ -1456,7 +1480,12 @@ class ToplevelAgentBrowser(AgentBrowser):
         if not iter_:
             return
         service = model[iter_][0]
-        open_window("AdHocCommands", account=self.account, jids=[service])
+        open_window(
+            "AdHocCommands",
+            account=self.account,
+            jids=[service],
+            transient_for=self.window,
+        )
 
     def _on_register_button_clicked(self, _button: Gtk.Button | None = None) -> None:
         """

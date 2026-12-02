@@ -8,6 +8,7 @@ from typing import Any
 
 import locale
 
+from gi.repository import Adw
 from gi.repository import Gdk
 from gi.repository import GLib
 from gi.repository import GObject
@@ -52,7 +53,6 @@ class ContactRow(Gtk.ListBoxRow):
 
         grid = Gtk.Grid()
         grid.set_column_spacing(12)
-        grid.set_size_request(260, -1)
 
         image = self._get_avatar_image(contact)
         image.set_size_request(AvatarSize.ROSTER, AvatarSize.ROSTER)
@@ -64,8 +64,8 @@ class ContactRow(Gtk.ListBoxRow):
         self._name_label = Gtk.Label(label=self._name)
         self._name_label.set_ellipsize(Pango.EllipsizeMode.END)
         self._name_label.set_xalign(0)
-        self._name_label.set_width_chars(20)
-        self._name_label.set_halign(Gtk.Align.START)
+        self._name_label.set_max_width_chars(20)
+        self._name_label.set_hexpand(True)
         self._name_label.add_css_class("title-3")
         name_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
         name_box.append(self._name_label)
@@ -74,7 +74,6 @@ class ContactRow(Gtk.ListBoxRow):
             account_badge = AccountBadge(account)
             account_badge.set_halign(Gtk.Align.END)
             account_badge.set_valign(Gtk.Align.START)
-            account_badge.set_hexpand(True)
             name_box.append(account_badge)
         box.append(name_box)
 
@@ -82,8 +81,7 @@ class ContactRow(Gtk.ListBoxRow):
         self._jid_label.set_tooltip_text(str(jid))
         self._jid_label.set_ellipsize(Pango.EllipsizeMode.END)
         self._jid_label.set_xalign(0)
-        self._jid_label.set_width_chars(22)
-        self._jid_label.set_halign(Gtk.Align.START)
+        self._jid_label.set_max_width_chars(22)
         self._jid_label.add_css_class("dimmed")
         box.append(self._jid_label)
 
@@ -107,6 +105,7 @@ class ContactRow(Gtk.ListBoxRow):
     def update_jid(self, jid: str) -> None:
         self.jid = jid
         self._jid_label.set_text(jid)
+        self._jid_label.set_tooltip_text(jid)
 
     def get_search_text(self):
         if self._contact is None:
@@ -118,11 +117,12 @@ class GroupChatInviter(Gtk.Box, SignalManager):
     __gsignals__ = {"listbox-changed": (GObject.SignalFlags.RUN_LAST, None, (bool,))}
 
     def __init__(self, room_jid: str) -> None:
-        Gtk.Box.__init__(self, height_request=250)
+        Gtk.Box.__init__(self, hexpand=True, vexpand=True)
         SignalManager.__init__(self)
 
         self._ui = get_builder("groupchat_inviter.ui")
-        self.append(self._ui.invite_box)
+        clamp = Adw.Clamp(maximum_size=480, child=self._ui.invite_box)
+        self.append(clamp)
 
         self._invitees_box = ContactsFlowBox()
         self._connect(self._invitees_box, "contact-removed", self._on_invitee_removed)

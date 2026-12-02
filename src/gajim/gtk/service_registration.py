@@ -178,8 +178,14 @@ class Form(AssistantPage):
         if self._dataform_widget is None:
             return
 
+        self._disconnect_object(self._dataform_widget)
+        self._dataform_widget.run_destroy()
         self.remove(self._dataform_widget)
         self._dataform_widget = None
+
+    def run_destroy(self) -> None:
+        AssistantPage.run_destroy(self)
+        self.remove_form()
 
     def get_default_button(self) -> str:
         return "register"

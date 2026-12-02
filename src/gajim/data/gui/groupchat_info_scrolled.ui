@@ -3,7 +3,7 @@
   <requires lib="gtk" version="4.0"/>
   <object class="AdwClamp" id="info_clamp">
     <child>
-      <object class="GtkBox">
+      <object class="GtkBox" id="info_box">
         <property name="spacing">6</property>
         <property name="orientation">vertical</property>
         <child>

@@ -12,11 +12,13 @@ from typing import overload
 import json
 import logging
 
+from gi.repository import Adw
 from gi.repository import Gdk
 from gi.repository import Gio
 from gi.repository import GLib
 from gi.repository import GObject
 from gi.repository import Gtk
+from gi.repository import Pango
 from nbxmpp.client import Client as NBXMPPClient
 from nbxmpp.const import ConnectionProtocol
 from nbxmpp.const import ConnectionType
@@ -49,15 +51,17 @@ from gajim.gtk.assistant import AssistantErrorPage
 from gajim.gtk.assistant import AssistantPage
 from gajim.gtk.assistant import AssistantProgressPage
 from gajim.gtk.assistant import AssistantSuccessPage
-from gajim.gtk.dataform import DataFormWidget
+from gajim.gtk.const import MIN_WINDOW_HEIGHT
+from gajim.gtk.const import MIN_WINDOW_WIDTH
+from gajim.gtk.dataform_page import DataFormPage
 from gajim.gtk.dropdown import GajimDropDown
 from gajim.gtk.util.classes import SignalManager
 from gajim.gtk.util.misc import clear_listbox
 from gajim.gtk.util.misc import container_remove_all
+from gajim.gtk.util.misc import ensure_not_destroyed
 from gajim.gtk.util.misc import get_ui_string
 from gajim.gtk.util.misc import open_uri
 from gajim.gtk.util.styling import get_color_for_account
-from gajim.gtk.util.window import get_app_window
 from gajim.gtk.util.window import open_window
 
 CustomHostT = tuple[str, ConnectionProtocol, ConnectionType]
@@ -66,11 +70,26 @@ log = logging.getLogger("gajim.gtk.account_wizard")
 
 
 class AccountWizard(Assistant):
-    def __init__(self) -> None:
-        Assistant.__init__(self, name="AccountWizard", height=500)
+    def __init__(self, transient_for: Gtk.Window | None = None) -> None:
+        Assistant.__init__(
+            self, name="AccountWizard", transient_for=transient_for, height=500
+        )
+        self.set_size_request(MIN_WINDOW_WIDTH, MIN_WINDOW_HEIGHT)
+        self._destroyed = False
         self._client: NBXMPPClient | None = None
         self._method: Literal["login"] | Literal["signup"] = "login"
-        self._destroyed: bool = False
+
+        stack = self._ui.stack
+        self._ui.content_area.remove(stack)
+        stack.set_vhomogeneous(False)
+        clamp = Adw.Clamp(maximum_size=440, tightening_threshold=324, child=stack)
+        viewport = Gtk.Viewport(scroll_to_focus=True, child=clamp)
+        self._page_scrolled = Gtk.ScrolledWindow(
+            hscrollbar_policy=Gtk.PolicyType.NEVER,
+            vexpand=True,
+            child=viewport,
+        )
+        self._ui.content_area.append(self._page_scrolled)
 
         self.add_button("back", _("Back"))
         self.add_button(
@@ -149,7 +168,7 @@ class AccountWizard(Assistant):
             self.show_page("signup", Gtk.StackTransitionType.SLIDE_LEFT)
 
     def _on_assistant_button_clicked(
-        self, _assistant: Assistant, button_name: str
+        self, _assistant: AccountWizard, button_name: str
     ) -> None:
         page = self.get_current_page()
 
@@ -239,7 +258,8 @@ class AccountWizard(Assistant):
             elif page == "redirect":
                 self.show_page("login", Gtk.StackTransitionType.SLIDE_RIGHT)
 
-    def _on_page_changed(self, _assistant: Assistant, page_name: str) -> None:
+    def _on_page_changed(self, _assistant: AccountWizard, page_name: str) -> None:
+        self._page_scrolled.get_vadjustment().set_value(0)
         if page_name == "signup":
             self._method = page_name
             self.get_page("signup").focus()
@@ -485,6 +505,7 @@ class AccountWizard(Assistant):
             i += 1
         return domain
 
+    @ensure_not_destroyed
     def _on_register_form(self, task: Task) -> None:
         try:
             result = cast(RegisterData, task.finish())
@@ -522,6 +543,7 @@ class AccountWizard(Assistant):
             form, callback=self._on_register_result
         )
 
+    @ensure_not_destroyed
     def _on_register_result(self, task: Task) -> None:
         try:
             task.finish()
@@ -581,10 +603,10 @@ class AccountWizard(Assistant):
             )
         self._show_error_page(_("Error"), _("Error"), error_text)
 
-    def _cleanup(self, *args: Any) -> None:
-        Assistant._cleanup(self)
-        self._disconnect()
+    def _cleanup(self) -> None:
         self._destroyed = True
+        self._disconnect()
+        Assistant._cleanup(self)
 
 
 @Gtk.Template(string=get_ui_string("wizard/login_page.ui"))
@@ -722,8 +744,9 @@ class WizardSignupPage(AssistantPage):
 
         self._connect(self._entry, "changed", self._set_complete)
 
-    def do_unroot(self) -> None:
-        AssistantPage.do_unroot(self)
+    def run_destroy(self) -> None:
+        AssistantPage.run_destroy(self)
+        self._popover.run_destroy()
         if self._provider_list_request is not None:
             self._provider_list_request.cancel()
             self._provider_list_request = None
@@ -823,6 +846,8 @@ class WizardSignupPage(AssistantPage):
             label=_("Provider Category: %s") % provider_category,
             halign=Gtk.Align.START,
             hexpand=True,
+            wrap=True,
+            wrap_mode=Pango.WrapMode.WORD_CHAR,
         )
         self._sign_up_info_grid.attach(image, 0, 1, 1, 1)
         self._sign_up_info_grid.attach(label, 1, 1, 1, 1)
@@ -895,9 +920,8 @@ class WizardServerRecommendationPopover(Gtk.Popover, SignalManager):
         )
         self._connect(self._visit_server_button, "clicked", self._on_visit_server)
 
-    def do_unroot(self) -> None:
+    def run_destroy(self) -> None:
         self._disconnect_all()
-        Gtk.Popover.do_unroot(self)
         app.check_finalize(self)
 
     def set_website(self, website: str | None) -> None:
@@ -940,14 +964,13 @@ class WizardAdvancedPage(AssistantPage):
 
         self.update_proxy_list()
 
-    def do_unroot(self) -> None:
-        AssistantPage.do_unroot(self)
+    def run_destroy(self) -> None:
+        AssistantPage.run_destroy(self)
         self._proxies_dropdown.run_destroy()
         self._con_type_dropdown.run_destroy()
 
-    @staticmethod
-    def _on_proxy_manager(_button: Gtk.Button) -> None:
-        app.app.activate_action("manage-proxies", None)
+    def _on_proxy_manager(self, _button: Gtk.Button) -> None:
+        open_window("ManageProxies", transient_for=self)
 
     def update_proxy_list(self) -> None:
         proxies: dict[str, str] = {
@@ -1055,14 +1078,12 @@ class WizardAdvancedPage(AssistantPage):
         self.update_page_complete()
 
     def get_visible_buttons(self) -> list[str]:
-        window = get_app_window("AccountWizard")
-        assert window is not None
-        return ["back", window.get_current_method()]
+        return ["back", self.get_default_button()]
 
     def get_default_button(self) -> str:
-        window = get_app_window("AccountWizard")
-        assert window is not None
-        return window.get_current_method()
+        wizard = self.get_ancestor(AccountWizard)
+        assert isinstance(wizard, AccountWizard)
+        return wizard.get_current_method()
 
 
 @Gtk.Template(string=get_ui_string("wizard/security_page.ui"))
@@ -1101,6 +1122,7 @@ class WizardSecurityPage(AssistantPage):
             label = Gtk.Label(
                 label=error_text,
                 wrap=True,
+                wrap_mode=Pango.WrapMode.WORD_CHAR,
                 xalign=0,
                 selectable=True,
             )
@@ -1125,9 +1147,9 @@ class WizardSecurityPage(AssistantPage):
         return self._trust_cert_checkbutton.get_active()
 
     def get_visible_buttons(self) -> list[str]:
-        window = get_app_window("AccountWizard")
-        assert window is not None
-        return ["back", window.get_current_method()]
+        wizard = self.get_ancestor(AccountWizard)
+        assert isinstance(wizard, AccountWizard)
+        return ["back", wizard.get_current_method()]
 
     def get_default_button(self) -> str:
         return "back"
@@ -1139,7 +1161,7 @@ class WizardFormPage(AssistantPage):
         self.set_valign(Gtk.Align.FILL)
         self.complete: bool = False
         self.title: str = _("Create Account")
-        self._current_form: DataFormWidget | None = None
+        self._current_form: DataFormPage | None = None
 
         heading = Gtk.Label(
             label=_("Create Account"),
@@ -1155,7 +1177,7 @@ class WizardFormPage(AssistantPage):
     def has_form(self) -> bool:
         return self._current_form is not None
 
-    def _on_is_valid(self, _widget: DataFormWidget, is_valid: bool) -> None:
+    def _on_is_valid(self, _widget: DataFormPage, is_valid: bool) -> None:
         try:
             self.get_credentials()
         except Exception:
@@ -1164,18 +1186,19 @@ class WizardFormPage(AssistantPage):
         self.complete = is_valid
         self.update_page_complete()
 
-    def add_form(self, form: Any) -> None:
+    def add_form(self, form: SimpleDataForm) -> None:
         self.remove_form()
 
-        options = {"hide-fallback-fields": True, "entry-activates-default": True}
-        self._current_form = DataFormWidget(form, options)
+        self._current_form = DataFormPage(
+            form, hide_fallback_fields=True, entry_activates_default=True
+        )
         self._connect(self._current_form, "is-valid", self._on_is_valid)
         self._current_form.validate()
         self.append(self._current_form)
 
     def get_credentials(self) -> tuple[str, str]:
         assert self._current_form is not None
-        form = cast(SimpleDataForm, self._current_form.get_form())
+        form = self._current_form.get_form()
         username = cast(str, form["username"].value)
         password = cast(str, form["password"].value)
         return username, password
@@ -1188,8 +1211,14 @@ class WizardFormPage(AssistantPage):
         if self._current_form is None:
             return
 
+        self._disconnect_object(self._current_form)
+        self._current_form.run_destroy()
         self.remove(self._current_form)
         self._current_form = None
+
+    def run_destroy(self) -> None:
+        AssistantPage.run_destroy(self)
+        self.remove_form()
 
     def focus(self) -> None:
         assert self._current_form is not None
@@ -1315,6 +1344,7 @@ class WizardSuccessPage(AssistantSuccessPage):
 class WizardErrorPage(AssistantErrorPage):
     def __init__(self) -> None:
         AssistantErrorPage.__init__(self)
+        self._label.set_wrap_mode(Pango.WrapMode.WORD_CHAR)
         self.set_heading(_("An error occurred during account creation"))
 
     def get_visible_buttons(self) -> list[str]:

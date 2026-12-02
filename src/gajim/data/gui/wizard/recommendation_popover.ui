@@ -2,7 +2,6 @@
 <interface>
   <requires lib="gtk" version="4.0"/>
   <template class="WizardServerRecommendationPopover" parent="GtkPopover">
-    <property name="width-request">350</property>
     <property name="child">
       <object class="GtkBox">
         <property name="orientation">vertical</property>
@@ -10,6 +9,8 @@
         <child>
           <object class="GtkLabel">
             <property name="label" translatable="yes">Which provider should I choose?</property>
+            <property name="wrap">1</property>
+            <property name="max-width-chars">36</property>
             <style>
               <class name="bold"/>
             </style>

@@ -5,12 +5,17 @@
 from __future__ import annotations
 
 from typing import Any
+from typing import Protocol
 from typing import TypeVar
 
 from gi.repository import Gio
 from gi.repository import GObject
 
 _T = TypeVar("_T")
+
+
+class Destroyable(Protocol):
+    def run_destroy(self) -> None: ...
 
 
 class SignalManager:

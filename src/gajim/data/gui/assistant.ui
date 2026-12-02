@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <interface>
   <requires lib="gtk" version="4.0"/>
+  <requires lib="Adw" version="1.0"/>
   <object class="GtkBox" id="main_box">
     <property name="spacing">6</property>
     <property name="orientation">vertical</property>
@@ -21,9 +22,10 @@
       </object>
     </child>
     <child>
-      <object class="GtkBox" id="action_area">
-        <property name="spacing">12</property>
-        <property name="halign">end</property>
+      <object class="AdwWrapBox" id="action_area">
+        <property name="child-spacing">12</property>
+        <property name="line-spacing">6</property>
+        <property name="align">1</property>
         <child>
           <placeholder/>
         </child>
