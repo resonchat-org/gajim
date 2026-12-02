@@ -20,6 +20,7 @@ from gi.repository import GObject
 
 from gajim.common import app
 from gajim.common import configpaths
+from gajim.common.gstreamer import GstChecks
 from gajim.common.i18n import _
 
 try:
@@ -62,10 +63,6 @@ class VoiceMessageRecorder(GObject.GObject):
         self._recent_db: deque[float] = deque(maxlen=500)
         self._rec_time = {"start": 0, "total": 0}
 
-        app.settings.connect_signal(
-            "audio_input_device", self._on_audio_input_device_changed
-        )
-
         # Voice message storage location
         self._filetype = "m4a"
         timestamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
@@ -73,41 +70,24 @@ class VoiceMessageRecorder(GObject.GObject):
         self._file_path = configpaths.get_temp_dir() / self._file_name
 
         self._init_pipeline()
+        app.settings.connect_signal(
+            "audio_input_device", self._on_audio_input_device_changed
+        )
 
     def _init_pipeline(self) -> None:
         log.debug("Setting up pipeline")
 
         self._pipeline = Gst.Pipeline.new("pipeline")
-        self._queue = Gst.ElementFactory.make("queue")
-        audioconvert = Gst.ElementFactory.make("audioconvert")
-        audioresample = Gst.ElementFactory.make("audioresample")
-        audiolevel = Gst.ElementFactory.make("level")
-        capsfilt = Gst.ElementFactory.make("capsfilter")
-        wavenc = Gst.ElementFactory.make("wavenc")
-        self._filesink = Gst.ElementFactory.make("filesink")
+        if self._pipeline is None:
+            raise RuntimeError("Could not create voice message recording pipeline")
 
-        pipeline_elements = [
-            self._pipeline,
-            self._queue,
-            audioconvert,
-            audioresample,
-            audiolevel,
-            capsfilt,
-            wavenc,
-            self._filesink,
-        ]
-
-        if any(element is None for element in pipeline_elements):
-            raise Exception("Error while setting up pipeline")
-
-        assert self._pipeline is not None
-        assert self._queue is not None
-        assert audioconvert is not None
-        assert audioresample is not None
-        assert audiolevel is not None
-        assert capsfilt is not None
-        assert wavenc is not None
-        assert self._filesink is not None
+        self._queue = GstChecks.make_required_element("queue")
+        audioconvert = GstChecks.make_required_element("audioconvert")
+        audioresample = GstChecks.make_required_element("audioresample")
+        audiolevel = GstChecks.make_required_element("level")
+        capsfilt = GstChecks.make_required_element("capsfilter")
+        wavenc = GstChecks.make_required_element("wavenc")
+        self._filesink = GstChecks.make_required_element("filesink")
 
         audiolevel.set_property("message", True)
         audiolevel.set_property("interval", 10 * 1_000_000)  # 10 ms in nanoseconds

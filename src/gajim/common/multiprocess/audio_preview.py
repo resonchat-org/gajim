@@ -11,6 +11,8 @@ from pathlib import Path
 
 import gi
 
+from gajim.common.gstreamer import GstChecks
+
 try:
     gi.require_version("Gst", "1.0")
     from gi.repository import Gst
@@ -36,29 +38,12 @@ def waveform_sample_limit_reached(sample_count: int) -> bool:
 def extract_audio_properties(
     input_path: Path,
 ) -> tuple[list[tuple[float, float]], int]:
-    playbin = Gst.ElementFactory.make("playbin")
+    checks = GstChecks()
+    playbin = checks.make_required_element("playbin")
     audio_sink = Gst.Bin.new("audiosink")
-    audioconvert = Gst.ElementFactory.make("audioconvert")
-    level = Gst.ElementFactory.make("level")
-    fakesink = Gst.ElementFactory.make("fakesink")
-
-    pipeline_elements = [
-        playbin,
-        audio_sink,
-        audioconvert,
-        level,
-        fakesink,
-    ]
-
-    if any(element is None for element in pipeline_elements):
-        raise Exception(
-            f"\n{__name__}: Could not set up pipeline for audio preview analyzer"
-        )
-
-    assert playbin is not None
-    assert audioconvert is not None
-    assert level is not None
-    assert fakesink is not None
+    audioconvert = checks.make_required_element("audioconvert")
+    level = checks.make_required_element("level")
+    fakesink = checks.make_required_element("fakesink")
 
     audio_sink.add(audioconvert)
     audio_sink.add(level)
@@ -80,14 +65,8 @@ def extract_audio_properties(
     playbin.set_property("audio-sink", audio_sink)
     playbin.set_property("uri", input_path.as_uri())
 
-    state_return = playbin.set_state(Gst.State.PLAYING)
-    if state_return == Gst.StateChangeReturn.FAILURE:
-        playbin.set_state(Gst.State.NULL)
-        raise Exception(f"\n{__name__}: Failed to set GST playbin to PLAYING")
-
     bus = playbin.get_bus()
     if not bus:
-        playbin.set_state(Gst.State.NULL)
         raise Exception(f"\n{__name__}: Could not get GST bus")
 
     samples: list[tuple[float, float]] = []
@@ -95,12 +74,18 @@ def extract_audio_properties(
     deadline = time.monotonic() + AUDIO_ANALYSIS_TIMEOUT_SECONDS
 
     try:
+        failed_to_start = (
+            playbin.set_state(Gst.State.PLAYING) == Gst.StateChangeReturn.FAILURE
+        )
+        poll_interval = (
+            0 if failed_to_start else AUDIO_BUS_POLL_INTERVAL_MS * Gst.MSECOND
+        )
         while True:
             if audio_analysis_timed_out(deadline, time.monotonic()):
                 raise TimeoutError("Audio preview analysis timed out")
 
             msg = bus.timed_pop_filtered(
-                AUDIO_BUS_POLL_INTERVAL_MS * Gst.MSECOND,
+                poll_interval,
                 Gst.MessageType.EOS
                 | Gst.MessageType.ERROR
                 | Gst.MessageType.DURATION_CHANGED
@@ -108,9 +93,17 @@ def extract_audio_properties(
             )
 
             if msg is None:
+                if failed_to_start:
+                    missing = checks.get_missing_plugin_error()
+                    if missing is not None:
+                        raise missing
+                    raise RuntimeError("Could not start audio preview pipeline")
                 continue
 
             if msg.type == Gst.MessageType.ERROR:
+                missing = checks.get_missing_plugin_error(msg)
+                if missing is not None:
+                    raise missing
                 err, debug = msg.parse_error()
                 raise Exception(f"\n{__name__}: Error: {err}, debug: {debug}")
 
@@ -122,6 +115,8 @@ def extract_audio_properties(
                 _success, duration = playbin.query_duration(Gst.Format.TIME)
 
             if msg.type == Gst.MessageType.ELEMENT:
+                if checks.record_missing_plugin(msg):
+                    continue
                 structure = msg.get_structure()
                 if (
                     structure
@@ -148,6 +143,9 @@ def extract_audio_properties(
         playbin.set_state(Gst.State.NULL)
 
     if not samples:
+        missing = checks.get_missing_plugin_error()
+        if missing is not None:
+            raise missing
         raise ValueError("File does not contain a decodable audio stream")
 
     return samples, duration

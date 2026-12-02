@@ -16,6 +16,7 @@ from gi.repository import Gtk
 from gajim.common import app
 from gajim.common import events
 from gajim.common import ged
+from gajim.common.gstreamer import MissingGstPluginError
 from gajim.common.i18n import _
 from gajim.common.util.text import format_duration
 
@@ -55,6 +56,11 @@ class VoiceMessageRecorderButton(Gtk.MenuButton, SignalManager):
 
         try:
             self._voice_message_recorder = VoiceMessageRecorder(self._on_error_occurred)
+        except MissingGstPluginError as error:
+            log.warning(
+                "Voice message recording unavailable. Missing GStreamer plugin: %s",
+                error,
+            )
         except Exception:
             log.exception("Error while initializing VoiceMessageRecorder")
 
@@ -131,7 +137,8 @@ class VoiceMessageRecorderButton(Gtk.MenuButton, SignalManager):
 
     def run_destroy(self) -> None:
         self._disconnect_all()
-        self._audio_player_widget.run_destroy()
+        if hasattr(self, "_audio_player_widget"):
+            self._audio_player_widget.run_destroy()
         app.settings.disconnect_signals(self)
         app.check_finalize(self)
 

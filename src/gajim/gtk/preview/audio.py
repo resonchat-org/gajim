@@ -16,6 +16,7 @@ from gi.repository import Gtk
 
 from gajim.common import app
 from gajim.common.enum import AudioPlayerState
+from gajim.common.gstreamer import MissingGstPluginError
 from gajim.common.i18n import _
 from gajim.common.multiprocess.audio_preview import extract_audio_properties
 from gajim.common.util.text import format_duration
@@ -170,6 +171,13 @@ class AudioPreviewWidget(Gtk.Box, SignalManager):
     ) -> bool:
         try:
             samples, duration = future.result()
+        except MissingGstPluginError as error:
+            log.warning(
+                "Could not preview %s. Missing GStreamer plugin: %s",
+                self._orig_path,
+                error,
+            )
+            self.emit("display-error")
         except Exception as error:
             log.exception(
                 "Creating audio preview failed for: %s %s", self._orig_path, error
@@ -225,6 +233,14 @@ class AudioPreviewWidget(Gtk.Box, SignalManager):
 
         self._update_ui_from_state()
 
+    def _on_audio_playback_error(
+        self, player: AudioPlayer, preview_id: int, description: str
+    ) -> None:
+        if preview_id == self.id:
+            self._disconnect_object(player)
+            self._play_icon.set_from_icon_name("lucide-play-symbolic")
+            self._play_pause_button.set_tooltip_text(_("Play"))
+
     def _update_ui_from_state(self):
         self._visualizer.update()
         self._progress_label.set_text(
@@ -245,6 +261,11 @@ class AudioPreviewWidget(Gtk.Box, SignalManager):
                 self._audio_player,
                 "audio-playback-changed",
                 self._on_audio_playback_changed,
+            )
+            self._connect(
+                self._audio_player,
+                "audio-playback-error",
+                self._on_audio_playback_error,
             )
             self._audio_player.play_audio_file(self._orig_path, self._id)
         else:

@@ -19,6 +19,7 @@ from gi.repository import GObject
 from gi.repository import Gtk
 
 from gajim.common import app
+from gajim.common.gstreamer import MissingGstPluginError
 from gajim.common.multiprocess.video_thumbnail import (
     extract_video_thumbnail_and_properties,
 )
@@ -308,6 +309,13 @@ class ImagePreviewWidget(Gtk.Box, SignalManager):
     ) -> bool:
         try:
             thumbnail_bytes, _metadata = future.result()
+        except MissingGstPluginError as error:
+            log.warning(
+                "Could not create thumbnail for %s. Missing GStreamer plugin: %s",
+                self._orig_path,
+                error,
+            )
+            self.emit("display-error")
         except Exception as error:
             log.exception(
                 "Creating thumbnail failed for: %s %s", self._orig_path, error
