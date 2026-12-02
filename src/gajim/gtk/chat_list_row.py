@@ -353,6 +353,27 @@ class ChatListRow(Gtk.ListBoxRow, SignalManager):
         self._update_unread()
         self._update_unread_counter()
 
+    def update_unread_count(self, count: int) -> None:
+        """Unlike set_unread_count(), also store it and clear the mention."""
+        if count <= 0:
+            self.reset_unread()
+            return
+
+        self._needs_muc_highlight = False
+        self._ui.mention_indicator.set_visible(False)
+        self._unread_count = count
+        if self.message_id is not None:
+            app.storage.cache.set_unread_count(
+                self.account,
+                self.jid,
+                count,
+                self.message_id,
+                self.timestamp,
+            )
+
+        self._update_unread()
+        self._update_unread_counter()
+
     def reset_unread(self) -> None:
         self._needs_muc_highlight = False
         self._ui.mention_indicator.set_visible(False)

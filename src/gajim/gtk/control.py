@@ -81,6 +81,10 @@ class ChatControl(EventHelper):
         )
         self._scrolled_view.connect("notify::at-bottom", self._on_at_bottom_changed)
         self._scrolled_view.connect("request-history", self._request_history)
+        self._scrolled_view.connect("read-up-to", self._on_read_up_to)
+        self._scrolled_view.connect(
+            "new-messages-available", self._on_new_messages_available
+        )
         self._ui.conv_view_overlay.set_child(self._scrolled_view)
 
         self._groupchat_state = GroupchatState()
@@ -186,9 +190,8 @@ class ChatControl(EventHelper):
     def clear(self) -> None:
         log.info("Clear")
 
-        if self._contact is not None:
-            self._contact.disconnect_all_from_obj(self)
-
+        self._leave_contact()
+        self._reset_position_jumps()
         self._contact = None
         self._client = None
         self._scrolled_view.clear()
@@ -258,8 +261,8 @@ class ChatControl(EventHelper):
         self, contact: BareContact | GroupchatContact | GroupchatParticipant
     ) -> None:
         log.info("Switch to %s (%s)", contact.jid, contact.account)
-        if self._contact is not None:
-            self._contact.disconnect_all_from_obj(self)
+        self._leave_contact()
+        self._reset_position_jumps()
 
         self._contact = contact
 
@@ -268,7 +271,7 @@ class ChatControl(EventHelper):
         self._jump_to_end_button.switch_contact(contact)
         self._message_row_actions.switch_contact(contact)
         self._scrolled_view.switch_contact(contact)
-        if not self._set_prepare_for_scroll:
+        if not self._set_prepare_for_scroll and not self._restore_scroll_position():
             self._request_history(None, "before")
         self._groupchat_state.switch_contact(contact)
         self._roster.switch_contact(contact)
@@ -345,6 +348,7 @@ class ChatControl(EventHelper):
                 ("message-retracted", ged.GUI2, self._on_message_retracted),
                 ("receipt-received", ged.GUI2, self._on_receipt_received),
                 ("displayed-received", ged.GUI2, self._on_displayed_received),
+                ("read-state-sync", ged.GUI2, self._on_read_state_sync),
                 ("reaction-updated", ged.GUI2, self._on_reaction_updated),
                 ("message-error", ged.GUI2, self._on_message_error),
                 ("call-stopped", ged.GUI2, self._on_call_stopped),
@@ -441,6 +445,67 @@ class ChatControl(EventHelper):
             return
 
         self._scrolled_view.update_displayed_markers(event)
+
+    def _on_read_state_sync(self, event: events.ReadStateSync) -> None:
+        if not self._is_event_processable(event):
+            return
+
+        self._scrolled_view.update_read_marker(event.marker_id)
+
+    def _on_read_up_to(
+        self,
+        _view: ConversationView,
+        stanza_id: str,
+        message_id: str,
+    ) -> None:
+        if self._contact is None or self._client is None:
+            return
+
+        self._client.get_module("MDS").publish_displayed(
+            self._contact,
+            stanza_id,
+            message_id or None,
+        )
+
+    def _leave_contact(self) -> None:
+        if self._contact is None:
+            return
+        self._scrolled_view.flush_read_tracking()
+        self._contact.disconnect_all_from_obj(self)
+
+    def _restore_scroll_position(self) -> bool:
+        """Open the chat at the last read message if unread messages follow."""
+        assert self._contact is not None
+        account = self._contact.account
+        jid = self._contact.jid
+
+        state = app.storage.archive.get_contact(account, jid)
+        if state is None or state.last_read_id is None:
+            return False
+
+        marker_state = app.storage.archive.get_marker_message_and_unread_count(
+            account, jid, state.last_read_id
+        )
+        if marker_state is None or not marker_state[1]:
+            return False
+
+        message = marker_state[0]
+        self._scrolled_view.restore_position(
+            account, jid, message.timestamp, message.pk
+        )
+        self._scrolled_view.set_new_messages_target(message.timestamp, message.pk)
+        return True
+
+    def _reset_position_jumps(self) -> None:
+        self._jump_to_end_button.reset()
+
+    def _on_new_messages_available(
+        self, _view: ConversationView, available: bool
+    ) -> None:
+        if available:
+            self._jump_to_end_button.show_new_messages()
+        else:
+            self._jump_to_end_button.show_end()
 
     def _on_reaction_updated(self, event: events.ReactionUpdated) -> None:
         if not self._is_event_processable(event):
@@ -582,6 +647,10 @@ class ChatControl(EventHelper):
         self.scroll_to_message(pk, dt.datetime.fromtimestamp(timestamp, dt.UTC))
 
     def _on_jump_to_end(self, _button: Gtk.Button) -> None:
+        if self._contact is not None and self._scrolled_view.jump_to_new_messages(
+            self._contact.account, self._contact.jid
+        ):
+            return
         self.reset_view()
 
     def _allow_add_message(self) -> bool:
@@ -602,7 +671,7 @@ class ChatControl(EventHelper):
 
     def _add_message(self, message: Message) -> None:
         if self._allow_add_message():
-            self._scrolled_view.add_message(message)
+            self._scrolled_view.add_message(message, live=True)
 
             if not self.view_is_at_bottom():
                 if message.direction == ChatDirection.OUTGOING:
