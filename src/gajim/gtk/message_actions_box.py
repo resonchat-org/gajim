@@ -176,7 +176,10 @@ class MessageActionsBox(Gtk.Grid, EventHelper, SignalManager):
         # participants list being shown. Set up last, the breakpoint moves the
         # buttons around as soon as it applies.
         self._ui.box.remove(self._ui.action_box)
-        breakpoint_bin = Adw.BreakpointBin(child=self._ui.action_box)
+        # Let the card shadow extend beyond the breakpoint bin's edges.
+        breakpoint_bin = Adw.BreakpointBin(
+            child=self._ui.action_box, overflow=Gtk.Overflow.VISIBLE
+        )
         # AdwBreakpointBin ignores the size of its child, it needs to be told
         # how far it may shrink. This is what the folded row needs.
         breakpoint_bin.set_size_request(320, 24)

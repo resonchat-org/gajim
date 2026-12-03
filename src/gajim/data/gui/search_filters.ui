@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+  <requires lib="gtk" version="4.0"/>
+  <template class="SearchFilters" parent="GtkExpander">
+    <property name="width-request">260</property>
+    <property name="margin-top">6</property>
+    <property name="label" translatable="yes">Search Filters</property>
+    <child>
+      <object class="GtkBox">
+        <property name="orientation">vertical</property>
+        <property name="spacing">6</property>
+        <property name="margin-top">6</property>
+        <child>
+          <object class="AdwWrapBox">
+            <property name="margin-top">2</property>
+            <property name="child-spacing">16</property>
+            <property name="line-spacing">12</property>
+            <child>
+              <object class="GtkBox">
+                <property name="spacing">6</property>
+                <child>
+                  <object class="GtkLabel" id="_when_heading">
+                    <property name="xalign">1</property>
+                    <property name="valign">start</property>
+                    <property name="label" translatable="yes">When:</property>
+                  </object>
+                </child>
+                <child>
+                  <object class="SearchFilterPill" id="_date_pill">
+                    <property name="text" translatable="yes">Date</property>
+                  </object>
+                </child>
+                <child>
+                  <object class="SearchFilterPill" id="_after_pill">
+                    <property name="text" translatable="yes">After</property>
+                  </object>
+                </child>
+                <child>
+                  <object class="SearchFilterPill" id="_before_pill">
+                    <property name="text" translatable="yes">Before</property>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
+              <object class="GtkBox">
+                <property name="spacing">6</property>
+                <child>
+                  <object class="GtkLabel" id="_from_heading">
+                    <property name="xalign">0</property>
+                    <property name="valign">start</property>
+                    <property name="label" translatable="yes">From:</property>
+                  </object>
+                </child>
+                <child>
+                  <object class="SearchFilterPill" id="_user_pill">
+                    <property name="text" translatable="yes">User</property>
+                    <property name="show-checkmark">0</property>
+                  </object>
+                </child>
+                <child>
+                  <object class="SearchFilterPill" id="_received_pill">
+                    <property name="text" translatable="yes">Received</property>
+                  </object>
+                </child>
+                <child>
+                  <object class="SearchFilterPill" id="_sent_pill">
+                    <property name="text" translatable="yes">Sent</property>
+                  </object>
+                </child>
+              </object>
+            </child>
+          </object>
+        </child>
+        <child>
+          <object class="GtkBox" id="_active_filter_rows">
+            <property name="visible">false</property>
+            <property name="orientation">vertical</property>
+            <property name="spacing">6</property>
+            <style>
+              <class name="active-search-filters"/>
+            </style>
+            <child>
+              <object class="SearchDateFilterRow" id="_date_row">
+                <property name="heading" translatable="yes">Date:</property>
+              </object>
+            </child>
+            <child>
+              <object class="SearchDateFilterRow" id="_after_row">
+                <property name="heading" translatable="yes">After:</property>
+              </object>
+            </child>
+            <child>
+              <object class="SearchDateFilterRow" id="_before_row">
+                <property name="heading" translatable="yes">Before:</property>
+              </object>
+            </child>
+            <child>
+              <object class="GtkScrolledWindow" id="_selected_users_scrolled">
+                <property name="visible">false</property>
+                <property name="hscrollbar-policy">never</property>
+                <property name="propagate-natural-height">true</property>
+                <property name="max-content-height">160</property>
+              </object>
+            </child>
+          </object>
+        </child>
+      </object>
+    </child>
+  </template>
+</interface>

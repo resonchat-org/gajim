@@ -10,9 +10,6 @@ from gi.repository import Adw
 from gi.repository import Gtk
 from gi.repository import GtkSource
 
-from gajim.common.storage.archive.const import ChatDirection
-from gajim.gtk.dropdown import GajimDropDown
-
 class GajimBuilder:
     def __init__(
         self,
@@ -138,6 +135,7 @@ class CallWindowBuilder(Builder):
 class ChatControlBuilder(Builder):
     control_box: Gtk.Box
     conv_view_paned: Gtk.Paned
+    conversation_box: Gtk.Box
     conv_view_overlay: Gtk.Overlay
 
 class ChatListRowBuilder(Builder):
@@ -552,46 +550,6 @@ class RosterItemExchangeBuilder(Builder):
     cancel_button: Gtk.Button
     accept_button: Gtk.Button
 
-class SearchViewBuilder(Builder):
-    calendar_popover: Gtk.Popover
-    calendar: Gtk.Calendar
-    first_day_button: Gtk.Button
-    previous_day_button: Gtk.Button
-    next_day_button: Gtk.Button
-    last_day_button: Gtk.Button
-    search_box: Gtk.Box
-    search_entry: Gtk.SearchEntry
-    search_button: Gtk.Button
-    calendar_button: Gtk.MenuButton
-    close_button: Gtk.Button
-    search_checkbutton: Gtk.CheckButton
-    search_filters_box: Gtk.Box
-    results_scrolled: Gtk.ScrolledWindow
-    results_listbox: Gtk.ListBox
-    status_page: Adw.StatusPage
-    filter_date_before_popover: Gtk.Popover
-    filter_date_before_calendar: Gtk.Calendar
-    filter_date_before_reset_button: Gtk.Button
-    filter_date_after_popover: Gtk.Popover
-    filter_date_after_calendar: Gtk.Calendar
-    filter_date_after_reset_button: Gtk.Button
-    search_filters_grid: Gtk.Grid
-    filter_from_desc_label: Gtk.Label
-    filter_from_dropdown: GajimDropDown[ChatDirection | None]
-    filter_from_entry: Gtk.Entry
-    search_all_from_checkbutton: Gtk.CheckButton
-    filter_before_button: Gtk.MenuButton
-    filter_after_button: Gtk.MenuButton
-    filter_before_label: Gtk.Label
-    filter_after_label: Gtk.Label
-    header_box: Gtk.Box
-    header_name_label: Gtk.Label
-    header_date_label: Gtk.Label
-    result_row_grid: Gtk.Grid
-    row_avatar: Gtk.Image
-    row_time_label: Gtk.Label
-    row_name_label: Gtk.Label
-
 class ServiceDiscoveryWindowBuilder(Builder):
     service_discovery: Gtk.Box
     banner_agent_icon: Gtk.Image
@@ -918,12 +876,6 @@ def get_builder(
     instance: Any = None,
     widgets: list[str] = ...,
 ) -> RosterItemExchangeBuilder: ...  # noqa
-@overload
-def get_builder(
-    file_name: Literal["search_view.ui"],
-    instance: Any = None,
-    widgets: list[str] = ...,
-) -> SearchViewBuilder: ...  # noqa
 @overload
 def get_builder(
     file_name: Literal["service_discovery_window.ui"],

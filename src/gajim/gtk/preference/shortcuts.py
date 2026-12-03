@@ -8,7 +8,6 @@ from typing import cast
 
 from gi.repository import Adw
 from gi.repository import Gdk
-from gi.repository import GObject
 from gi.repository import Gtk
 
 from gajim.common import app
@@ -29,6 +28,7 @@ SHORTCUT_CATEGORIES = {
     "general": _("General"),
     "chats": _("Chats"),
     "messages": _("Messages"),
+    "search": _("Search"),
 }
 
 
@@ -102,29 +102,18 @@ class ShortcutRow(Adw.ActionRow, SignalManager):
         self._shortcut = shortcut
         self.set_activatable(True)
         self.set_title(shortcut.label)
-        self._update_fields()
+        self._accelerator_label.set_disabled_text(_("Disabled"))
+        shortcut.bind_shortcut_label(self._accelerator_label)
+        self._update_custom_badge()
 
-        self._connect(self._shortcut, "notify::trigger", self._on_trigger_changed)
+        self._connect(shortcut, "notify::trigger", self._update_custom_badge)
 
     def do_unroot(self) -> None:
         self._disconnect_all()
         Adw.ActionRow.do_unroot(self)
 
-    def _update_fields(self):
+    def _update_custom_badge(self, *_args: object) -> None:
         self._accelerator_badge.set_visible(self._shortcut.has_custom_accel())
-        accelerators = self._shortcut.get_accelerators()
-        if len(accelerators):
-            self._accelerator_label.set_accelerator(
-                " ".join(self._shortcut.get_accelerators())
-            )
-        else:
-            self._accelerator_label.set_accelerator("")
-            self._accelerator_label.set_disabled_text(_("Disabled"))
-
-    def _on_trigger_changed(
-        self, shortcut: GajimShortcut, _pspec: GObject.ParamSpec
-    ) -> None:
-        self._update_fields()
 
     @property
     def shortcut(self) -> GajimShortcut:

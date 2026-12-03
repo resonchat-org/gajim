@@ -9,8 +9,11 @@ from typing import TypedDict
 
 import logging
 import sys
+from collections.abc import Callable
 from collections.abc import Iterator
 
+from gi.repository import Adw
+from gi.repository import Gdk
 from gi.repository import Gio
 from gi.repository import GLib
 from gi.repository import GObject
@@ -25,7 +28,9 @@ from gajim.gtk import structs
 
 log = logging.getLogger("gajim.gtk.shortcut_manager")
 
-GroupsT = Literal["app", "main-win", "input", "input-global"]
+GroupsT = Literal[
+    "app", "main-win", "main-win-bubble", "input", "input-global", "search"
+]
 
 # A list applies to all platforms. A dict maps sys.platform values to
 # lists, with "*" as default for platforms that aren't listed.
@@ -37,8 +42,10 @@ class ShortcutManager:
         self._shortcut_groups = {
             "app": APP_SHORTCUTS,
             "main-win": MAIN_WIN_SHORTCUTS,
+            "main-win-bubble": MAIN_WIN_BUBBLE_SHORTCUTS,
             "input": INPUT_SHORTCUTS,
             "input-global": INPUT_GLOBAL_SHORTCUTS,
+            "search": SEARCH_SHORTCUTS,
         }
 
         self._load_user_shortcuts()
@@ -73,17 +80,18 @@ class ShortcutManager:
 
     def install_shortcuts(
         self, widget: Gtk.Widget, group_name: list[GroupsT] | GroupsT
-    ) -> None:
+    ) -> list[Gtk.ShortcutController]:
         if not isinstance(group_name, list):
             group_name = [group_name]
 
+        controllers = []
         for name in group_name:
             scope = Gtk.ShortcutScope.LOCAL
             if name.endswith("global"):
                 scope = Gtk.ShortcutScope.GLOBAL
 
             propagation_phase = Gtk.PropagationPhase.BUBBLE
-            if name in ("app", "main-win"):
+            if name in ("app", "main-win", "search"):
                 propagation_phase = Gtk.PropagationPhase.CAPTURE
 
             controller = Gtk.ShortcutController(
@@ -93,6 +101,51 @@ class ShortcutManager:
                 propagation_phase=propagation_phase,
             )
             widget.add_controller(controller)
+            controllers.append(controller)
+
+        return controllers
+
+
+class ShortcutPressGuard:
+    def __init__(self, controller: Gtk.ShortcutController) -> None:
+        self._controller = controller
+        self._pressed_keys: set[int] = set()
+        widget = controller.get_widget()
+        assert widget is not None
+
+        keys = Gtk.EventControllerKey(propagation_phase=Gtk.PropagationPhase.CAPTURE)
+        keys.connect("key-released", self._on_key_released)
+        widget.add_controller(keys)
+
+        focus = Gtk.EventControllerFocus()
+        focus.connect("leave", self._on_focus_left)
+        widget.add_controller(focus)
+
+    def once_per_press(
+        self, callback: Callable[[Gio.SimpleAction, GLib.Variant | None], None]
+    ) -> Callable[[Gio.SimpleAction, GLib.Variant | None], None]:
+        def activate(action: Gio.SimpleAction, parameter: GLib.Variant | None) -> None:
+            event = self._controller.get_current_event()
+            if isinstance(event, Gdk.KeyEvent):
+                keycode = event.get_keycode()
+                if keycode in self._pressed_keys:
+                    return
+                self._pressed_keys.add(keycode)
+            callback(action, parameter)
+
+        return activate
+
+    def _on_key_released(
+        self,
+        _controller: Gtk.EventControllerKey,
+        _keyval: int,
+        keycode: int,
+        _state: Gdk.ModifierType,
+    ) -> None:
+        self._pressed_keys.discard(keycode)
+
+    def _on_focus_left(self, _controller: Gtk.EventControllerFocus) -> None:
+        self._pressed_keys.clear()
 
 
 class AcceleratorDict(TypedDict):
@@ -193,6 +246,47 @@ class GajimShortcut(Gtk.Shortcut):
     def get_accelerators(self) -> list[str]:
         name = "custom" if self.has_custom_accel() else "original"
         return self._accelerators[name]["accelerators"] or []
+
+    def bind_tooltip(self, widget: Gtk.Widget, title: str | None = None) -> None:
+        tooltip_title = self.label if title is None else title
+        widget.set_tooltip_text(tooltip_title)
+        shortcut_label = Adw.ShortcutLabel(
+            valign=Gtk.Align.CENTER, css_classes=["shortcut-label-small"]
+        )
+        self.bind_shortcut_label(shortcut_label, hide_when_disabled=True)
+        content = Gtk.Box(spacing=8)
+        content.append(Gtk.Label(label=tooltip_title, wrap=True, xalign=0))
+        content.append(shortcut_label)
+
+        def query_tooltip(
+            _widget: Gtk.Widget, _x: int, _y: int, _keyboard: bool, tooltip: Gtk.Tooltip
+        ) -> bool:
+            if not shortcut_label.get_visible():
+                return False
+
+            tooltip.set_custom(content)
+            return True
+
+        widget.connect("query-tooltip", query_tooltip)
+
+    def bind_shortcut_label(
+        self, label: Adw.ShortcutLabel, *, hide_when_disabled: bool = False
+    ) -> None:
+        self.bind_property(
+            "trigger",
+            label,
+            "accelerator",
+            GObject.BindingFlags.SYNC_CREATE,
+            transform_to=lambda _binding, _trigger: " ".join(self.get_accelerators()),
+        )
+        if hide_when_disabled:
+            self.bind_property(
+                "trigger",
+                label,
+                "visible",
+                GObject.BindingFlags.SYNC_CREATE,
+                transform_to=lambda _binding, _trigger: bool(self.get_accelerators()),
+            )
 
     def _set_accelerators(
         self, name: Literal["original", "custom"], accelerators: list[str] | None
@@ -378,12 +472,6 @@ MAIN_WIN_SHORTCUTS = GajimShortcutGroup(
             category="chats",
             accelerators={"*": ["<Primary><Shift>W"], "darwin": ["<Meta><Shift>W"]},
             action_name="win.restore-chat",
-        ),
-        GajimShortcut(
-            label=_("Toggle Chat List"),
-            category="chats",
-            accelerators={"*": ["<Primary>R"], "darwin": ["<Meta>R"]},
-            action_name="win.chat-list-visible",
         ),
         GajimShortcut(
             label=_("Switch to Next Chat"),
@@ -572,6 +660,19 @@ MAIN_WIN_SHORTCUTS = GajimShortcutGroup(
 )
 
 
+MAIN_WIN_BUBBLE_SHORTCUTS = GajimShortcutGroup(
+    "main-win-bubble",
+    [
+        GajimShortcut(
+            label=_("Toggle Chat List"),
+            category="chats",
+            accelerators={"*": ["<Primary>R"], "darwin": ["<Meta>R"]},
+            action_name="win.chat-list-visible",
+        ),
+    ],
+)
+
+
 INPUT_SHORTCUTS = GajimShortcutGroup(
     "input",
     [
@@ -673,6 +774,25 @@ INPUT_GLOBAL_SHORTCUTS = GajimShortcutGroup(
             category="messages",
             accelerators=None,
             action_name="win.input-focus",
+        ),
+    ],
+)
+
+
+SEARCH_SHORTCUTS = GajimShortcutGroup(
+    "search",
+    [
+        GajimShortcut(
+            label=_("Toggle Search Result Highlighting"),
+            category="search",
+            accelerators=["<Control>M"],
+            action_name="search.toggle-highlight",
+        ),
+        GajimShortcut(
+            label=_("Reset Search"),
+            category="search",
+            accelerators=["<Control>R"],
+            action_name="search.reset",
         ),
     ],
 )

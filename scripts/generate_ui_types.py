@@ -39,9 +39,6 @@ from gi.repository import Adw
 from gi.repository import Gtk
 from gi.repository import GtkSource
 
-from gajim.common.storage.archive.const import ChatDirection
-from gajim.gtk.dropdown import GajimDropDown
-
 class GajimBuilder:
     def __init__(
         self,
@@ -73,9 +70,6 @@ def get_builder(
     instance: Any = None,
     widgets: list[str] = ...,
 ) -> Builder: ..."""  # noqa: E501
-
-
-REPLACE = {"filter_from_dropdown": "GajimDropDown[ChatDirection | None]"}
 
 
 class InvalidFile(Exception):
@@ -113,7 +107,7 @@ def parse(path: Path, file: TextIOWrapper) -> str:
             klass = f"Gtk.{klass.removeprefix('Gtk')}"
 
         attr_name = id_.replace("-", "_")
-        lines.append(ATTR % (attr_name, REPLACE.get(attr_name, klass)))
+        lines.append(ATTR % (attr_name, klass))
 
     klass_name = make_class_name(path)
     file.write(CLASS_DEF % klass_name)

@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+  <requires lib="gtk" version="4.0"/>
+  <template class="SearchUserPicker" parent="GtkBox">
+    <property name="orientation">vertical</property>
+    <property name="spacing">6</property>
+    <style>
+      <class name="p-12"/>
+    </style>
+    <child>
+      <object class="GtkSearchEntry" id="entry">
+        <property name="placeholder-text" translatable="yes">Search nicknames and JIDs…</property>
+      </object>
+    </child>
+    <child>
+      <object class="GtkStack" id="results">
+        <property name="vexpand">1</property>
+        <child>
+          <object class="GtkStackPage">
+            <property name="name">users</property>
+            <property name="child">
+              <object class="GtkScrolledWindow" id="scrolled">
+                <property name="hscrollbar-policy">never</property>
+              </object>
+            </property>
+          </object>
+        </child>
+        <child>
+          <object class="GtkStackPage">
+            <property name="name">empty</property>
+            <property name="child">
+              <object class="GtkLabel">
+                <property name="label" translatable="yes">No Users Found</property>
+              </object>
+            </property>
+          </object>
+        </child>
+      </object>
+    </child>
+    <child>
+      <object class="GtkBox">
+        <property name="spacing">6</property>
+        <property name="halign">end</property>
+        <child>
+          <object class="GtkButton" id="cancel">
+            <property name="use-underline">1</property>
+            <property name="label" translatable="yes">_Cancel</property>
+          </object>
+        </child>
+        <child>
+          <object class="GtkButton" id="accept">
+            <property name="use-underline">1</property>
+            <property name="label" translatable="yes">_OK</property>
+            <style>
+              <class name="suggested-action"/>
+            </style>
+          </object>
+        </child>
+      </object>
+    </child>
+  </template>
+</interface>

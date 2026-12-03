@@ -11,6 +11,7 @@ import uuid
 from gi.repository import Gdk
 from gi.repository import Gio
 from gi.repository import GLib
+from gi.repository import GObject
 from gi.repository import Gtk
 from nbxmpp.errors import StanzaError
 from nbxmpp.namespaces import Namespace
@@ -48,12 +49,15 @@ from gajim.gtk.clipboard import ClipboardError
 from gajim.gtk.clipboard import ClipboardResult
 from gajim.gtk.clipboard import GajimClipboard
 from gajim.gtk.control import ChatControl
+from gajim.gtk.main_window_layout import Context
+from gajim.gtk.main_window_layout import RosterMode
+from gajim.gtk.main_window_layout import Shown
 from gajim.gtk.message_actions_box import MessageActionsBox
 from gajim.gtk.message_input import MessageInputTextView
+from gajim.gtk.search_view import SearchView
 from gajim.gtk.util.classes import SignalManager
 from gajim.gtk.util.misc import allow_send_message
 from gajim.gtk.util.misc import gi_gui_package_version
-from gajim.gtk.util.misc import transform_to_inverted_bool
 from gajim.gtk.util.window import open_window
 
 log = logging.getLogger("gajim.gtk.chatstack")
@@ -61,6 +65,10 @@ log = logging.getLogger("gajim.gtk.chatstack")
 
 class ChatStack(Gtk.Stack, EventHelper, SignalManager):
     __gtype_name__ = "ChatStack"
+
+    __gsignals__ = {
+        "content-changed": (GObject.SignalFlags.RUN_LAST, None, ()),
+    }
 
     def __init__(self):
         Gtk.Stack.__init__(self, hexpand=True, vexpand=True)
@@ -72,6 +80,7 @@ class ChatStack(Gtk.Stack, EventHelper, SignalManager):
 
         self._current_contact: ChatContactT | None = None
         self._last_quoted_id: int | None = None
+        self._content_page = "empty"
 
         self.add_named(ChatPlaceholderBox(), "empty")
 
@@ -87,6 +96,7 @@ class ChatStack(Gtk.Stack, EventHelper, SignalManager):
         self._chat_banner = ChatBanner()
         self._chat_control = ChatControl()
         self._message_action_box = MessageActionsBox()
+        self._chat_control.add_message_actions(self._message_action_box)
 
         app.commands.connect("command-error", self._on_command_signal)
         app.commands.connect("command-not-found", self._on_command_signal)
@@ -99,7 +109,6 @@ class ChatStack(Gtk.Stack, EventHelper, SignalManager):
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         box.append(self._banner_box)
         box.append(self._chat_control.get_widget())
-        box.append(self._message_action_box)
 
         dnd_icon = Gtk.Image.new_from_icon_name("lucide-paperclip-symbolic")
         dnd_icon.set_vexpand(True)
@@ -149,6 +158,11 @@ class ChatStack(Gtk.Stack, EventHelper, SignalManager):
 
         self.add_named(overlay, "controls")
 
+        self._search_view = SearchView()
+        search_page = Gtk.Box()
+        search_page.append(self._search_view)
+        self.add_named(search_page, "search")
+
         self.register_events(
             [
                 ("message-received", 85, self._on_message_received),
@@ -160,10 +174,10 @@ class ChatStack(Gtk.Stack, EventHelper, SignalManager):
             ]
         )
 
-    def do_unroot(self) -> None:
-        Gtk.Stack.do_unroot(self)
+    def run_destroy(self) -> None:
         self._disconnect_all()
         self.unregister_events()
+        self._search_view.run_destroy()
         app.check_finalize(self)
 
     def _on_register_actions(self, _event: events.RegisterActions) -> None:
@@ -192,23 +206,14 @@ class ChatStack(Gtk.Stack, EventHelper, SignalManager):
         for action in actions:
             action = app.window.lookup_action(action)
             assert action is not None
-            action.connect("activate", self._on_action)
-
-        focus_action = app.window.lookup_action("focus-mode")
-        assert focus_action is not None
-        focus_action.bind_property(
-            "state",
-            self._banner_box,
-            "visible",
-            transform_to=transform_to_inverted_bool,
-        )
+            self._connect(action, "activate", self._on_action)
 
     def _get_current_contact(self) -> ChatContactT:
         assert self._current_contact is not None
         return self._current_contact
 
     def process_escape(self) -> bool:
-        if self.get_visible_child_name() == "function":
+        if self._content_page == "function":
             self._chat_function_page.process_escape()
             return True
 
@@ -220,9 +225,28 @@ class ChatStack(Gtk.Stack, EventHelper, SignalManager):
     def get_chat_control(self) -> ChatControl:
         return self._chat_control
 
-    def set_narrow(self, narrow: bool) -> None:
-        self._chat_banner.set_narrow(narrow)
-        self._chat_control.set_narrow(narrow)
+    def get_search_view(self) -> SearchView:
+        return self._search_view
+
+    def get_layout_context(self) -> Context:
+        return Context(
+            has_chat=self._content_page != "empty",
+            groupchat=self._content_page == "controls"
+            and isinstance(self._current_contact, GroupchatContact),
+        )
+
+    def apply_layout(self, shown: Shown) -> None:
+        self.set_visible_child_name("search" if shown.search else self._content_page)
+        self._banner_box.set_visible(shown.chat_banner)
+        self._chat_banner.set_narrow(shown.narrow)
+        self._chat_banner.set_roster_open(shown.roster != RosterMode.HIDDEN)
+        self._chat_control.set_roster_mode(shown.roster)
+
+    def _show_page(self, name: str) -> None:
+        self._content_page = name
+        if self.get_visible_child_name() != "search":
+            self.set_visible_child_name(name)
+        self.emit("content-changed")
 
     def get_message_action_box(self) -> MessageActionsBox:
         return self._message_action_box
@@ -313,7 +337,7 @@ class ChatStack(Gtk.Stack, EventHelper, SignalManager):
                         return
 
         self.set_transition_type(Gtk.StackTransitionType.NONE)
-        self.set_visible_child_name("controls")
+        self._show_page("controls")
 
         app.plugin_manager.extension_point("switch_contact", self._current_contact)
 
@@ -339,10 +363,10 @@ class ChatStack(Gtk.Stack, EventHelper, SignalManager):
     def show_activity_page(self, context_id: str | None = None) -> None:
         if not context_id:
             self._activity_page.show_default_page()
-        self.set_visible_child_name("activity")
+        self._show_page("activity")
 
     def _on_activity_page_shown(self, _activity_page: ActivityPage) -> None:
-        self.set_visible_child_name("activity")
+        self._show_page("activity")
 
     def _on_room_password_required(
         self, _contact: GroupchatContact, _signal_name: str
@@ -620,7 +644,7 @@ class ChatStack(Gtk.Stack, EventHelper, SignalManager):
         pass
 
     def _on_action(self, action: Gio.SimpleAction, param: GLib.Variant | None) -> None:
-        if self.get_visible_child_name() != "controls":
+        if self._content_page != "controls":
             return
 
         action_name = action.get_name()
@@ -887,19 +911,19 @@ class ChatStack(Gtk.Stack, EventHelper, SignalManager):
             self._current_contact, function_mode, data, files
         )
         self.set_transition_type(Gtk.StackTransitionType.SLIDE_UP_DOWN)
-        self.set_visible_child_name("function")
+        self._show_page("function")
 
     def _on_function_finished(
         self, function_page: ChatFunctionPage, close_control: bool
     ) -> None:
         if close_control:
             self._close_control()
-            self.set_visible_child_name("empty")
+            self._show_page("empty")
             self.set_transition_type(Gtk.StackTransitionType.NONE)
             function_page.reset()
             return
 
-        self.set_visible_child_name("controls")
+        self._show_page("controls")
         self.set_transition_type(Gtk.StackTransitionType.NONE)
         function_page.reset()
         app.window.activate_action("win.input-focus")
@@ -1001,7 +1025,7 @@ class ChatStack(Gtk.Stack, EventHelper, SignalManager):
             self._current_contact.disconnect_all_from_obj(self)
 
         self._last_quoted_id = None
-        self.set_visible_child_name("empty")
+        self._show_page("empty")
         self._chat_banner.clear()
         self._message_action_box.clear()
         self._chat_control.clear()

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+  <requires lib="gtk" version="4.0"/>
+  <template class="SearchUserRow" parent="GtkBox">
+    <property name="orientation">vertical</property>
+    <child>
+      <object class="FilterRow" id="_content">
+        <child>
+          <object class="AdwAvatar" id="_avatar">
+            <property name="show-initials">1</property>
+          </object>
+        </child>
+        <child>
+          <object class="GtkLabel" id="_label">
+            <property name="xalign">0</property>
+            <property name="ellipsize">end</property>
+          </object>
+        </child>
+      </object>
+    </child>
+    <child>
+      <object class="GtkSeparator" id="_separator">
+        <property name="margin-top">6</property>
+        <property name="margin-bottom">6</property>
+        <property name="visible">0</property>
+      </object>
+    </child>
+  </template>
+</interface>

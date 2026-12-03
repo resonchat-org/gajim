@@ -7,10 +7,16 @@ from __future__ import annotations
 from typing import Any
 from typing import cast
 from typing import Generic
+from typing import Protocol
 from typing import TypeVar
 
 import locale
 import logging
+from collections.abc import Callable
+from collections.abc import Generator
+from enum import auto
+from enum import IntEnum
+from functools import partial
 
 from gi.repository import Gdk
 from gi.repository import GdkPixbuf
@@ -24,6 +30,8 @@ from nbxmpp.errors import CancelledError
 from nbxmpp.errors import is_error
 from nbxmpp.errors import StanzaError
 from nbxmpp.errors import TimeoutStanzaError
+from nbxmpp.modules.dataforms import SimpleDataForm
+from nbxmpp.modules.dataforms import StringField
 from nbxmpp.modules.muc.util import MucInfoResult
 from nbxmpp.structs import DiscoInfo
 from nbxmpp.structs import MuclumbusItem
@@ -37,6 +45,7 @@ from gajim.common.const import Direction
 from gajim.common.const import MUC_DISCO_ERRORS
 from gajim.common.const import PresenceShowExt
 from gajim.common.const import RFC5646_LANGUAGE_TAGS
+from gajim.common.contact_model import iter_contact_entries
 from gajim.common.helpers import to_user_string
 from gajim.common.i18n import _
 from gajim.common.modules.contacts import BareContact
@@ -69,11 +78,24 @@ from gajim.gtk.widgets import IdleBadge
 from gajim.gtk.window import GajimAppWindow
 
 ContactT = BareContact | GroupchatContact
-L = TypeVar("L", bound=type[GObject.Object])
-V = TypeVar("V", bound=type[Gtk.Widget])
+L = TypeVar("L", bound=GObject.Object)
+ItemT_contra = TypeVar("ItemT_contra", bound=GObject.Object, contravariant=True)
+
+
+class ListItemView(Protocol[ItemT_contra]):
+    def bind(self, item: ItemT_contra, /) -> None: ...
+
+    def unbind(self) -> None: ...
 
 
 log = logging.getLogger("gajim.gtk.start_chat")
+
+
+class ContactListItemKind(IntEnum):
+    CURRENT_CHAT = auto()
+    ALL_CONTACTS = auto()
+    CONTACT = auto()
+    NEW_CHAT = auto()
 
 
 class StartChatDialog(GajimAppWindow):
@@ -91,7 +113,7 @@ class StartChatDialog(GajimAppWindow):
             header_bar=True,
         )
 
-        self._parameter_form: MuclumbusResult | None = None
+        self._parameter_form: SimpleDataForm | None = None
         self._keywords: list[str] = []
         self._destroyed = False
         self._search_stopped = False
@@ -112,17 +134,17 @@ class StartChatDialog(GajimAppWindow):
         self._accounts_store = Gtk.ListStore(GdkPixbuf.Pixbuf, str, str)
         self._ui.account_view.set_model(self._accounts_store)
 
-        self._contact_view = ContactListView()
+        scale = self.get_scale_factor()
+        model = get_contact_list_model(scale)
+        self._add_new_contact_items(model, scale)
+
+        self._contact_view = ContactListView(model)
         self._connect(self._contact_view, "activate", self._on_contact_item_activated)
         self._ui.contact_scrolled.set_child(self._contact_view)
 
         self._ui.settings_menu.set_menu_model(get_start_chat_menu())
 
-        scale = self.get_scale_factor()
         self._add_accounts()
-        self._add_contacts(scale)
-        self._add_groupchats(scale)
-        self._add_new_contact_items(scale)
 
         controller = Gtk.EventControllerKey(
             propagation_phase=Gtk.PropagationPhase.BUBBLE
@@ -195,8 +217,6 @@ class StartChatDialog(GajimAppWindow):
             self._params[params.jid] = params
             self._ui.search_entry.set_text(str(params.jid))
 
-        self._contact_view.set_loading_finished()
-
         action = Gio.SimpleAction.new_stateful(
             "sort-by-show",
             None,
@@ -211,6 +231,7 @@ class StartChatDialog(GajimAppWindow):
         self._chat_filter.set_filters(StartChatDialog.last_chat_filters)
 
     def _cleanup(self, *args: Any) -> None:
+        self._contact_view.run_destroy()
         del self._nick_chooser
         del self._global_search_view
         del self._muc_info_box
@@ -237,80 +258,20 @@ class StartChatDialog(GajimAppWindow):
         for account in self._accounts:
             self._accounts_store.append([None, *account])
 
-    def _add_contacts(self, scale: int) -> None:
-        log.debug("Loading contacts")
-        show_account = len(self._accounts) > 1
-        for account, _label in self._accounts:
-            client = app.get_client(account)
-            for jid, _data in client.get_module("Roster").iter():
-                contact = client.get_module("Contacts").get_contact(jid)
-
-                if isinstance(contact, GroupchatContact):
-                    # Workaround if groupchats are in the roster
-                    continue
-
-                assert isinstance(contact, BareContact)
-
-                item = ContactListItem(
-                    account,
-                    contact,
-                    jid,
-                    contact.name,
-                    scale,
-                    show_account,
-                )
-
-                self._contact_view.add(item)
-
-            self_contact = client.get_own_contact()
-            item = ContactListItem(
-                account,
-                self_contact,
-                self_contact.jid,
-                _("Note to myself"),
-                scale,
-                show_account,
-            )
-            self._contact_view.add(item)
-
-        log.debug(
-            "Loading contacts finished, model count %s", self._contact_view.get_count()
-        )
-
-    def _add_groupchats(self, scale: int) -> None:
-        log.debug("Loading groupchats")
-        show_account = len(self._accounts) > 1
-        for account, _label in self._accounts:
-            client = app.get_client(account)
-            bookmarks = client.get_module("Bookmarks").bookmarks
-            for bookmark in bookmarks:
-                contact = client.get_module("Contacts").get_contact(
-                    bookmark.jid, groupchat=True
-                )
-                assert isinstance(contact, GroupchatContact)
-
-                item = ContactListItem(
-                    account,
-                    contact,
-                    bookmark.jid,
-                    contact.name,
-                    scale,
-                    show_account,
-                    groupchat=True,
-                )
-                self._contact_view.add(item)
-
-        log.debug(
-            "Loading groupchats finished, model count %s",
-            self._contact_view.get_count(),
-        )
-
-    def _add_new_contact_items(self, scale: int) -> None:
+    def _add_new_contact_items(self, model: Gio.ListStore, scale: int) -> None:
         for account, _label in self._accounts:
             show_account = len(self._accounts) > 1
-            item = ContactListItem(account, None, None, None, scale, show_account)
+            item = ContactListItem(
+                account,
+                None,
+                None,
+                None,
+                scale,
+                show_account,
+                kind=ContactListItemKind.NEW_CHAT,
+            )
             self._new_contact_items[account] = item
-            self._contact_view.add(item)
+            model.append(item)
 
     def _on_sort_by_show_changed(
         self, action: Gio.SimpleAction, param: GLib.Variant
@@ -487,7 +448,7 @@ class StartChatDialog(GajimAppWindow):
         if item.jid is None:
             return
 
-        if item.is_new:
+        if item.kind is ContactListItemKind.NEW_CHAT:
             try:
                 validate_jid(item.jid)
             except ValueError as error:
@@ -513,7 +474,11 @@ class StartChatDialog(GajimAppWindow):
                 self.close()
                 return
 
-            self._disco_muc(item.account, jid, request_vcard=item.is_new)
+            self._disco_muc(
+                item.account,
+                jid,
+                request_vcard=item.kind is ContactListItemKind.NEW_CHAT,
+            )
 
         else:
             message = params.message if (params := self._params.get(item.jid)) else None
@@ -557,7 +522,7 @@ class StartChatDialog(GajimAppWindow):
             return
 
         groupchat = False
-        if result.is_muc and not result.jid.is_domain:
+        if result.is_muc and result.jid is not None and not result.jid.is_domain:
             # This is mostly a fix for the MUC protocol, there is no
             # way to differentiate between a MUC service and room.
             # Except the MUC XEP defines rooms should have a localpart.
@@ -587,9 +552,11 @@ class StartChatDialog(GajimAppWindow):
         account = task.get_user_data()
 
         if result.info.is_muc:
+            jid = result.info.jid
+            assert jid is not None
             self._muc_info_box.set_account(account)
             self._muc_info_box.set_from_disco_info(result.info)
-            self._nick_chooser.set_text(get_group_chat_nick(account, result.info.jid))
+            self._nick_chooser.set_text(get_group_chat_nick(account, jid))
             self._ui.stack.set_visible_child_name("info")
 
         else:
@@ -599,8 +566,9 @@ class StartChatDialog(GajimAppWindow):
         if isinstance(error, TimeoutStanzaError):
             text = _("This address is not reachable.")
         else:
-            text = MUC_DISCO_ERRORS.get(error.condition, to_user_string(error))
-            if error.condition == "gone":
+            condition = error.condition
+            text = MUC_DISCO_ERRORS.get(condition or "", to_user_string(error))
+            if condition == "gone":
                 reason = error.get_text(get_rfc5646_lang())
                 if reason:
                     text = f"{text}:\n{reason}"
@@ -680,7 +648,7 @@ class StartChatDialog(GajimAppWindow):
 
     def _update_new_contact_items(self, search_text: str) -> None:
         for item in self._new_contact_items.values():
-            item.props.jid = JID.from_string(search_text)
+            item.jid = str(JID.from_string(search_text))
 
     def _select_new_match(self, _entry: Gtk.Entry, direction: Direction) -> None:
         if self._is_global_search_active():
@@ -707,36 +675,36 @@ class StartChatDialog(GajimAppWindow):
             self._start_iq_search(client, text)
 
     @as_task
-    def _start_iq_search(self, client: NBXMPPClient, text: str):
-        _task = yield  # noqa: F841
+    def _start_iq_search(
+        self, client: NBXMPPClient, text: str
+    ) -> Generator[object, object, None]:
+        yield
+        muclumbus = client.get_module("Muclumbus")
+        service = app.settings.get("muclumbus_api_jid")
+        form = self._parameter_form
 
-        if self._parameter_form is None:
-            result = yield client.get_module("Muclumbus").request_parameters(
-                app.settings.get("muclumbus_api_jid")
+        if form is None:
+            response = yield muclumbus.request_parameters(service)
+            self._check_search_result(response)
+            assert isinstance(response, SimpleDataForm)
+            form = response
+            form.type_ = "submit"
+            self._parameter_form = form
+
+        query = form.vars["q"]
+        assert isinstance(query, StringField)
+        query.value = text
+
+        response = yield muclumbus.set_search(service, form)
+        while True:
+            result = self._process_search_result(response)
+            if result.end:
+                break
+
+            assert result.max is not None
+            response = yield muclumbus.set_search(
+                service, form, items_per_page=result.max, after=result.last
             )
-
-            self._process_search_result(result, parameters=True)
-
-            self._parameter_form = result
-            self._parameter_form.type_ = "submit"
-
-        self._parameter_form.vars["q"].value = text
-
-        result = yield client.get_module("Muclumbus").set_search(
-            app.settings.get("muclumbus_api_jid"), self._parameter_form
-        )
-
-        self._process_search_result(result)
-
-        while not result.end:
-            result = yield client.get_module("Muclumbus").set_search(
-                app.settings.get("muclumbus_api_jid"),
-                self._parameter_form,
-                items_per_page=result.max,
-                after=result.last,
-            )
-
-            self._process_search_result(result)
 
         self._global_search_view.end_search()
 
@@ -762,9 +730,7 @@ class StartChatDialog(GajimAppWindow):
             self._keywords, result.last, self._on_http_result
         )
 
-    def _process_search_result(
-        self, result: MuclumbusResult, parameters: bool = False
-    ) -> None:
+    def _check_search_result(self, result: object) -> None:
         if self._search_stopped:
             raise CancelledError
 
@@ -774,61 +740,85 @@ class StartChatDialog(GajimAppWindow):
             self._show_error_page(to_user_string(result))
             raise result
 
-        if parameters:
-            return
-
+    def _process_search_result(self, result: object) -> MuclumbusResult:
+        self._check_search_result(result)
+        assert isinstance(result, MuclumbusResult)
         for item in result.items:
             self._global_search_view.add(item)
+        return result
 
 
-class BaseListView(Generic[L, V], Gtk.ListView, SignalManager):
+def get_contact_list_model(scale: int) -> Gio.ListStore:
+    accounts = app.get_enabled_accounts_with_labels()
+    show_account = len(accounts) > 1
+    items = [
+        ContactListItem(
+            account,
+            contact,
+            contact.jid,
+            name,
+            scale,
+            show_account,
+            groupchat=isinstance(contact, GroupchatContact),
+        )
+        for account, _label in accounts
+        for contact, name in iter_contact_entries(app.get_client(account))
+    ]
+
+    model = Gio.ListStore(item_type=ContactListItem)
+    model.splice(0, 0, items)
+    return model
+
+
+class BaseListView(Generic[L], Gtk.ListView, SignalManager):
     _selection_model: Gtk.SingleSelection
     _filter_model: Gtk.FilterListModel
 
-    def __init__(self, list_type: L, view_type: V) -> None:
+    def __init__(
+        self, list_type: type[L], create_view: Callable[[], Gtk.Widget]
+    ) -> None:
         Gtk.ListView.__init__(self)
         SignalManager.__init__(self)
 
         self._model = Gio.ListStore(item_type=list_type)
 
         factory = Gtk.SignalListItemFactory()
-        self._connect(factory, "setup", self._on_factory_setup, view_type)
+        self._connect(factory, "setup", self._on_factory_setup, create_view)
         self._connect(factory, "bind", self._on_factory_bind)
         self._connect(factory, "unbind", self._on_factory_unbind)
         self.set_factory(factory)
 
-    @staticmethod
     def _on_factory_setup(
-        _factory: Gtk.SignalListItemFactory, list_item: Gtk.ListItem, view_type: V
+        self,
+        _factory: Gtk.SignalListItemFactory,
+        list_item: Gtk.ListItem,
+        create_view: Callable[[], Gtk.Widget],
     ) -> None:
-        list_item.set_child(view_type())
+        list_item.set_child(create_view())
 
-    @staticmethod
     def _on_factory_bind(
-        _factory: Gtk.SignalListItemFactory, list_item: Gtk.ListItem
+        self, _factory: Gtk.SignalListItemFactory, list_item: Gtk.ListItem
     ) -> None:
-        view_item = list_item.get_child()
-        obj = list_item.get_item()
+        view_item = cast(ListItemView[L], list_item.get_child())
+        obj = cast(L, list_item.get_item())
         view_item.bind(obj)
 
-    @staticmethod
     def _on_factory_unbind(
-        _factory: Gtk.SignalListItemFactory, list_item: Gtk.ListItem
+        self, _factory: Gtk.SignalListItemFactory, list_item: Gtk.ListItem
     ) -> None:
-        view_item = list_item.get_child()
+        view_item = cast(ListItemView[L], list_item.get_child())
         view_item.unbind()
-
-    def add(self, *args, **kwargs) -> None:
-        raise NotImplementedError
 
     def remove_all(self) -> None:
         self._model.remove_all()
 
     def get_listitem(self, position: int) -> L:
-        return self._filter_model.get_item(position)
+        item = self._selection_model.get_item(position)
+        assert item is not None
+        return cast(L, item)
 
     def get_selected_item(self) -> L | None:
-        return self._selection_model.get_selected_item()
+        return cast(L | None, self._selection_model.get_selected_item())
 
     def get_selected(self) -> int:
         return self._selection_model.get_selected()
@@ -849,16 +839,22 @@ class BaseListView(Generic[L, V], Gtk.ListView, SignalManager):
         self.scroll_to(selected_pos, Gtk.ListScrollFlags.SELECT)
 
 
-class ContactListView(BaseListView[type["ContactListItem"], type["ContactViewItem"]]):
-    def __init__(self) -> None:
-        BaseListView.__init__(self, ContactListItem, ContactViewItem)
+class ContactListView(BaseListView["ContactListItem"]):
+    def __init__(self, model: Gio.ListStore, context_menu: bool = True) -> None:
+        super().__init__(ContactListItem, partial(ContactViewItem, context_menu))
 
+        self._rows: dict[Gtk.ListItem, ContactViewItem] = {}
+        factory = self.get_factory()
+        assert factory is not None
+        self._connect(factory, "teardown", self._on_factory_teardown)
+
+        self._model = model
         self._chat_filters = ChatFilters()
         self._scroll_id = None
         self._search_string_list: list[str] = []
 
         self._sorter = Gtk.CustomSorter.new(sort_func=self._sort_func)
-        self._sort_model = Gtk.SortListModel(sorter=self._sorter)
+        self._sort_model = Gtk.SortListModel(model=model, sorter=self._sorter)
 
         self._custom_filter = Gtk.CustomFilter.new(self._filter_func)
 
@@ -873,12 +869,18 @@ class ContactListView(BaseListView[type["ContactListItem"], type["ContactViewIte
 
         self.set_model(self._selection_model)
 
-    def do_unroot(self) -> None:
-        # The filter func needs to be unset before calling do_unroot (see #12213)
+    def run_destroy(self) -> None:
+        self.set_model(None)
+        self.set_factory(None)
+        for row in self._rows.values():
+            row.run_destroy()
+        self._rows.clear()
+        self._disconnect_all()
+        if self._scroll_id is not None:
+            GLib.source_remove(self._scroll_id)
+            self._scroll_id = None
         self._custom_filter.set_filter_func(None)
         self._sorter.set_sort_func(None)
-        Gtk.ListView.do_unroot(self)
-        self._disconnect_all()
         app.check_finalize(self._model)
         app.check_finalize(self._filter_model)
         app.check_finalize(self._sort_model)
@@ -892,11 +894,23 @@ class ContactListView(BaseListView[type["ContactListItem"], type["ContactViewIte
         del self._sorter
         app.check_finalize(self)
 
-    def set_loading_finished(self) -> None:
-        self._sort_model.set_model(self._model)
+    def _on_factory_setup(
+        self,
+        _factory: Gtk.SignalListItemFactory,
+        list_item: Gtk.ListItem,
+        create_view: Callable[[], Gtk.Widget],
+    ) -> None:
+        row = create_view()
+        assert isinstance(row, ContactViewItem)
+        self._rows[list_item] = row
+        list_item.set_child(row)
 
-    def get_count(self) -> int:
-        return self._model.get_n_items()
+    def _on_factory_teardown(
+        self, _factory: Gtk.SignalListItemFactory, list_item: Gtk.ListItem
+    ) -> None:
+        row = self._rows.pop(list_item, None)
+        if row is not None:
+            row.run_destroy()
 
     def invalidate_sort(self) -> None:
         self._sorter.changed(Gtk.SorterChange.DIFFERENT)
@@ -923,12 +937,13 @@ class ContactListView(BaseListView[type["ContactListItem"], type["ContactViewIte
 
         self._scroll_id = GLib.timeout_add(50, _scroll_to)
 
-    def _filter_func(self, item: ContactListItem) -> bool:
+    def _filter_func(self, item: GObject.Object) -> bool:
+        assert isinstance(item, ContactListItem)
         account = self._chat_filters.account
         if account is not None and account != item.account:
             return False
 
-        if item.is_new:
+        if item.kind is ContactListItemKind.NEW_CHAT:
             return True
 
         for search_string in self._search_string_list:
@@ -951,12 +966,14 @@ class ContactListView(BaseListView[type["ContactListItem"], type["ContactViewIte
 
     @staticmethod
     def _sort_func(
-        obj1: ContactListItem,
-        obj2: ContactListItem,
+        obj1: object,
+        obj2: object,
         _user_data: object | None,
     ) -> int:
-        if obj1.is_new != obj2.is_new:
-            return 1 if obj1.is_new else -1
+        assert isinstance(obj1, ContactListItem)
+        assert isinstance(obj2, ContactListItem)
+        if obj1.kind != obj2.kind:
+            return -1 if obj1.kind < obj2.kind else 1
 
         if obj1.is_groupchat != obj2.is_groupchat:
             return 1 if obj1.is_groupchat else -1
@@ -970,9 +987,6 @@ class ContactListView(BaseListView[type["ContactListItem"], type["ContactViewIte
                 return res
 
         return locale.strcoll(obj1.name.lower(), obj2.name.lower())
-
-    def add(self, item: ContactViewItem) -> None:
-        self._model.append(item)
 
     def remove(self, account: str, jid: JID) -> None:
         for item in cast(list[ContactListItem], self._model):
@@ -1003,7 +1017,6 @@ class ContactListItem(GObject.Object):
     name = GObject.Property(type=str)
     groups = GObject.Property(type=object)
     is_groupchat = GObject.Property(type=bool, default=False)
-    is_new = GObject.Property(type=bool, default=False)
     is_self = GObject.Property(type=bool, default=False)
     avatar_paintable = GObject.Property(type=Gdk.Paintable)
     idle = GObject.Property(type=object)
@@ -1011,7 +1024,6 @@ class ContactListItem(GObject.Object):
     status = GObject.Property(type=str)
     status_visible = GObject.Property(type=bool, default=False)
     search_string = GObject.Property(type=str)
-    menu = GObject.Property(type=Gio.Menu)
 
     def __init__(
         self,
@@ -1022,9 +1034,9 @@ class ContactListItem(GObject.Object):
         scale: int,
         account_visible: bool,
         groupchat: bool = False,
+        *,
+        kind: ContactListItemKind = ContactListItemKind.CONTACT,
     ) -> None:
-        name = name or _("Start / Join Chat")
-
         idle = None
         status = ""
         groups = []
@@ -1038,15 +1050,23 @@ class ContactListItem(GObject.Object):
             show = contact.show
             is_self = contact.is_self
 
-        menu = get_start_chat_row_menu(account, jid)
-
-        is_new = jid is None
-
-        avatar_paintable = None
-        if is_new:
+        if jid is None:
+            match kind:
+                case ContactListItemKind.ALL_CONTACTS:
+                    name, icon_name = _("All Contacts"), "lucide-users-symbolic"
+                case ContactListItemKind.CURRENT_CHAT:
+                    name, icon_name = (
+                        _("Currently open chat"),
+                        "lucide-message-circle-symbolic",
+                    )
+                case _:
+                    name, icon_name = (
+                        _("Start / Join Chat"),
+                        "lucide-user-plus-symbolic",
+                    )
             theme = get_icon_theme()
             avatar_paintable = theme.lookup_icon(
-                "lucide-user-plus-symbolic",
+                icon_name,
                 None,
                 AvatarSize.START_CHAT,
                 scale,
@@ -1058,6 +1078,7 @@ class ContactListItem(GObject.Object):
             assert isinstance(contact, BareContact | GroupchatContact)
             avatar_paintable = contact.get_avatar(AvatarSize.START_CHAT, scale)
 
+        name = name or _("Start / Join Chat")
         search_string = "|".join((name, str(jid))).lower()
 
         super().__init__(
@@ -1067,19 +1088,18 @@ class ContactListItem(GObject.Object):
             name=name,
             idle=idle,
             is_groupchat=groupchat,
-            is_new=jid is None,
             is_self=is_self,
             show=show,
             status=status,
             status_visible=bool(status),
             groups=groups,
-            menu=menu,
             avatar_paintable=avatar_paintable,
             search_string=search_string,
         )
+        self.kind = kind
 
     def __repr__(self) -> str:
-        return f"ContactListItem: {self.props.account} - {self.props.jid}"
+        return f"ContactListItem: {self.account} - {self.jid}"
 
 
 @Gtk.Template(string=get_ui_string("contact_view_item.ui"))
@@ -1095,19 +1115,23 @@ class ContactViewItem(Gtk.Grid, SignalManager):
     _group_badge_box: GroupBadgeBox = Gtk.Template.Child()
     _menu: GajimPopover = Gtk.Template.Child()
 
-    def __init__(self) -> None:
+    def __init__(self, context_menu: bool = True) -> None:
         Gtk.Grid.__init__(self)
         SignalManager.__init__(self)
 
         self.__bindings: list[GObject.Binding] = []
+        self._item: ContactListItem | None = None
 
-        gesture_secondary_click = Gtk.GestureClick(
-            button=Gdk.BUTTON_SECONDARY, propagation_phase=Gtk.PropagationPhase.BUBBLE
-        )
-        self._connect(gesture_secondary_click, "pressed", self._popup_menu)
-        self.add_controller(gesture_secondary_click)
+        if context_menu:
+            gesture_secondary_click = Gtk.GestureClick(
+                button=Gdk.BUTTON_SECONDARY,
+                propagation_phase=Gtk.PropagationPhase.BUBBLE,
+            )
+            self._connect(gesture_secondary_click, "pressed", self._popup_menu)
+            self.add_controller(gesture_secondary_click)
 
     def bind(self, obj: ContactListItem) -> None:
+        self._item = obj
         bind_spec = [
             ("name", self._name_label, "label"),
             ("jid", self._address_label, "label"),
@@ -1115,11 +1139,11 @@ class ContactViewItem(Gtk.Grid, SignalManager):
             ("status_visible", self._status_label, "visible"),
             ("avatar_paintable", self._avatar, "paintable"),
             ("idle", self._idle_badge, "idle"),
-            ("account", self._account_badge, "account"),
             ("account_visible", self._account_badge, "visible"),
             ("groups", self._group_badge_box, "groups"),
-            ("menu", self._menu, "menu-model"),
         ]
+        if obj.account:
+            bind_spec.append(("account", self._account_badge, "account"))
 
         for source_prop, widget, target_prop in bind_spec:
             bind = obj.bind_property(
@@ -1127,17 +1151,20 @@ class ContactViewItem(Gtk.Grid, SignalManager):
             )
             self.__bindings.append(bind)
 
-        if obj.is_new:
+        if obj.kind is not ContactListItemKind.CONTACT:
             self._avatar.add_css_class("dimmed")
+        else:
+            self._avatar.remove_css_class("dimmed")
 
     def unbind(self) -> None:
         for bind in self.__bindings:
             bind.unbind()
         self.__bindings.clear()
+        self._item = None
 
-    def do_unroot(self) -> None:
+    def run_destroy(self) -> None:
+        self.unbind()
         self._disconnect_all()
-        Gtk.Grid.do_unroot(self)
         app.check_finalize(self)
 
     def _popup_menu(
@@ -1147,16 +1174,23 @@ class ContactViewItem(Gtk.Grid, SignalManager):
         x: float,
         y: float,
     ) -> None:
-        if self._menu.get_menu_model() is None:
+        if self._item is None or not self._item.jid:
+            return
+
+        menu = get_start_chat_row_menu(
+            self._item.account, JID.from_string(self._item.jid)
+        )
+        if menu is None:
             return
 
         gesture_click.set_state(Gtk.EventSequenceState.CLAIMED)
+        self._menu.set_menu_model(menu)
         self._menu.set_pointing_to_coord(x, y)
         self._menu.popup()
 
 
 class GlobalSearch(
-    BaseListView[type["GlobalListItem"], type["GlobalViewItem"]],
+    BaseListView["GlobalListItem"],
     Gtk.ListView,
     SignalManager,
 ):
@@ -1165,7 +1199,7 @@ class GlobalSearch(
     }
 
     def __init__(self) -> None:
-        BaseListView.__init__(self, GlobalListItem, GlobalViewItem)
+        super().__init__(GlobalListItem, GlobalViewItem)
         SignalManager.__init__(self)
 
         self._results_count = 0
@@ -1219,7 +1253,7 @@ class GlobalListItem(GObject.Object):
         )
 
     def __repr__(self) -> str:
-        return f"GlobalListItem: {self.props.jid} {self.props.name}"
+        return f"GlobalListItem: {self.jid} {self.name}"
 
 
 @Gtk.Template(string=get_ui_string("global_view_item.ui"))

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+  <requires lib="gtk" version="4.0"/>
+  <template class="SearchContactFilter" parent="GtkMenuButton">
+    <property name="halign">start</property>
+    <property name="can-shrink">1</property>
+    <property name="has-tooltip">1</property>
+    <child>
+      <object class="GtkBox">
+        <property name="spacing">6</property>
+        <child>
+          <object class="GtkBox" id="_account_bar">
+            <property name="valign">center</property>
+            <property name="height-request">14</property>
+          </object>
+        </child>
+        <child>
+          <object class="GtkLabel" id="_name_label">
+            <property name="ellipsize">end</property>
+            <property name="max-width-chars">24</property>
+          </object>
+        </child>
+      </object>
+    </child>
+    <property name="popover">
+      <object class="GtkPopover">
+        <property name="child">
+          <object class="GtkBox">
+            <property name="orientation">vertical</property>
+            <property name="spacing">6</property>
+            <child>
+              <object class="GtkSearchEntry" id="_search_entry">
+                <property name="placeholder-text" translatable="yes">Search contacts…</property>
+              </object>
+            </child>
+            <child>
+              <object class="GtkScrolledWindow" id="_scrolled">
+                <property name="hscrollbar-policy">never</property>
+                <property name="propagate-natural-height">1</property>
+                <property name="max-content-height">400</property>
+                <property name="width-request">320</property>
+              </object>
+            </child>
+          </object>
+        </property>
+      </object>
+    </property>
+  </template>
+</interface>

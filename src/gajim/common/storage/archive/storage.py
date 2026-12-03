@@ -156,9 +156,9 @@ class MessageArchiveStorage(AlchemyStorage):
         jids = session.scalars(select(Remote))
         self._jid_pks = {j.jid: j.pk for j in jids}
 
-    def _get_active_account_pks(self, session: Session) -> list[int]:
-        accounts = app.settings.get_active_accounts()
-        return [self._get_account_pk(session, account) for account in accounts]
+    def _get_account_pks(self, session: Session, account: str | None) -> list[int]:
+        accounts = app.settings.get_active_accounts() if account is None else [account]
+        return [self._get_account_pk(session, name) for name in accounts]
 
     def _get_account_pk(self, session: Session, account: str) -> int:
         pk = self._account_pks.get(account)
@@ -649,6 +649,46 @@ class MessageArchiveStorage(AlchemyStorage):
 
     @with_session
     @timeit
+    def get_search_users(
+        self, session: Session, account: str | None, jid: JID | None
+    ) -> tuple[list[tuple[str | None, Occupant | None]], set[JID]]:
+        account_pks = self._get_account_pks(session, account)
+        scope: list[sa.ColumnElement[bool]] = [Message.fk_account_pk.in_(account_pks)]
+        if jid is not None:
+            remote_pk = self._jid_pks.get(jid)
+            if remote_pk is None:
+                return [], set()
+            scope.append(Message.fk_remote_pk == remote_pk)
+
+        room_senders = (
+            select(Message.resource, Message.fk_occupant_pk)
+            .where(
+                *scope,
+                Message.type.in_((MessageType.GROUPCHAT, MessageType.PM)),
+                Message.direction == ChatDirection.INCOMING,
+            )
+            .distinct()
+            .subquery()
+        )
+        nick_stmt = (
+            select(room_senders.c.resource, Occupant)
+            .outerjoin(Occupant, room_senders.c.fk_occupant_pk == Occupant.pk)
+            .options(joinedload(Occupant.remote))
+            .order_by(Occupant.updated_at.desc(), Occupant.pk)
+        )
+        direct_jids = (
+            select(Remote.jid)
+            .join(Message, Message.fk_remote_pk == Remote.pk)
+            .where(*scope, Message.type == MessageType.CHAT)
+            .distinct()
+        )
+        room_users: list[tuple[str | None, Occupant | None]] = [
+            (nick, occupant) for nick, occupant in session.execute(nick_stmt)
+        ]
+        return room_users, set(session.scalars(direct_jids))
+
+    @with_session
+    @timeit
     def get_conversation_before_after(
         self,
         session: Session,
@@ -957,31 +997,10 @@ class MessageArchiveStorage(AlchemyStorage):
         before: datetime | None = None,
         after: datetime | None = None,
         direction: ChatDirection | None = None,
+        *,
+        from_jids: Iterable[JID] = (),
+        pattern: str | None = None,
     ) -> Iterator[Message]:
-        """
-        Search the conversation log for messages containing the `query` string.
-
-        The search can either span the complete log for the given
-        `account` and `jid` or be restricted to a single day by
-        specifying `date`.
-
-        :param account: The account
-
-        :param jid: The jid for which we request the conversation
-
-        :param query: A search string
-
-        :param from_users: A list of usernames or None
-
-        :param before: A datetime.datetime instance or None
-
-        :param after: A datetime.datetime instance or None
-
-        :param direction: The direction of the message flow
-
-        returns a list of namedtuples
-        """
-
         # TODO: Does not search in corrections
 
         if before is None:
@@ -990,30 +1009,50 @@ class MessageArchiveStorage(AlchemyStorage):
         if after is None:
             after = FIRST_UTC_DATETIME
 
-        if account is None:
-            fk_account_pks = self._get_active_account_pks(session)
-        else:
-            fk_account_pks = [self._get_account_pk(session, account)]
-
-        fk_remote_pk = None
-        if jid is not None:
-            fk_remote_pk = self._get_jid_pk(session, jid)
-
+        fk_account_pks = self._get_account_pks(session, account)
         stmt = select(Message).where(Message.fk_account_pk.in_(fk_account_pks))
-
-        if fk_remote_pk is not None:
-            stmt = stmt.where(Message.fk_remote_pk == fk_remote_pk)
+        if jid is not None:
+            stmt = stmt.where(Message.fk_remote_pk == self._get_jid_pk(session, jid))
 
         if direction is not None:
             stmt = stmt.where(Message.direction == direction.value)
 
+        sender_filters: list[sa.ColumnElement[bool]] = []
         if from_users is not None:
-            lowercase_users = list(map(str.lower, from_users))
-            stmt = stmt.where(sa.func.lower(Message.resource).in_(lowercase_users))
+            sender_filters.append(
+                sa.and_(
+                    Message.type.in_((MessageType.GROUPCHAT, MessageType.PM)),
+                    Message.resource.in_(from_users),
+                    ~Message.occupant.has(Occupant.fk_real_remote_pk.is_not(None)),
+                )
+            )
 
+        bare_jids = {sender.bare for sender in from_jids}
+        if bare_jids:
+            sender_pks = [
+                pk for remote, pk in self._jid_pks.items() if remote.bare in bare_jids
+            ]
+            sender_filters.extend(
+                (
+                    sa.and_(
+                        Message.type == MessageType.CHAT,
+                        Message.fk_remote_pk.in_(sender_pks),
+                    ),
+                    Message.occupant.has(Occupant.fk_real_remote_pk.in_(sender_pks)),
+                )
+            )
+
+        if sender_filters:
+            stmt = stmt.where(sa.or_(*sender_filters))
+
+        text_filter = (
+            Message.text.ilike(f"%{query}%")
+            if pattern is None
+            else Message.text.regexp_match(pattern)
+        )
         stmt = (
             stmt.where(
-                Message.text.ilike(f"%{query}%"),
+                text_filter,
                 Message.timestamp.between(after, before),
                 ~Message.moderation.has(),
                 ~Message.retraction.has(),
@@ -1034,14 +1073,14 @@ class MessageArchiveStorage(AlchemyStorage):
     @with_session
     @timeit
     def get_days_containing_messages(
-        self, session: Session, account: str, jid: JID, year: int, month: int
+        self,
+        session: Session,
+        account: str | None,
+        jid: JID | None,
+        year: int,
+        month: int,
     ) -> Sequence[int]:
-        """
-        Get days in month of year where messages for account/jid exist
-        """
-
-        fk_account_pk = self._get_account_pk(session, account)
-        fk_remote_pk = self._get_jid_pk(session, jid)
+        account_pks = self._get_account_pks(session, account)
 
         # The user wants all days which have messages within a month.
         # A message in the database with a timestamp 2024-01-01 00:00:01 UTC
@@ -1076,31 +1115,38 @@ class MessageArchiveStorage(AlchemyStorage):
             )
             .distinct()
             .where(
-                Message.fk_remote_pk == fk_remote_pk,
-                Message.fk_account_pk == fk_account_pk,
+                Message.fk_account_pk.in_(account_pks),
                 Message.timestamp.between(start, end),
                 Message.correction_id.is_(None),
             )
         )
+        if jid is not None:
+            remote_pk = self._jid_pks.get(jid)
+            if remote_pk is None:
+                return []
+            stmt = stmt.where(Message.fk_remote_pk == remote_pk)
 
         return session.scalars(stmt).all()
 
     def _get_message_ts(
         self,
         session: Session,
-        account: str,
-        jid: JID,
-        direction: Literal["first", "last"],
+        account: str | None,
+        jid: JID | None,
+        order: Literal["first", "last"],
     ) -> datetime | None:
-        fk_account_pk = self._get_account_pk(session, account)
-        fk_remote_pk = self._get_jid_pk(session, jid)
-
+        account_pks = self._get_account_pks(session, account)
         stmt = select(Message.timestamp).where(
-            Message.fk_remote_pk == fk_remote_pk,
-            Message.fk_account_pk == fk_account_pk,
+            Message.fk_account_pk.in_(account_pks),
             Message.correction_id.is_(None),
         )
-        if direction == "first":
+        if jid is not None:
+            remote_pk = self._jid_pks.get(jid)
+            if remote_pk is None:
+                return None
+            stmt = stmt.where(Message.fk_remote_pk == remote_pk)
+
+        if order == "last":
             stmt = stmt.order_by(sa.desc(Message.timestamp), sa.desc(Message.pk))
         else:
             stmt = stmt.order_by(Message.timestamp, Message.pk)
@@ -1117,17 +1163,15 @@ class MessageArchiveStorage(AlchemyStorage):
         """
         Get the timestamp of the last message we received for the jid
         """
-        return self._get_message_ts(session, account, jid, direction="first")
+        return self._get_message_ts(session, account, jid, order="last")
 
     @with_session
     @timeit
     def get_first_message_ts(
-        self, session: Session, account: str, jid: JID
+        self, session: Session, account: str | None, jid: JID | None
     ) -> datetime | None:
-        """
-        Get the timestamp of the first message we received for the jid
-        """
-        return self._get_message_ts(session, account, jid, direction="last")
+        """Get the first message timestamp in the selected search scope."""
+        return self._get_message_ts(session, account, jid, order="first")
 
     @with_session
     @timeit

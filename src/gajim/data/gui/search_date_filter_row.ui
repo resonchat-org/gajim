@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+  <requires lib="gtk" version="4.0"/>
+  <template class="SearchDateFilterRow" parent="GtkBox">
+    <property name="visible">0</property>
+    <child>
+      <object class="FilterRow" id="_row">
+        <child>
+          <object class="GtkLabel" id="_heading">
+            <property name="xalign">0</property>
+          </object>
+        </child>
+        <child>
+          <object class="GtkLabel" id="value_label">
+            <property name="xalign">0</property>
+            <property name="ellipsize">end</property>
+            <property name="label">—</property>
+          </object>
+        </child>
+        <child>
+          <object class="GtkBox">
+            <style>
+              <class name="linked"/>
+            </style>
+            <child>
+              <object class="GtkButton" id="previous_day_button">
+                <property name="icon-name">lucide-chevron-left-symbolic</property>
+                <property name="sensitive">0</property>
+                <property name="tooltip-text" translatable="yes">Previous Day</property>
+              </object>
+            </child>
+            <child>
+              <object class="GtkMenuButton" id="picker">
+                <property name="icon-name">lucide-calendar-symbolic</property>
+                <property name="tooltip-text" translatable="yes">Set date…</property>
+                <property name="popover">
+                  <object class="GtkPopover" id="popover">
+                    <property name="child">
+                      <object class="GtkBox">
+                        <property name="orientation">vertical</property>
+                        <child>
+                          <object class="GtkCalendar" id="calendar">
+                            <style>
+                              <class name="p-6"/>
+                            </style>
+                          </object>
+                        </child>
+                        <child>
+                          <object class="GtkLabel" id="range_error">
+                            <property name="wrap">1</property>
+                            <property name="max-width-chars">30</property>
+                            <property name="visible">0</property>
+                            <property name="label" translatable="yes">The After date must be on or before the Before date.</property>
+                            <style>
+                              <class name="error"/>
+                              <class name="p-6"/>
+                            </style>
+                          </object>
+                        </child>
+                      </object>
+                    </property>
+                  </object>
+                </property>
+              </object>
+            </child>
+            <child>
+              <object class="GtkButton" id="next_day_button">
+                <property name="icon-name">lucide-chevron-right-symbolic</property>
+                <property name="sensitive">0</property>
+                <property name="tooltip-text" translatable="yes">Next Day</property>
+              </object>
+            </child>
+          </object>
+        </child>
+      </object>
+    </child>
+  </template>
+</interface>

@@ -97,6 +97,9 @@
       <object class="GtkBox" id="action_box">
         <property name="hexpand">1</property>
         <property name="spacing">2</property>
+        <style>
+          <class name="message-input-card"/>
+        </style>
         <child>
           <object class="GtkMenuButton" id="emoticons_button">
             <property name="valign">center</property>

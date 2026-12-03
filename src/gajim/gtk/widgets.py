@@ -32,6 +32,17 @@ from gajim.gtk.window import GajimAppWindow as GajimAppWindow  # noqa: PLC0414
 log = logging.getLogger("gajim.gtk.widgets")
 
 
+@Gtk.Template(string=get_ui_string("filter_row.ui"))
+class FilterRow(Gtk.Box):
+    __gtype_name__ = "FilterRow"
+
+    button: Gtk.Button = Gtk.Template.Child()
+    _button_box: Gtk.Box = Gtk.Template.Child()
+
+    def align_button(self, group: Gtk.SizeGroup) -> None:
+        group.add_widget(self._button_box)
+
+
 class MultiLineLabel(Gtk.Label):
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         Gtk.Label.__init__(self, *args, **kwargs)
@@ -163,7 +174,6 @@ class AccountBadge(Gtk.Label):
 
     def do_unroot(self) -> None:
         app.settings.disconnect_signals(self)
-        Gtk.Label.do_unroot(self)
         app.check_finalize(self)
 
     @GObject.Property(type=str)
@@ -197,6 +207,40 @@ class AccountBadge(Gtk.Label):
     ) -> None:
         assert account is not None
         self.set_account(account)
+
+
+class AccountBadgeBar(Gtk.Box):
+    def __init__(self) -> None:
+        Gtk.Box.__init__(self, valign=Gtk.Align.CENTER, height_request=14)
+        self._badge = AccountBadge()
+        self._badge.set_halign(Gtk.Align.START)
+        self._jid_label = Gtk.Label(
+            xalign=0, wrap=True, wrap_mode=Pango.WrapMode.WORD_CHAR, max_width_chars=48
+        )
+        self._tooltip = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+        self._tooltip.append(self._badge)
+        self._tooltip.append(self._jid_label)
+        self.set_has_tooltip(True)
+        self.connect("query-tooltip", self.on_query_tooltip)
+
+    def set_account(self, account: str, jid: str) -> None:
+        self._badge.set_account(account)
+        self._badge.set_visible(True)
+        self._jid_label.set_text(jid)
+        self.set_css_classes(
+            ["account-identifier-bar", app.css_config.get_dynamic_class(account)]
+        )
+
+    def on_query_tooltip(
+        self,
+        _widget: Gtk.Widget,
+        _x: int,
+        _y: int,
+        _keyboard_mode: bool,
+        tooltip: Gtk.Tooltip,
+    ) -> bool:
+        tooltip.set_custom(self._tooltip)
+        return True
 
 
 class GdkRectangle(Gdk.Rectangle):
