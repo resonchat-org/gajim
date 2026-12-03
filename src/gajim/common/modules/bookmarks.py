@@ -259,8 +259,11 @@ class Bookmarks(BaseModule):
                 )
                 bookmarks.remove(bookmark)
 
-    def store_bookmarks(self, bookmarks: list[BookmarkData]) -> None:
+    def store_bookmarks(
+        self, bookmarks: list[BookmarkData], raise_event: bool = True
+    ) -> None:
         if not app.account_is_available(self._account):
+            # TODO: schedule for the next time the account connects?
             return
 
         if not self.native_bookmarks_used:
@@ -268,7 +271,8 @@ class Bookmarks(BaseModule):
 
         self._nbxmpp(self._bookmark_module()).store_bookmarks(bookmarks)
 
-        app.ged.raise_event(BookmarksReceived(account=self._account))
+        if raise_event:
+            app.ged.raise_event(BookmarksReceived(account=self._account))
 
     def _join_with_timeout(self, bookmarks: list[BookmarkData]) -> None:
         self._join_timeouts.pop(0)

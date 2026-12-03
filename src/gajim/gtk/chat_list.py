@@ -182,7 +182,9 @@ class ChatList(Gtk.ListBox, EventHelper, SignalManager):
             chat.reset_unread()
             app.ged.raise_event(events.ChatRead(account=account, jid=jid))
 
-    def toggle_chat_pinned(self, account: str, jid: JID) -> None:
+    def toggle_chat_pinned(
+        self, account: str, jid: JID, *, modify_bookmark: bool = True
+    ) -> None:
         row = self._chats[(account, jid)]
 
         if row.is_pinned:
@@ -194,6 +196,11 @@ class ChatList(Gtk.ListBox, EventHelper, SignalManager):
 
         row.toggle_pinned()
         self.invalidate_sort(force=True)
+
+        if modify_bookmark:
+            app.get_client(row.account).get_module("Bookmarks").modify(
+                row.jid, pinned=row.is_pinned, raise_event=False
+            )
 
     def add_chat(
         self,
@@ -673,6 +680,12 @@ class ChatList(Gtk.ListBox, EventHelper, SignalManager):
         for row in self._iterate_rows():
             row.update_account_identifier()
 
-    def _on_bookmarks_received(self, _event: events.BookmarksReceived) -> None:
+    def _on_bookmarks_received(self, event: events.BookmarksReceived) -> None:
+        bookmarks = app.get_client(event.account).get_module("Bookmarks")
         for row in self._iterate_rows():
+            if row.account != event.account:
+                continue
             row.update_name()
+            bookmark = bookmarks.get_bookmark(row.jid)
+            if bookmark is not None and bookmark.pinned != row.is_pinned:
+                self.toggle_chat_pinned(row.account, row.jid, modify_bookmark=False)
