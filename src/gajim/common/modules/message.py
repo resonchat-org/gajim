@@ -474,6 +474,7 @@ class Message(BaseModule):
                     jid=remote_jid,
                     id=reactions_id,
                     direction=direction,
+                    timestamp=message.timestamp,
                     occupant=occupant,
                     emojis=None,
                     message=None,
