@@ -1,148 +1,302 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <interface>
   <requires lib="gtk" version="4.0"/>
-  <object class="GtkBox" id="search_box">
+  <template class="SearchView" parent="GtkBox">
     <property name="hexpand">1</property>
-    <property name="orientation">vertical</property>
-    <property name="spacing">6</property>
     <child>
-      <object class="GtkGrid" id="search_header">
-        <property name="row-spacing">6</property>
-        <child>
-          <object class="GtkBox" id="contact_box">
-            <property name="halign">start</property>
-            <layout>
-              <property name="column">0</property>
-              <property name="row">0</property>
-            </layout>
-          </object>
-        </child>
-        <child>
-          <object class="GtkBox" id="query_box">
-            <property name="hexpand">1</property>
-            <property name="margin-start">24</property>
-            <property name="margin-end">24</property>
-            <style>
-              <class name="linked"/>
-            </style>
-            <child>
-              <object class="GtkBox" id="query_entry_box">
-                <property name="hexpand">1</property>
-                <style>
-                  <class name="search-query-entry"/>
-                </style>
-                <child>
-                  <object class="GtkSearchEntry" id="search_entry">
-                    <property name="hexpand">1</property>
-                    <property name="focusable">1</property>
-                    <property name="width-chars">8</property>
-                    <property name="placeholder-text" translatable="yes">Search…</property>
-                  </object>
-                </child>
-              </object>
-            </child>
-            <child>
-              <object class="GtkButton" id="search_button">
-                <property name="sensitive">0</property>
-                <property name="focusable">1</property>
-                <property name="focus-on-click">0</property>
-                <property name="tooltip-text" translatable="yes">Search</property>
-                <property name="icon-name">lucide-search-symbolic</property>
-                <accessibility>
-                  <property name="label" translatable="yes">Search</property>
-                </accessibility>
-              </object>
-            </child>
-            <layout>
-              <property name="column">1</property>
-              <property name="row">0</property>
-            </layout>
-          </object>
-        </child>
-        <child>
-          <object class="GtkBox" id="search_actions">
-            <property name="spacing">6</property>
-            <property name="halign">end</property>
-            <layout>
-              <property name="column">2</property>
-              <property name="row">0</property>
-            </layout>
-          </object>
-        </child>
-      </object>
-    </child>
-    <child>
-      <object class="GtkSeparator"/>
-    </child>
-    <child>
-      <object class="GtkScrolledWindow" id="results_scrolled">
+      <object class="AdwToastOverlay">
+        <property name="hexpand">1</property>
         <property name="vexpand">1</property>
-        <property name="focusable">1</property>
-        <property name="overlay-scrolling">0</property>
-        <style>
-          <class name="scrollbar-style"/>
-        </style>
         <property name="child">
-          <object class="GtkViewport">
+          <object class="AdwBreakpointBin">
+            <property name="hexpand">1</property>
+            <property name="vexpand">1</property>
+            <property name="width-request">300</property>
+            <property name="height-request">320</property>
             <property name="child">
-              <object class="AdwClamp">
-                <property name="maximum-size">1000</property>
-                <property name="tightening-threshold">800</property>
-                <property name="child">
-                  <object class="GtkListBox" id="results_listbox">
-                    <property name="selection-mode">none</property>
-                    <style>
-                      <class name="clamped-message-list"/>
-                    </style>
-                    <child type="placeholder">
-                      <object class="AdwStatusPage" id="status_page">
-                        <property name="icon-name">lucide-search-symbolic</property>
-                        <property name="title" translatable="yes"></property>
+              <object class="GtkBox">
+                <property name="hexpand">1</property>
+                <property name="orientation">vertical</property>
+                <property name="spacing">6</property>
+                <child>
+                  <object class="GtkGrid" id="_search_header">
+                    <property name="row-spacing">6</property>
+                    <child>
+                      <object class="GtkBox">
+                        <property name="halign">start</property>
+                        <layout>
+                          <property name="column">0</property>
+                          <property name="row">0</property>
+                        </layout>
+                        <child>
+                          <object class="SearchContactFilter" id="_contact_filter"/>
+                        </child>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkBox" id="_query_box">
+                        <property name="hexpand">1</property>
+                        <property name="margin-start">24</property>
+                        <property name="margin-end">24</property>
                         <style>
-                          <class name="compact"/>
+                          <class name="linked"/>
                         </style>
+                        <child>
+                          <object class="GtkBox" id="_query_entry_box">
+                            <property name="hexpand">1</property>
+                            <style>
+                              <class name="search-query-entry"/>
+                            </style>
+                            <child>
+                              <object class="GtkSearchEntry" id="_search_entry">
+                                <property name="hexpand">1</property>
+                                <property name="focusable">1</property>
+                                <property name="width-chars">8</property>
+                                <property name="placeholder-text" translatable="yes">Search…</property>
+                              </object>
+                            </child>
+                            <child>
+                              <object class="GtkToggleButton" id="_use_query">
+                                <property name="active">1</property>
+                                <property name="valign">center</property>
+                                <property name="icon-name">lucide-text-cursor-input-symbolic</property>
+                                <style>
+                                  <class name="flat"/>
+                                  <class name="search-use-query"/>
+                                </style>
+                                <property name="tooltip-text" translatable="yes">Switch between search query and any text.</property>
+                                <accessibility>
+                                  <property name="label" translatable="yes">Use search query</property>
+                                </accessibility>
+                              </object>
+                            </child>
+                            <child>
+                              <object class="GtkMenuButton" id="_query_options_menu">
+                                <property name="icon-name">lucide-settings-2-symbolic</property>
+                                <property name="valign">center</property>
+                                <property name="margin-end">4</property>
+                                <style>
+                                  <class name="flat"/>
+                                  <class name="search-query-options"/>
+                                </style>
+                                <property name="tooltip-text" translatable="yes">Search Options</property>
+                                <accessibility>
+                                  <property name="label" translatable="yes">Search Options</property>
+                                </accessibility>
+                                <property name="popover">
+                                  <object class="GtkPopover">
+                                    <property name="child">
+                                      <object class="GtkBox">
+                                        <property name="orientation">vertical</property>
+                                        <property name="spacing">4</property>
+                                        <child>
+                                          <object class="GtkToggleButton" id="_whole_word">
+                                            <style>
+                                              <class name="flat"/>
+                                            </style>
+                                            <accessibility>
+                                              <property name="label" translatable="yes">Whole Word</property>
+                                            </accessibility>
+                                            <child>
+                                              <object class="GtkBox">
+                                                <property name="spacing">8</property>
+                                                <child>
+                                                  <object class="GtkImage">
+                                                    <property name="icon-name">lucide-whole-word-symbolic</property>
+                                                  </object>
+                                                </child>
+                                                <child>
+                                                  <object class="GtkLabel">
+                                                    <property name="xalign">0</property>
+                                                    <property name="hexpand">1</property>
+                                                    <property name="label" translatable="yes">Whole Word</property>
+                                                  </object>
+                                                </child>
+                                              </object>
+                                            </child>
+                                          </object>
+                                        </child>
+                                        <child>
+                                          <object class="GtkToggleButton" id="_match_case">
+                                            <style>
+                                              <class name="flat"/>
+                                            </style>
+                                            <accessibility>
+                                              <property name="label" translatable="yes">Match Case</property>
+                                            </accessibility>
+                                            <child>
+                                              <object class="GtkBox">
+                                                <property name="spacing">8</property>
+                                                <child>
+                                                  <object class="GtkImage">
+                                                    <property name="icon-name">lucide-case-sensitive-symbolic</property>
+                                                  </object>
+                                                </child>
+                                                <child>
+                                                  <object class="GtkLabel">
+                                                    <property name="xalign">0</property>
+                                                    <property name="hexpand">1</property>
+                                                    <property name="label" translatable="yes">Match Case</property>
+                                                  </object>
+                                                </child>
+                                              </object>
+                                            </child>
+                                          </object>
+                                        </child>
+                                        <child>
+                                          <object class="GtkToggleButton" id="_highlight">
+                                            <style>
+                                              <class name="flat"/>
+                                            </style>
+                                            <accessibility>
+                                              <property name="label" translatable="yes">Highlight</property>
+                                            </accessibility>
+                                            <child>
+                                              <object class="GtkBox">
+                                                <property name="spacing">8</property>
+                                                <child>
+                                                  <object class="GtkImage">
+                                                    <property name="icon-name">lucide-highlighter-symbolic</property>
+                                                  </object>
+                                                </child>
+                                                <child>
+                                                  <object class="GtkLabel">
+                                                    <property name="xalign">0</property>
+                                                    <property name="hexpand">1</property>
+                                                    <property name="label" translatable="yes">Highlight</property>
+                                                  </object>
+                                                </child>
+                                                <child>
+                                                  <object class="AdwShortcutLabel" id="_highlight_shortcut_label">
+                                                    <property name="valign">center</property>
+                                                    <style>
+                                                      <class name="shortcut-label-small"/>
+                                                    </style>
+                                                  </object>
+                                                </child>
+                                              </object>
+                                            </child>
+                                          </object>
+                                        </child>
+                                      </object>
+                                    </property>
+                                  </object>
+                                </property>
+                              </object>
+                            </child>
+                          </object>
+                        </child>
+                        <child>
+                          <object class="GtkButton" id="_search_button">
+                            <property name="sensitive">0</property>
+                            <property name="focusable">1</property>
+                            <property name="focus-on-click">0</property>
+                            <property name="tooltip-text" translatable="yes">Search</property>
+                            <property name="icon-name">lucide-search-symbolic</property>
+                            <accessibility>
+                              <property name="label" translatable="yes">Search</property>
+                            </accessibility>
+                          </object>
+                        </child>
+                        <layout>
+                          <property name="column">1</property>
+                          <property name="row">0</property>
+                        </layout>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkBox" id="_search_actions">
+                        <property name="spacing">6</property>
+                        <property name="halign">end</property>
+                        <layout>
+                          <property name="column">2</property>
+                          <property name="row">0</property>
+                        </layout>
+                        <child>
+                          <object class="GtkButton" id="_reset_button">
+                            <property name="icon-name">lucide-rotate-ccw-symbolic</property>
+                            <property name="focusable">1</property>
+                            <property name="tooltip-text" translatable="yes">Reset Search</property>
+                            <property name="focus-on-click">0</property>
+                          </object>
+                        </child>
+                        <child>
+                          <object class="GtkButton" id="_pop_out_button">
+                            <property name="icon-name">lucide-square-arrow-up-right-exit-symbolic</property>
+                            <property name="focusable">1</property>
+                            <property name="tooltip-text" translatable="yes">Open in Window</property>
+                          </object>
+                        </child>
+                        <child>
+                          <object class="GtkButton" id="_close_button">
+                            <property name="icon-name">lucide-x-symbolic</property>
+                            <property name="focusable">1</property>
+                            <property name="tooltip-text" translatable="yes">Close</property>
+                          </object>
+                        </child>
                       </object>
                     </child>
                   </object>
-                </property>
+                </child>
+                <child>
+                  <object class="SearchFilters" id="_search_filters"/>
+                </child>
+                <child>
+                  <object class="GtkSeparator"/>
+                </child>
+                <child>
+                  <object class="GtkScrolledWindow" id="_results_scrolled">
+                    <property name="vexpand">1</property>
+                    <property name="focusable">1</property>
+                    <property name="overlay-scrolling">0</property>
+                    <style>
+                      <class name="scrollbar-style"/>
+                    </style>
+                    <property name="child">
+                      <object class="GtkViewport">
+                        <property name="child">
+                          <object class="AdwClamp">
+                            <property name="maximum-size">1000</property>
+                            <property name="tightening-threshold">800</property>
+                            <property name="child">
+                              <object class="GtkListBox" id="_results_listbox">
+                                <property name="selection-mode">none</property>
+                                <style>
+                                  <class name="clamped-message-list"/>
+                                </style>
+                                <child type="placeholder">
+                                  <object class="AdwStatusPage" id="_status_page">
+                                    <property name="icon-name">lucide-search-symbolic</property>
+                                    <property name="title" translatable="yes"/>
+                                    <style>
+                                      <class name="compact"/>
+                                    </style>
+                                  </object>
+                                </child>
+                              </object>
+                            </property>
+                          </object>
+                        </property>
+                      </object>
+                    </property>
+                  </object>
+                </child>
+                <style>
+                  <class name="search-view"/>
+                </style>
               </object>
             </property>
+            <child>
+              <object class="AdwBreakpoint" id="_compact_breakpoint">
+                <condition>max-width: 500sp</condition>
+                <setter object="_search_header" property="column-spacing">6</setter>
+                <setter object="_query_box" property="margin-start">0</setter>
+                <setter object="_query_box" property="margin-end">0</setter>
+              </object>
+            </child>
           </object>
         </property>
       </object>
     </child>
-    <style>
-      <class name="search-view"/>
-    </style>
-  </object>
-  <object class="GtkBox" id="search_filter_groups">
-    <property name="orientation">vertical</property>
-    <property name="spacing">6</property>
-    <property name="margin-top">6</property>
-    <child>
-      <object class="AdwWrapBox" id="filter_sections">
-        <property name="margin-top">2</property>
-        <property name="child-spacing">16</property>
-        <property name="line-spacing">12</property>
-      </object>
-    </child>
-    <child>
-      <object class="GtkBox" id="active_filter_rows">
-        <property name="visible">false</property>
-        <property name="orientation">vertical</property>
-        <property name="spacing">6</property>
-        <style>
-          <class name="active-search-filters"/>
-        </style>
-        <child>
-          <object class="GtkScrolledWindow" id="selected_users_scrolled">
-            <property name="visible">false</property>
-            <property name="hscrollbar-policy">never</property>
-            <property name="propagate-natural-height">true</property>
-            <property name="max-content-height">160</property>
-          </object>
-        </child>
-      </object>
-    </child>
-  </object>
+  </template>
 </interface>

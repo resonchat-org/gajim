@@ -1165,7 +1165,6 @@ class ContactViewItem(Gtk.Grid, SignalManager):
     def run_destroy(self) -> None:
         self.unbind()
         self._disconnect_all()
-        self._account_badge.run_destroy()
         app.check_finalize(self)
 
     def _popup_menu(

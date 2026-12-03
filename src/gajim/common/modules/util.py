@@ -14,6 +14,7 @@ from typing import TypeVar
 import datetime as dt
 import logging
 from collections.abc import Callable
+from collections.abc import Generator
 from dataclasses import dataclass
 from functools import partial
 from functools import wraps
@@ -99,7 +100,7 @@ class LogAdapter(logging.LoggerAdapter[logging.Logger]):
         return f"({self.extra['account']}) {msg}", kwargs
 
 
-def as_task(func: Callable[P, T]) -> Callable[P, T]:
+def as_task(func: Callable[P, Generator[Any, Any, Any]]) -> Callable[P, Task]:
     @wraps(func)
     def func_wrapper(
         self: Any,
@@ -108,7 +109,7 @@ def as_task(func: Callable[P, T]) -> Callable[P, T]:
         callback: Callable[..., Any] | None = None,
         user_data: Any = None,
         **kwargs: Any,
-    ) -> T:
+    ) -> Task:
         task_ = Task(func(self, *args, **kwargs))  # type: ignore
         task_.set_timeout(timeout)
         app.register_task(self, task_)
@@ -117,7 +118,7 @@ def as_task(func: Callable[P, T]) -> Callable[P, T]:
         if callback is not None:
             task_.add_done_callback(callback)
         task_.start()
-        return task_  # type: ignore
+        return task_
 
     return func_wrapper
 

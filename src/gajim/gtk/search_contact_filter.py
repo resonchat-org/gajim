@@ -6,7 +6,6 @@ from __future__ import annotations
 
 from gi.repository import GObject
 from gi.repository import Gtk
-from gi.repository import Pango
 from nbxmpp import JID
 
 from gajim.common import app
@@ -18,61 +17,41 @@ from gajim.gtk.start_chat import ContactListItemKind
 from gajim.gtk.start_chat import ContactListView
 from gajim.gtk.start_chat import get_contact_list_model
 from gajim.gtk.util.classes import SignalManager
+from gajim.gtk.util.misc import get_ui_string
 from gajim.gtk.widgets import AccountBadge
 
 
+@Gtk.Template(string=get_ui_string("search_contact_tooltip.ui"))
+class SearchContactTooltip(Gtk.Box):
+    __gtype_name__ = "SearchContactTooltip"
+
+    badge: AccountBadge = Gtk.Template.Child()
+    jid: Gtk.Label = Gtk.Template.Child()
+
+
+@Gtk.Template(string=get_ui_string("search_contact_filter.ui"))
 class SearchContactFilter(Gtk.MenuButton, SignalManager):
     __gtype_name__ = "SearchContactFilter"
     __gsignals__ = {
         "contact-changed": (GObject.SignalFlags.RUN_LAST, None, (bool,)),
     }
 
+    _account_bar: Gtk.Box = Gtk.Template.Child()
+    _name_label: Gtk.Label = Gtk.Template.Child()
+    _search_entry: Gtk.SearchEntry = Gtk.Template.Child()
+    _scrolled: Gtk.ScrolledWindow = Gtk.Template.Child()
+
     def __init__(self) -> None:
-        Gtk.MenuButton.__init__(
-            self,
-            halign=Gtk.Align.START,
-            can_shrink=True,
-            has_tooltip=True,
-        )
+        Gtk.MenuButton.__init__(self)
         SignalManager.__init__(self)
 
         self._account: str | None = None
         self._jid: JID | None = None
         self._contact_view: ContactListView | None = None
 
-        self._account_badge = AccountBadge()
-        self._account_badge.set_halign(Gtk.Align.START)
-        self._tooltip_jid = Gtk.Label(
-            xalign=0, wrap=True, wrap_mode=Pango.WrapMode.WORD_CHAR, max_width_chars=48
-        )
-        self._contact_tooltip = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
-        self._contact_tooltip.append(self._account_badge)
-        self._contact_tooltip.append(self._tooltip_jid)
-        self._account_bar = Gtk.Box(valign=Gtk.Align.CENTER, height_request=14)
-        self._name_label = Gtk.Label(
-            ellipsize=Pango.EllipsizeMode.END, max_width_chars=24
-        )
-        label_box = Gtk.Box(spacing=6)
-        label_box.append(self._account_bar)
-        label_box.append(self._name_label)
-        self.set_child(label_box)
-
-        self._search_entry = Gtk.SearchEntry(placeholder_text=_("Search contacts…"))
+        self._contact_tooltip = SearchContactTooltip()
         self._connect(self._search_entry, "search-changed", self._on_search_changed)
         self._connect(self._search_entry, "activate", self._on_search_activate)
-
-        self._scrolled = Gtk.ScrolledWindow(
-            hscrollbar_policy=Gtk.PolicyType.NEVER,
-            propagate_natural_height=True,
-            max_content_height=400,
-            width_request=320,
-        )
-
-        popover_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
-        popover_box.append(self._search_entry)
-        popover_box.append(self._scrolled)
-
-        self.set_popover(Gtk.Popover(child=popover_box))
         self._connect(self, "notify::active", self._on_menu_button_active)
         self._connect(self, "query-tooltip", self._on_query_tooltip)
 
@@ -83,7 +62,6 @@ class SearchContactFilter(Gtk.MenuButton, SignalManager):
         self._disconnect_all()
         self.set_popover(None)
         self.set_has_tooltip(False)
-        self._account_badge.run_destroy()
         app.check_finalize(self)
 
     def _clear_contact_view(self) -> None:
@@ -111,14 +89,14 @@ class SearchContactFilter(Gtk.MenuButton, SignalManager):
         self._jid = jid
 
         if account is None or jid is None:
-            self._account_badge.set_visible(False)
+            self._contact_tooltip.badge.set_visible(False)
             self._account_bar.set_visible(False)
             self._name_label.set_text(_("All Contacts"))
-            self._tooltip_jid.set_text("")
+            self._contact_tooltip.jid.set_text("")
         else:
-            self._account_badge.set_account(account)
-            self._account_badge.set_visible(True)
-            self._tooltip_jid.set_text(str(jid))
+            self._contact_tooltip.badge.set_account(account)
+            self._contact_tooltip.badge.set_visible(True)
+            self._contact_tooltip.jid.set_text(str(jid))
             self._account_bar.set_css_classes(
                 ["account-identifier-bar", app.css_config.get_dynamic_class(account)]
             )

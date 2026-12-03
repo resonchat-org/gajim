@@ -203,9 +203,16 @@ class Discovery(BaseModule):
 
     @as_task
     def disco_muc(
-        self, jid: JID | str, request_vcard: bool = False, allow_redirect: bool = False
+        self,
+        jid: JID | str,
+        request_vcard: bool = False,
+        allow_redirect: bool = False,
+        *,
+        timeout: int | None = None,
+        callback: Callable[[Task], None] | None = None,
+        user_data: object = None,
     ) -> Generator[Any, Any]:
-
+        # as_task consumes the keyword-only task options before calling this generator.
         _task = yield  # noqa: F841
 
         self._log.info("Request MUC info for %s", jid)

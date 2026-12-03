@@ -550,23 +550,6 @@ class RosterItemExchangeBuilder(Builder):
     cancel_button: Gtk.Button
     accept_button: Gtk.Button
 
-class SearchViewBuilder(Builder):
-    search_box: Gtk.Box
-    search_header: Gtk.Grid
-    contact_box: Gtk.Box
-    query_box: Gtk.Box
-    query_entry_box: Gtk.Box
-    search_entry: Gtk.SearchEntry
-    search_button: Gtk.Button
-    search_actions: Gtk.Box
-    results_scrolled: Gtk.ScrolledWindow
-    results_listbox: Gtk.ListBox
-    status_page: Adw.StatusPage
-    search_filter_groups: Gtk.Box
-    filter_sections: Adw.WrapBox
-    active_filter_rows: Gtk.Box
-    selected_users_scrolled: Gtk.ScrolledWindow
-
 class ServiceDiscoveryWindowBuilder(Builder):
     service_discovery: Gtk.Box
     banner_agent_icon: Gtk.Image
@@ -893,12 +876,6 @@ def get_builder(
     instance: Any = None,
     widgets: list[str] = ...,
 ) -> RosterItemExchangeBuilder: ...  # noqa
-@overload
-def get_builder(
-    file_name: Literal["search_view.ui"],
-    instance: Any = None,
-    widgets: list[str] = ...,
-) -> SearchViewBuilder: ...  # noqa
 @overload
 def get_builder(
     file_name: Literal["service_discovery_window.ui"],
