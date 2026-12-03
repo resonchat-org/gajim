@@ -33,7 +33,9 @@ RUN apt-get install -y \
     gir1.2-gstreamer-1.0 \
     gir1.2-gtk-4.0 \
     gir1.2-gtksource-5 \
-    gir1.2-soup-3.0
+    gir1.2-soup-3.0 \
+    xauth \
+    xvfb
 
 # pycairo build deps
 RUN apt-get install -y \

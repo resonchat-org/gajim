@@ -17,6 +17,7 @@ from gi.repository import GObject
 from gi.repository import Gtk
 from nbxmpp.const import Chatstate
 from nbxmpp.modules.security_labels import SecurityLabel
+from nbxmpp.structs import Mention
 
 from gajim.common import app
 from gajim.common import events
@@ -30,6 +31,8 @@ from gajim.common.const import SimpleClientState
 from gajim.common.events import MessageSent
 from gajim.common.ged import EventHelper
 from gajim.common.i18n import _
+from gajim.common.mentions import deserialize_mentions
+from gajim.common.mentions import serialize_mentions
 from gajim.common.modules.contacts import BareContact
 from gajim.common.modules.contacts import GroupchatContact
 from gajim.common.modules.contacts import GroupchatParticipant
@@ -390,7 +393,9 @@ class MessageActionsBox(Gtk.Grid, EventHelper, SignalManager):
 
         draft = None
         if any([text, reply_pk]):
-            draft = Draft(text, reply_pk)
+            draft = Draft(
+                text, reply_pk, serialize_mentions(self._message_input.get_mentions())
+            )
 
         app.storage.archive.set_contact_value(
             self._contact.account, self._contact.jid, "draft", draft
@@ -407,6 +412,8 @@ class MessageActionsBox(Gtk.Grid, EventHelper, SignalManager):
 
         self._message_input.insert_text(draft.text)
 
+        self._message_input.set_mentions(deserialize_mentions(draft.mentions))
+
         if draft.reply_pk is None:
             return
 
@@ -415,6 +422,9 @@ class MessageActionsBox(Gtk.Grid, EventHelper, SignalManager):
             return
 
         self._enable_reply_mode(message)
+
+    def get_mentions(self) -> tuple[Mention, ...]:
+        return self._message_input.get_mentions()
 
     def clear(self) -> None:
         if self._client is not None and not self._client.is_destroyed():

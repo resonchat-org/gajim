@@ -569,7 +569,7 @@ class ChatList(Gtk.ListBox, EventHelper, SignalManager):
             return
 
         assert message.text is not None
-        row.add_unread(message.text)
+        row.add_unread(message)
 
     def _on_message_received(self, event: events.MessageReceived) -> None:
         row = self._chats.get((event.account, JID.from_string(event.jid)))

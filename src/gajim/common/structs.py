@@ -26,6 +26,7 @@ from nbxmpp.protocol import JID
 from nbxmpp.protocol import Message
 from nbxmpp.structs import EncryptionData
 from nbxmpp.structs import HatData
+from nbxmpp.structs import Mention
 from nbxmpp.structs import MucSubject
 from nbxmpp.structs import PresenceProperties
 from nbxmpp.util import generate_id
@@ -99,6 +100,7 @@ class OutgoingMessage:
     retraction_id: str | None = None
     oob_url: str | None = None
     play_sound: bool = True
+    mentions: tuple[Mention, ...] = ()
 
     type: MessageType = dataclasses.field(init=False)
     message_id: str = dataclasses.field(init=False)

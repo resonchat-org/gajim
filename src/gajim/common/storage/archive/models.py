@@ -13,6 +13,8 @@ from collections.abc import Iterator
 
 import sqlalchemy as sa
 from nbxmpp import JID
+from nbxmpp.structs import Mention as MentionData
+from nbxmpp.structs import MentionsData
 from sqlalchemy import ForeignKey
 from sqlalchemy import Index
 from sqlalchemy import Select
@@ -233,6 +235,34 @@ class OpenGraph(MappedAsDataclass, Base, UtilMixin, kw_only=True):
     description: Mapped[str | None] = mapped_column(default=None)
     image_type: Mapped[str | None] = mapped_column(default=None)
     image_bytes: Mapped[bytes | None] = mapped_column(default=None)
+
+
+class Mention(MappedAsDataclass, Base, UtilMixin, kw_only=True):
+    __tablename__ = "mention"
+    __table_args__ = (Index("idx_mention_message", "fk_message_pk"),)
+
+    pk: Mapped[int] = mapped_column(primary_key=True, init=False)
+    fk_message_pk: Mapped[int] = mapped_column(
+        ForeignKey("message.pk", ondelete="CASCADE"), init=False
+    )
+    occupant_id: Mapped[str | None] = mapped_column(default=None)
+    group: Mapped[str | None] = mapped_column(default=None)
+    uri: Mapped[str | None] = mapped_column(default=None)
+    begin: Mapped[int | None] = mapped_column(default=None)
+    end: Mapped[int | None] = mapped_column(default=None)
+    language: Mapped[str | None] = mapped_column(default=None)
+    active: Mapped[bool] = mapped_column(default=False)
+
+    @classmethod
+    def from_nbxmpp(cls, mention: MentionData) -> Mention:
+        values = {f.name: getattr(mention, f.name) for f in dataclasses.fields(mention)}
+        return cls(**values)
+
+    def to_nbxmpp(self) -> MentionData:
+        values = {
+            f.name: getattr(self, f.name) for f in dataclasses.fields(MentionData)
+        }
+        return MentionData(**values)
 
 
 class Reply(MappedAsDataclass, Base, UtilMixin, kw_only=True):
@@ -770,6 +800,7 @@ class Message(MappedAsDataclass, Base, UtilMixin, kw_only=True):
     )
 
     correction_id: Mapped[str | None] = mapped_column(default=None)
+    mention_count: Mapped[int | None] = mapped_column(default=None)
 
     corrections: Mapped[list[Message]] = relationship(
         lazy="raise",
@@ -898,6 +929,20 @@ class Message(MappedAsDataclass, Base, UtilMixin, kw_only=True):
         cascade="all, delete",
         passive_deletes=True,
     )
+    mentions: Mapped[list[Mention]] = relationship(
+        lazy="raise",
+        default_factory=list,
+        cascade="all, delete",
+        passive_deletes=True,
+        order_by=Mention.pk,
+    )
+
+    def get_mentions(self) -> MentionsData | None:
+        if self.mention_count is None:
+            return None
+        return MentionsData(
+            tuple(m.to_nbxmpp() for m in self.mentions), self.mention_count
+        )
 
     __table_args__ = (
         Index(

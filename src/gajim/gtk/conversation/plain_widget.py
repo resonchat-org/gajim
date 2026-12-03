@@ -12,6 +12,7 @@ from gi.repository import Gio
 from gi.repository import GLib
 from gi.repository import Gtk
 from gi.repository import Pango
+from nbxmpp.structs import Mention
 
 from gajim.common.emoji import EmojiData
 from gajim.common.styling import BaseHyperlink
@@ -49,11 +50,23 @@ class PlainWidget(Gtk.Box):
     def set_selectable(self, selectable: bool) -> None:
         self._text_widget.set_selectable(selectable)
 
-    def add_content(self, block: PlainBlock) -> None:
+    def add_content(
+        self, block: PlainBlock, mentions: tuple[Mention, ...] = ()
+    ) -> None:
         self._text_widget.print_text_with_styling(block)
+        leading = len(block.text) - len(block.text.lstrip())
+        self._text_widget.highlight_mentions(mentions, leading)
 
-    def add_action_phrase(self, text: str, nickname: str) -> None:
+    def add_action_phrase(
+        self, text: str, nickname: str, mentions: tuple[Mention, ...] = ()
+    ) -> None:
         self._text_widget.add_action_phrase(text, nickname)
+        mapped = tuple(
+            m.shifted(len(nickname) - 1)
+            for m in mentions
+            if m.begin is not None and m.begin >= 3
+        )
+        self._text_widget.highlight_mentions(mapped)
 
 
 class MessageLabel(Gtk.Label, SignalManager):
@@ -163,6 +176,26 @@ class MessageLabel(Gtk.Label, SignalManager):
         uris = process_uris(text)
         text = self._build_link_markup(text, uris)
         self.set_markup(process_non_spacing_marks(f"<i>{text}</i>"))
+
+    def highlight_mentions(
+        self, mentions: tuple[Mention, ...], leading: int = 0
+    ) -> None:
+        text = self.get_text()
+        attributes = self.get_attributes() or Pango.AttrList()
+        for mention in mentions:
+            if mention.begin is None or mention.end is None:
+                continue
+            start, end = mention.begin - leading, mention.end - leading
+            if not 0 <= start < end <= len(text):
+                continue
+            for attribute in (
+                Pango.attr_weight_new(Pango.Weight.BOLD),
+                Pango.attr_underline_new(Pango.Underline.SINGLE),
+            ):
+                attribute.start_index = len(text[:start].encode())
+                attribute.end_index = len(text[:end].encode())
+                attributes.insert(attribute)
+        self.set_attributes(attributes)
 
     def _on_activate_link(self, _label: Gtk.Label, uri: str) -> int:
         puri = parse_uri(uri)

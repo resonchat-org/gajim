@@ -9,6 +9,7 @@ import datetime as dt
 
 import nbxmpp
 import sqlalchemy.exc
+from nbxmpp.modules.mentions import set_mentions
 from nbxmpp.namespaces import Namespace
 from nbxmpp.protocol import JID
 from nbxmpp.structs import MessageProperties
@@ -241,6 +242,7 @@ class Message(BaseModule):
             self._account, remote_jid, timestamp, properties.security_label
         )
         reply = get_reply(properties.reply_data)
+        mentions = properties.bodies.get_mentions(properties.mentions)
 
         correction_id = None
         if properties.correction is not None:
@@ -266,6 +268,10 @@ class Message(BaseModule):
             oob=oob_data,
             security_label_=securitylabel_data,
             reply=reply,
+            mention_count=mentions.count if mentions is not None else None,
+            mentions=[mod.Mention.from_nbxmpp(m) for m in mentions.mentions]
+            if mentions is not None
+            else [],
             thread_id_=properties.thread,
             og=og_data,
         )
@@ -541,6 +547,8 @@ class Message(BaseModule):
             oob=oob_data,
             og=open_graph_data,
             reply=reply,
+            mention_count=len(message.mentions) if message.mentions else None,
+            mentions=[mod.Mention.from_nbxmpp(m) for m in message.mentions],
             security_label_=securitylabel_data,
             occupant_=occupant,
         )
@@ -608,6 +616,11 @@ def build_message_stanza(message: OutgoingMessage, own_jid: JID) -> nbxmpp.Messa
             message.reply_data.fallback_start,
             message.reply_data.fallback_end,
         )
+
+    offset = (
+        len(message.reply_data.fallback_text) if message.reply_data is not None else 0
+    )
+    set_mentions(stanza, (m.shifted(offset) for m in message.mentions))
 
     # OGP link previews
     if message.open_graph_data is not None:

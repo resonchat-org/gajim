@@ -7,6 +7,7 @@ from __future__ import annotations
 from typing import NamedTuple
 
 from dataclasses import dataclass
+from dataclasses import field
 from datetime import datetime
 from datetime import UTC
 from enum import Enum
@@ -334,6 +335,7 @@ class CallType(Enum):
 class Draft:
     text: str
     reply_pk: int | None
+    mentions: list[dict[str, object]] = field(default_factory=list[dict[str, object]])
 
 
 MUC_DISCO_ERRORS = {
@@ -845,6 +847,23 @@ SASL_ERRORS = {
 
 
 COMMON_FEATURES = [
+    Namespace.MENTIONS,
+    Namespace.MARKUP,
+    *(
+        Namespace.MENTIONS + "#" + suffix
+        for suffix in (
+            "channel",
+            "associations",
+            "moderators",
+            "participants",
+            "visitors",
+            "owners",
+            "admins",
+            "members",
+            "none",
+            "hats",
+        )
+    ),
     Namespace.BYTESTREAM,
     Namespace.MUC,
     Namespace.COMMANDS,

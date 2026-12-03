@@ -69,6 +69,7 @@ from gajim.common.util.decorators import event_filter
 from gajim.common.util.text import format_fingerprint
 
 ALLOWED_TAGS = [
+    ("markup", Namespace.MARKUP),
     ("request", Namespace.RECEIPTS),
     ("active", Namespace.CHATSTATES),
     ("gone", Namespace.CHATSTATES),
@@ -383,6 +384,14 @@ class OMEMO(BaseModule, CryptoModule):
         if not message.has_text():
             return False
 
+        if message.mentions:
+            if not isinstance(message.contact, GroupchatContact):
+                raise ValueError("Intentional mentions require a group chat")
+            if not message.contact.settings.get("send_omemo_mentions"):
+                raise ValueError(
+                    "Explicit OMEMO mentions require consent to visible metadata"
+                )
+
         remote_jid = message.contact.jid
 
         client = app.get_client(self._account)
@@ -401,7 +410,7 @@ class OMEMO(BaseModule, CryptoModule):
         create_omemo_message(
             message.get_stanza(),
             omemo_message,  # type: ignore
-            node_whitelist=ALLOWED_TAGS,  # type: ignore
+            node_whitelist=ALLOWED_TAGS,
         )
 
         if message.is_groupchat:

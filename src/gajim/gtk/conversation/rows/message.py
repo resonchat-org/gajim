@@ -29,7 +29,7 @@ from gajim.common.storage.archive.const import MessageState
 from gajim.common.storage.archive.const import MessageType
 from gajim.common.storage.archive.models import Message
 from gajim.common.types import ChatContactT
-from gajim.common.util.muc import message_needs_highlight
+from gajim.common.util.muc import message_has_mention
 from gajim.common.util.preview import GeoPreview
 from gajim.common.util.preview import get_preview_data
 from gajim.common.util.preview import UrlPreview
@@ -45,6 +45,7 @@ from gajim.gtk.conversation.rows.widgets import DateTimeLabel
 from gajim.gtk.conversation.rows.widgets import MentionIndicator
 from gajim.gtk.conversation.rows.widgets import MessageIcons
 from gajim.gtk.conversation.rows.widgets import NicknameLabel
+from gajim.gtk.mentions import MentionsButton
 from gajim.gtk.menus import GajimMenu
 from gajim.gtk.menus import get_chat_row_menu
 from gajim.gtk.preview.geo import GeoPreviewWidget
@@ -182,6 +183,12 @@ class MessageRow(BaseRow):
             message = corrected_message
             self._message = corrected_message
 
+        mention_data = message.get_mentions()
+        if mention_data is not None and mention_data.mentions:
+            self._meta_box.append(
+                MentionsButton(mention_data.mentions, message.text or "", self._contact)
+            )
+
         self.pk = message.pk
 
         self.encryption = message.encryption
@@ -201,9 +208,14 @@ class MessageRow(BaseRow):
 
             case _:
                 self._message_widget = MessageWidget(self._contact.account)
-                self._message_widget.add_with_styling(self.text, nickname=self.name)
+                data = message.get_mentions()
+                self._message_widget.add_with_styling(
+                    self.text,
+                    nickname=self.name,
+                    mentions=data.mentions if data is not None else (),
+                )
                 if self._contact.is_groupchat and not self._is_outgoing:
-                    self._apply_highlight(self.text)
+                    self._apply_highlight()
 
         if message.reply is not None:
             referenced_message = message.get_referenced_message()
@@ -347,14 +359,12 @@ class MessageRow(BaseRow):
             return displaymarking, markup
         return None
 
-    def _apply_highlight(self, text: str) -> None:
+    def _apply_highlight(self) -> None:
         assert isinstance(self._contact, GroupchatContact)
         if self._contact.nickname is None:
             return
 
-        needs_highlight = message_needs_highlight(
-            text, self._contact.nickname, str(self._client.jid)
-        )
+        needs_highlight = message_has_mention(self._message, self._contact)
         self._mention_indicator.set_visible(needs_highlight)
         self._message_icons.set_mention_icon_visibe(needs_highlight)
 

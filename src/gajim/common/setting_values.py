@@ -332,6 +332,9 @@ AllAccountSettingsT = bool | int | str
 
 
 BoolGroupChatSettings = Literal[
+    "mention_implicit",
+    "mention_groups",
+    "send_omemo_mentions",
     "notify_on_all_messages",
     "print_join_left",
     "print_status",
@@ -440,6 +443,9 @@ ACCOUNT_SETTINGS = {
         "speller_language": "",
     },
     "group_chat": {
+        "mention_implicit": True,
+        "mention_groups": True,
+        "send_omemo_mentions": False,
         "enable_link_preview": HAS_APP_DEFAULT,
         "encryption": HAS_ACCOUNT_DEFAULT,
         "mute_until": "",

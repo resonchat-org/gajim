@@ -44,6 +44,7 @@ class CompletionPopover(Gtk.Popover):
 
         self._message_input = message_input
         self._provider: BaseCompletionProvider | None = None
+        self._picked_item: BaseCompletionListItem | None = None
         self._widget_cls: type[BaseCompletionViewItem[Any]] | None = None
 
         controller = Gtk.EventControllerKey(
@@ -76,6 +77,9 @@ class CompletionPopover(Gtk.Popover):
     def get_provider_id(self) -> str:
         assert self._provider is not None
         return self._provider.id
+
+    def get_picked_item(self) -> BaseCompletionListItem | None:
+        return self._picked_item
 
     def set_provider(self, provider: BaseCompletionProvider) -> None:
         if self._provider is provider:
@@ -127,7 +131,9 @@ class CompletionPopover(Gtk.Popover):
         model = cast(Gtk.SingleSelection, list_view.get_model())
         assert model is not None
         item = cast(BaseCompletionListItem, model.get_item(position))
+        self._picked_item = item
         self.emit("completion-picked", item.get_text())
+        self._picked_item = None
 
     def _on_extended_item_activated(
         self, list_view: Gtk.ListView, complete_string: str

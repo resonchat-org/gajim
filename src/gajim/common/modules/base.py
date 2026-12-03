@@ -42,6 +42,7 @@ from nbxmpp.modules.last_activity import LastActivity
 from nbxmpp.modules.location import Location
 from nbxmpp.modules.mam import MAM
 from nbxmpp.modules.mds import MDS
+from nbxmpp.modules.mentions import Mentions
 from nbxmpp.modules.message import BaseMessage
 from nbxmpp.modules.mood import Mood
 from nbxmpp.modules.muc.hats import Hats
@@ -213,6 +214,8 @@ class BaseModule(EventHelper):
     def _nbxmpp(self, name: Literal["BaseMessage"]) -> BaseMessage: ...
     @overload
     def _nbxmpp(self, name: Literal["MDS"]) -> MDS: ...
+    @overload
+    def _nbxmpp(self, name: Literal["Mentions"]) -> Mentions: ...
     @overload
     def _nbxmpp(self, name: Literal["Mood"]) -> Mood: ...
     @overload
