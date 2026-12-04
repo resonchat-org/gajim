@@ -232,7 +232,6 @@ class CoreApplication(ged.EventHelper):
 
     def _start_shutdown(self) -> None:
         self._log.info("Start Shutdown")
-        self._shutdown_started = True
         accounts_to_disconnect: dict[str, Client] = {}
 
         for client in app.get_clients():
@@ -240,16 +239,16 @@ class CoreApplication(ged.EventHelper):
                 accounts_to_disconnect[client.account] = client
 
         if not accounts_to_disconnect:
-            self._shutdown_core()
-            self._shutdown_complete()
+            self._finish_shutdown()
             return
 
         def _on_disconnect(event: AccountDisconnected) -> None:
             accounts_to_disconnect.pop(event.account)
             if not accounts_to_disconnect:
-                self._shutdown_core()
-                self._shutdown_complete()
-                return
+                app.ged.remove_event_handler(
+                    "account-disconnected", ged.POSTGUI, _on_disconnect
+                )
+                self._finish_shutdown()
 
         app.ged.register_event_handler(
             "account-disconnected", ged.POSTGUI, _on_disconnect
@@ -257,6 +256,10 @@ class CoreApplication(ged.EventHelper):
 
         for client in accounts_to_disconnect.values():
             client.change_status("offline", "")
+
+    def _finish_shutdown(self) -> None:
+        self._shutdown_core()
+        self._shutdown_complete()
 
     def _shutdown_core(self) -> None:
         if self._core_shutdown_done:
