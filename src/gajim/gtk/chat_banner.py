@@ -87,9 +87,6 @@ class ChatBanner(Gtk.Box, EventHelper, SignalManager):
 
         self._connect(self._copy_jid_button, "clicked", self._on_copy_jid_clicked)
         self._connect(
-            self._toggle_roster_button, "clicked", self._on_toggle_roster_clicked
-        )
-        self._connect(
             self._share_menu_button, "notify::active", self._on_share_activated
         )
         self._chat_menu_button.set_create_popup_func(self._set_chat_menu)
@@ -417,9 +414,6 @@ class ChatBanner(Gtk.Box, EventHelper, SignalManager):
     def _on_copy_jid_clicked(self, _button: Gtk.Button) -> None:
         self.get_clipboard().set(self._get_share_uri())
         self._share_popover.popdown()
-
-    def _on_toggle_roster_clicked(self, _button: Gtk.Button) -> None:
-        app.window.get_layout().toggle_roster()
 
     def set_roster_open(self, roster_open: bool) -> None:
         icon = (
