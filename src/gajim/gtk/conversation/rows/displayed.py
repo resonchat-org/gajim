@@ -40,10 +40,9 @@ class DisplayedRow(BaseRow):
 
         self._update_state()
 
-    def do_unroot(self) -> None:
-        BaseRow.do_unroot(self)
-        del self._timestamp_label
-        del self._avatar_stack
+    def run_destroy(self) -> None:
+        self._timestamp_label.run_destroy()
+        self._avatar_stack.run_destroy()
 
     def has_markers(self) -> bool:
         return bool(self._markers)

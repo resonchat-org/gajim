@@ -116,6 +116,7 @@ class MainWindow(Adw.ApplicationWindow, EventHelper):  # ty: ignore[invalid-meth
         self.set_default_icon_name("gajim")
 
         self._startup_finished: bool = False
+        self._window_active_id: int | None = None
         self._chat_list_visible_before_focus: bool = True
 
         self._restore_search_on_expand = False
@@ -156,7 +157,9 @@ class MainWindow(Adw.ApplicationWindow, EventHelper):  # ty: ignore[invalid-meth
         )
         self._update_navigation()
 
-        self.connect("notify::is-active", self._on_window_active)
+        self._window_active_id = self.connect(
+            "notify::is-active", self._on_window_active
+        )
         self.connect("close-request", self._on_close_request)
 
         controller = Gtk.EventControllerMotion(
@@ -1539,6 +1542,13 @@ class MainWindow(Adw.ApplicationWindow, EventHelper):  # ty: ignore[invalid-meth
             window_width, window_height = self.get_width(), self.get_height()
             app.settings.set("mainwin_width", window_width)
             app.settings.set("mainwin_height", window_height)
+
+    def run_destroy(self) -> None:
+        if self._window_active_id is not None:
+            self.disconnect(self._window_active_id)
+            self._window_active_id = None
+
+        self._chat_page.run_destroy()
 
     def reload_view(self, *args: Any) -> None:
         self.get_control().get_conversation_view().reload()

@@ -144,14 +144,17 @@ class ActivityListView(Gtk.ListView, SignalManager, EventHelper):
             events.ReactionUpdated: Reaction,
         }
 
-    def do_unroot(self) -> None:
-        # The filter func needs to be unset before calling do_unroot (see #12213)
-        self._custom_filter.set_filter_func(None)
-        Gtk.ListView.do_unroot(self)
-        self._disconnect_all()
+    def run_destroy(self) -> None:
+        self.unregister_events()
         app.plugin_repository.disconnect_all_from_obj(self)
-
         GLib.source_remove(self._timer_id)
+
+        self.set_model(None)
+        self.set_factory(None)
+        self._disconnect_all()
+        # Clear the callback before GTK tears down the list view (see #12213).
+        self._custom_filter.set_filter_func(None)
+
         app.check_finalize(self._model)
         app.check_finalize(self._filter_model)
         app.check_finalize(self._selection_model)
@@ -165,7 +168,7 @@ class ActivityListView(Gtk.ListView, SignalManager, EventHelper):
 
     def set_page(self, page: ActivityPage) -> None:
         self._activity_page = page
-        self._activity_page.connect("page-removed", self._on_activity_page_removed)
+        self._connect(page, "page-removed", self._on_activity_page_removed)
 
     def _on_activity_page_removed(
         self, page: ActivityPage, item: ActivityListItemT

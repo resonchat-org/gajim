@@ -43,17 +43,17 @@ class TestAvatarStack(GajimAppWindow):
         box = Gtk.Box(halign=Gtk.Align.CENTER, valign=Gtk.Align.CENTER, hexpand=True)
         self.set_child(box)
 
-        avatar_stack = AvatarStack(ACCOUNT)
-        box.append(avatar_stack)
+        self._avatar_stack = AvatarStack(ACCOUNT)
+        box.append(self._avatar_stack)
 
         markers = app.storage.archive.get_last_display_markers(
             "testacc1", JID.from_string("user@domain.org")
         )
         markers = [DisplayedMarkerData.from_model(ACCOUNT, m) for m in markers]
-        avatar_stack.set_data(markers)
+        self._avatar_stack.set_data(markers)
 
     def _cleanup(self) -> None:
-        pass
+        self._avatar_stack.run_destroy()
 
 
 def insert_test_markers() -> None:

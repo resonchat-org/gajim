@@ -242,9 +242,8 @@ class TimeLabel(Gtk.Label):
         self._timestamp = None
         app.pulse_manager.add_callback(self.pulse)
 
-    def do_unroot(self) -> None:
+    def run_destroy(self) -> None:
         app.pulse_manager.remove_callback(self.pulse)
-        Gtk.Label.do_unroot(self)
 
     def set_timestamp(self, timestamp: dt.datetime) -> None:
         self._timestamp = timestamp

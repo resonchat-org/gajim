@@ -190,13 +190,14 @@ class PreviewWidget(Gtk.Box, SignalManager):
             self._info_message = _("Automatic preview disabled")
             self._set_widget_state(PreviewState.OFFER_DOWNLOAD)
 
-    def do_unroot(self) -> None:
+    def run_destroy(self) -> None:
         self._disconnect_all()
-        if isinstance(self._widget, AudioPreviewWidget):
+        if isinstance(self._widget, (AudioPreviewWidget, ImagePreviewWidget)):
             self._widget.run_destroy()
+            self._widget = None
+        self.remove(self._menu_popover)
         del self._menu_popover
-        del self._http_obj
-        Gtk.Box.do_unroot(self)
+        self._http_obj = None
 
     def get_text(self) -> str:
         return self._uri

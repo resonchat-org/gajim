@@ -117,10 +117,13 @@ class SearchView(Gtk.Box, SignalManager, EventHelper):
         self._connect(self._ui.results_scrolled, "edge-reached", self._on_edge_reached)
         self._connect(self._ui.results_listbox, "row-activated", self._on_row_activated)
 
-    def do_unroot(self) -> None:
+    def run_destroy(self) -> None:
         self._disconnect_all()
         self.unregister_events()
-        Gtk.Box.do_unroot(self)
+        self._search_filters.run_destroy()
+        self._ui.results_listbox.set_header_func(None)
+        self._ui.results_listbox.remove_all()
+        self._results_iterator = None
         app.check_finalize(self)
 
     def _on_account_state(self, _event: Any) -> None:
@@ -636,9 +639,8 @@ class SearchFilters(Gtk.Expander, SignalManager):
             self._on_date_reset_clicked,
         )
 
-    def do_unroot(self) -> None:
+    def run_destroy(self) -> None:
         self._disconnect_all()
-        Gtk.Expander.do_unroot(self)
         self._ui.filter_from_dropdown.run_destroy()
         app.check_finalize(self)
 

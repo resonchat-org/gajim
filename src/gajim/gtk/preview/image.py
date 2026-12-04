@@ -221,6 +221,7 @@ class ImagePreviewWidget(Gtk.Box, SignalManager):
         self._thumb_path = thumb_path
         self._filename = filename
         self._mime_type = mime_type
+        self._destroyed = False
 
         self._layout = ImagePreviewLayout()
         self.set_layout_manager(self._layout)
@@ -321,6 +322,9 @@ class ImagePreviewWidget(Gtk.Box, SignalManager):
         return GLib.SOURCE_REMOVE
 
     def _display_image_preview(self) -> None:
+        if self._destroyed:
+            return
+
         if self._mime_type == "image/gif" and PillowLoader.is_image_animated(
             self._orig_path
         ):
@@ -419,7 +423,10 @@ class ImagePreviewWidget(Gtk.Box, SignalManager):
     ) -> None:
         self._file_control_buttons.set_visible(False)
 
-    def do_unroot(self) -> None:
+    def run_destroy(self) -> None:
+        self._destroyed = True
         self._layout.reset()
-        Gtk.Box.do_unroot(self)
         self._disconnect_all()
+        child = self._content_overlay.get_child()
+        if isinstance(child, AnimatedImage):
+            child.run_destroy()

@@ -109,13 +109,15 @@ class Task:  # noqa: PLW1641
 class PulseManager:
     def __init__(self) -> None:
         self._callbacks: list[Callable[[], Any]] = []
-        self._timeout_id = GLib.timeout_add_seconds(60, self._execute_pulse)
+        self._timeout_id: int | None = GLib.timeout_add_seconds(60, self._execute_pulse)
 
     def add_callback(self, callback: Callable[[], Any]) -> None:
         self._callbacks.append(callback)
 
     def remove_callback(self, callback: Callable[[], Any]) -> None:
-        self._callbacks.remove(callback)
+        # Widgets can be destroyed after shutdown has cleared the callbacks.
+        if self._timeout_id is not None:
+            self._callbacks.remove(callback)
 
     def _execute_pulse(self) -> bool:
         log.info("Execute pulse for %s callbacks", len(self._callbacks))
@@ -129,5 +131,7 @@ class PulseManager:
 
     def shutdown(self) -> None:
         log.info("Shutdown Pulse Manager")
-        GLib.source_remove(self._timeout_id)
+        if self._timeout_id is not None:
+            GLib.source_remove(self._timeout_id)
+            self._timeout_id = None
         self._callbacks.clear()
