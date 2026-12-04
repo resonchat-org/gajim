@@ -62,6 +62,13 @@ class AccountJidParam(VariantMixin):
 
 
 @dataclass
+class MucInviteParticipantParam(VariantMixin):
+    account: str
+    jid: JID
+    invitee: Optional[JID]  # noqa: UP007, UP045
+
+
+@dataclass
 class OccupantParam(VariantMixin):
     account: str
     jid: JID

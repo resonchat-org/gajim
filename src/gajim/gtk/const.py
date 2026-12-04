@@ -233,6 +233,7 @@ MAIN_WIN_ACTIONS = [
     ("send-message", None, False),
     ("muc-change-nickname", None, False),
     ("muc-invite", None, False),
+    ("muc-invite-participant", "a{sv}", False),
     ("muc-contact-info", "s", False),
     ("muc-execute-command", "s", False),
     ("muc-ban", "s", False),
