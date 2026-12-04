@@ -233,6 +233,7 @@ class MainWindowLayout(SignalManager):
         self._connect(split_view, "notify::show-sidebar", self._update_sidebar_button)
         self._connect(sidebar_button, "clicked", self._toggle_sidebar)
 
+        self._connect(self._chat_page, "chat-selected", self.show_chat_stack)
         self._connect(self._chat_stack, "content-changed", self.commit)
         search_view = self._chat_stack.get_search_view()
         self._connect(search_view, "hide-search", self.hide_search)
