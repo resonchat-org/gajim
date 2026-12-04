@@ -291,7 +291,7 @@ class GajimApplication(Adw.Application, CoreApplication):
         CoreApplication._start_shutdown(self)
 
     def _finish_shutdown(self) -> None:
-        app.window.get_chat_stack().run_destroy()
+        app.window.run_destroy()
         super()._finish_shutdown()
 
     def _shutdown_complete(self) -> None:

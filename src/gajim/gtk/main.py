@@ -1370,12 +1370,17 @@ class MainWindow(Adw.ApplicationWindow, EventHelper):  # ty: ignore[invalid-meth
         app.ged.raise_event(events.PrepareForShutdown())
 
         if self._layout is not None:
-            self._layout.run_destroy()
+            self._layout.save_widths()
 
         if self.is_visible():
             window_width, window_height = self.get_width(), self.get_height()
             app.settings.set("mainwin_width", window_width)
             app.settings.set("mainwin_height", window_height)
+
+    def run_destroy(self) -> None:
+        if self._layout is not None:
+            self._layout.run_destroy()
+        self._chat_page.run_destroy()
 
     def reload_view(self, *args: Any) -> None:
         self.get_control().get_conversation_view().reload()

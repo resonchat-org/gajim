@@ -76,6 +76,9 @@ class ChatPage(Gtk.Paned):
 
         self._add_actions()
 
+    def run_destroy(self) -> None:
+        self._chat_stack.run_destroy()
+
     def _add_actions(self):
         actions = [
             ("focus-search", None, self._on_focus_search),

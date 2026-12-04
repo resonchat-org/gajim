@@ -259,7 +259,6 @@ class MainWindowLayout(SignalManager):
             window.add_breakpoint(adw_breakpoint)
 
     def run_destroy(self) -> None:
-        self._remember_widths()
         self._disconnect_all()
 
     def show_page_list(self) -> None:
@@ -390,7 +389,7 @@ class MainWindowLayout(SignalManager):
     def commit(self, *_args: object) -> None:
         shown = self._resolve(was_narrow=self._shown.narrow)
         if shown != self._shown:
-            self._remember_widths()
+            self.save_widths()
             previous = self._shown
             self._shown = shown
             self._apply(previous)
@@ -415,7 +414,7 @@ class MainWindowLayout(SignalManager):
             return CHAT_WITH_ROSTER_MIN
         return CHAT_MIN
 
-    def _remember_widths(self) -> None:
+    def save_widths(self) -> None:
         if self._shown.both_columns:
             self._chat_list_pane.save_width()
         if self._shown.roster == RosterMode.BESIDE:
