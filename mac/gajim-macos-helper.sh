@@ -90,14 +90,28 @@ function build_env() {
         python_v -m venv ${VENV_FOLDER}
     fi
 
-    if [ $TAG != 0 ]; then
-        git checkout $TAG
+    # CI already checked out the release ref; don't git-checkout again (breaks submodules).
+    if [ "$TAG" != "0" ] && [ "$GAJIM_CI_BUILD" = "0" ]; then
+        git checkout "$TAG"
     fi
 
     activate_env
     python_v -m pip install git+https://github.com/pyinstaller/pyinstaller.git
+    # PQ stack: vendor nbxmpp + maturin omemo_pq (not upstream --group=source).
+    if [ -x ./scripts/ci_install_pq.sh ]; then
+        PYTHON="python${PYTHON_VERSION}" ./scripts/ci_install_pq.sh
+    else
+        python_v -m pip install 'omemo-dr>=1.2.0,<2.0.0' ./vendor/python-nbxmpp
+        _pq_wheels="$(mktemp -d)"
+        ( cd vendor/pq-omemo-2/python && maturin build --release -i "python${PYTHON_VERSION}" -o "$_pq_wheels" )
+        python_v -m pip install "$_pq_wheels"/omemo_pq-*.whl
+        rm -rf "$_pq_wheels"
+    fi
     python_v ./make.py build --dist macos
-    python_v -m pip install .[sentry,distro] --group=source
+    # omemo-pq is not on PyPI — install gajim without re-resolving it; force vendor nbxmpp.
+    python_v -m pip install --upgrade --no-deps .
+    python_v -m pip install --upgrade sentry-sdk distro || true
+    python_v -m pip install --upgrade --force-reinstall --no-deps ./vendor/python-nbxmpp
     deactivate_env
 }
 
@@ -105,7 +119,40 @@ function create_dmg() {
     activate_env
     pyinstaller mac/gajim.spec
     rm -rf dist/launch
-    hdiutil create -volname Gajim -srcfolder dist -ov -format UDZO gajim-build.dmg
+
+    # Stage only the .app — hdiutil on GHA often fails with "Resource busy"
+    # when packaging the whole dist/ tree (Spotlight / leftover mounts).
+    rm -rf dmg_stage
+    mkdir dmg_stage
+    if [ ! -d dist/Gajim.app ]; then
+        echo "ERROR: dist/Gajim.app missing after pyinstaller" >&2
+        deactivate_env
+        exit 1
+    fi
+    cp -R dist/Gajim.app dmg_stage/
+    sync
+
+    # Detach any leftover volume from a previous attempt
+    hdiutil detach "/Volumes/Gajim" -force 2>/dev/null || true
+    rm -f gajim-build.dmg
+
+    # Retry: GHA runners intermittently return "Resource busy"
+    dmg_ok=0
+    for attempt in 1 2 3 4 5; do
+        echo "hdiutil create attempt ${attempt}..."
+        if hdiutil create -volname Gajim -srcfolder dmg_stage -ov -format UDZO gajim-build.dmg; then
+            dmg_ok=1
+            break
+        fi
+        hdiutil detach "/Volumes/Gajim" -force 2>/dev/null || true
+        sleep 5
+    done
+    rm -rf dmg_stage
+    if [ "$dmg_ok" != "1" ]; then
+        echo "ERROR: hdiutil create failed after retries" >&2
+        deactivate_env
+        exit 1
+    fi
     deactivate_env
 }
 

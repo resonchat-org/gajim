@@ -19,6 +19,12 @@ modules_list = [
     os.path.basename(f)[:-3] for f in modules if not f.endswith("__init__.py")
 ]
 hiddenimports = ["gajim.common.modules." + m for m in modules_list]
+hiddenimports += [
+    "omemo_pq",
+    "omemo_pq._native",
+    "omemo_pq.payload",
+    "nbxmpp.modules.omemo_pq",
+]
 
 gst_include_plugins = [
     "app",

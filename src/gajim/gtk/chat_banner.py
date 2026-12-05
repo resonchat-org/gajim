@@ -389,6 +389,9 @@ class ChatBanner(Gtk.Box, EventHelper, SignalManager):
         if self._contact.is_groupchat:
             return jid.to_iri(XmppUriQuery.JOIN.value)
         else:
+            encryption = self._contact.settings.get("encryption")
+            if encryption == "OMEMOPQ":
+                return self._client.get_module("OMEMOPQ").compose_trust_uri(jid)
             return self._client.get_module("OMEMO").compose_trust_uri(jid)
 
     def _on_share_activated(self, _button: Gtk.MenuButton, *args: Any) -> None:

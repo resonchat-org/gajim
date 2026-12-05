@@ -12,11 +12,11 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Gajim\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-31 11:52+0000\n"
+"POT-Creation-Date: 2026-12-05 20:44+0800\n"
 "PO-Revision-Date: 2026-10-31 14:20+0000\n"
 "Last-Translator: Codimp <contact@lithio.fr>\n"
-"Language-Team: French <https://translate.gajim.org/projects/gajim/master/fr/>"
-"\n"
+"Language-Team: French <https://translate.gajim.org/projects/gajim/master/fr/"
+">\n"
 "Language: fr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -933,6 +933,14 @@ msgstr "Date de Naissance"
 msgid "Blind Trust"
 msgstr "Confiance aveugle"
 
+#, fuzzy
+msgid ""
+"Blindly trust new PQ devices until you verify them (stops after any device "
+"is verified)"
+msgstr ""
+"Faire confiance aveuglément aux nouveaux appareils jusqu'à ce qu'ils soient "
+"vérifiés"
+
 msgid "Blindly trust new devices"
 msgstr "Faire confiance aveuglément aux nouveaux appareils"
 
@@ -1588,6 +1596,9 @@ msgstr "Valeur par défaut pour les nouveaux salons de discussion"
 msgid "Default for new public group chats"
 msgstr "Valeur par défaut pour les nouveaux salons de discussion publics"
 
+msgid "Default new chats to PQ-OMEMO2 instead of classic OMEMO"
+msgstr ""
+
 msgid "Delete"
 msgstr "Supprimer"
 
@@ -1833,6 +1844,9 @@ msgstr "Activer le compte"
 msgid "Enable KeepassXC Integration"
 msgstr "Activer l'intégration de KeepassXC"
 
+msgid "Enable PQ OMEMO2"
+msgstr ""
+
 msgid "Enabled"
 msgstr "Activé"
 
@@ -1874,6 +1888,14 @@ msgstr "Chiffrement (OpenPGP)"
 #, python-format
 msgid "Encryption (OpenPGP) – %(account)s"
 msgstr "Chiffrement (OpenPGP) – %(account)s"
+
+#, fuzzy
+msgid "Encryption (PQ-OMEMO2)"
+msgstr "Chiffrement (OMEMO)"
+
+#, fuzzy, python-format
+msgid "Encryption (PQ-OMEMO2) – %(account)s"
+msgstr "Chiffrement (OMEMO) – %(account)s"
 
 msgid "Encryption Error"
 msgstr "Erreur de chiffrement"
@@ -2239,6 +2261,9 @@ msgstr "Version %s de Gajim disponible"
 msgid "Gajim - Error"
 msgstr "Gajim - Erreur"
 
+msgid "Gajim Team"
+msgstr "L'équipe Gajim"
+
 msgid "Gajim Themes"
 msgstr "Thèmes de Gajim"
 
@@ -2498,8 +2523,8 @@ msgstr ""
 
 msgid "If enabled, Gajim offers to download plugins hosted on gajim.org"
 msgstr ""
-"Si activé, Gajim propose de télécharger des extensions hébergées sur gajim."
-"org"
+"Si activé, Gajim propose de télécharger des extensions hébergées sur "
+"gajim.org"
 
 msgid "If enabled, Gajim will ignore incoming attention requests (\"wizz\")."
 msgstr "Si activé, Gajim ignorera les demandes d'attention (\"wizz\")."
@@ -3403,6 +3428,9 @@ msgstr ""
 msgid "PNG files"
 msgstr "Fichiers PNG"
 
+msgid "PQ OMEMO2"
+msgstr ""
+
 msgid "Packages"
 msgstr "Paquets"
 
@@ -3620,8 +3648,15 @@ msgstr "Le port doit être un nombre entre 0 et 65535"
 msgid "Post Office Box"
 msgstr "Boîte postale"
 
+msgid ""
+"Post-quantum OMEMO2 (urn:monocles:omemo-pq:1). Independent of classic OMEMO."
+msgstr ""
+
 msgid "Postal Code"
 msgstr "Code postal"
+
+msgid "Prefer PQ OMEMO2"
+msgstr ""
 
 msgid "Prefer direct messages in private group chats "
 msgstr "Préférer les messages directs dans les salons privés "
@@ -3738,6 +3773,9 @@ msgstr "Clef publique de chiffrement"
 
 msgid "Public Information"
 msgstr "Information publique"
+
+msgid "Publish PQ bundles and accept PQ OMEMO2 messages"
+msgstr ""
 
 #, python-format
 msgid "Pulse: %s"
@@ -5124,6 +5162,14 @@ msgid ""
 msgstr ""
 "Ce message a été chiffré avec OpenPGP pour XMPP et ne peux pas être "
 "déchiffré."
+
+#, fuzzy
+msgid "This message was encrypted with PQ OMEMO2 and could not be decrypted."
+msgstr "Ce message a été chiffré avec OTR et ne peux pas être déchiffré."
+
+#, fuzzy
+msgid "This message was encrypted with PQ OMEMO2, but not for your device."
+msgstr "Ce message a été chiffré avec OMEMO mais pas pour votre appareil."
 
 msgid ""
 "This participant will be removed and will be prevented from joining the chat "
@@ -7078,9 +7124,6 @@ msgstr "... ou bien déposez ici"
 
 #~ msgid "Gajim"
 #~ msgstr "Gajim"
-
-#~ msgid "Gajim Team"
-#~ msgstr "L'équipe Gajim"
 
 #~ msgid "Gajim can not read this file"
 #~ msgstr "Gajim ne peut pas lire ce fichier"

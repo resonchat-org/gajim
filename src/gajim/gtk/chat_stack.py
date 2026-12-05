@@ -55,7 +55,6 @@ from gajim.gtk.util.window import open_window
 
 log = logging.getLogger("gajim.gtk.chatstack")
 
-
 class ChatStack(Gtk.Stack, EventHelper, SignalManager):
     __gtype_name__ = "ChatStack"
 
@@ -920,6 +919,9 @@ class ChatStack(Gtk.Stack, EventHelper, SignalManager):
         if encryption == "OMEMO":
             return client.get_module("OMEMO").check_send_preconditions(contact)
 
+        if encryption == "OMEMOPQ":
+            return client.get_module("OMEMOPQ").check_send_preconditions(contact)
+
         if encryption == "OpenPGP":
             if not client.get_module("OpenPGP").secret_key_exists():
                 open_window("OpenPGPWizard", account=contact.account)
@@ -976,7 +978,8 @@ class ChatStack(Gtk.Stack, EventHelper, SignalManager):
             open_graph_data=open_graph_data,
         )
 
-        client.send_message(message_)
+        if not client.send_message(message_):
+            return
 
         self._message_action_box.reset_state_after_send()
 
@@ -1009,7 +1012,6 @@ class ChatStack(Gtk.Stack, EventHelper, SignalManager):
     ) -> None:
         is_error = signal_name != "command-result"
         self._chat_control.add_command_output(text, is_error)
-
 
 class ChatPlaceholderBox(Gtk.Box):
     def __init__(self):

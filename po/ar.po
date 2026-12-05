@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Gajim\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-31 11:52+0000\n"
+"POT-Creation-Date: 2026-12-05 20:44+0800\n"
 "PO-Revision-Date: 2026-05-11 01:20+0000\n"
 "Last-Translator: Ahmed Najmawi <iramosu@protonmail.com>\n"
 "Language-Team: Arabic <https://translate.gajim.org/projects/gajim/master/ar/"
@@ -922,6 +922,12 @@ msgstr "يوم الميلاد"
 msgid "Blind Trust"
 msgstr "الثقة العمياء"
 
+#, fuzzy
+msgid ""
+"Blindly trust new PQ devices until you verify them (stops after any device "
+"is verified)"
+msgstr "يثِق بالأجهزة الجديدة ثقة عمياء حتى تتحقق منها"
+
 msgid "Blindly trust new devices"
 msgstr "ثِق بالأجهزة الجديدة ثقة عمياء"
 
@@ -1563,6 +1569,9 @@ msgstr "الإعداد المبدئي لمجموعات الدردشة الجدي
 msgid "Default for new public group chats"
 msgstr "الإعداد المبدئي لمجموعات الدردشة العامة الجديدة"
 
+msgid "Default new chats to PQ-OMEMO2 instead of classic OMEMO"
+msgstr ""
+
 msgid "Delete"
 msgstr "احذف"
 
@@ -1779,8 +1788,8 @@ msgid ""
 "Either a custom URL with %%s in it (where %%s is the word/phrase) or "
 "\"WIKTIONARY\" (which means use Wikitionary)."
 msgstr ""
-"إما مسار مخصص يحوي على %%s (حيث %%s هي الكلمة\\العبارة) أو "
-"\"WIKTIONARY\" (مما يعني استخدام ويكاموس)."
+"إما مسار مخصص يحوي على %%s (حيث %%s هي الكلمة\\العبارة) أو \"WIKTIONARY\" "
+"(مما يعني استخدام ويكاموس)."
 
 msgid "Email"
 msgstr "البريد الإلكتروني"
@@ -1799,6 +1808,9 @@ msgstr "تفعيل الحساب"
 
 msgid "Enable KeepassXC Integration"
 msgstr "التكامل مع KeepassXC"
+
+msgid "Enable PQ OMEMO2"
+msgstr ""
 
 msgid "Enabled"
 msgstr "مُفعَّل"
@@ -1836,6 +1848,14 @@ msgstr "التعمية (OpenPGP)"
 #, python-format
 msgid "Encryption (OpenPGP) – %(account)s"
 msgstr "التعمية (OpenPGP) – %(account)s"
+
+#, fuzzy
+msgid "Encryption (PQ-OMEMO2)"
+msgstr "التعمية (OMEMO)"
+
+#, fuzzy, python-format
+msgid "Encryption (PQ-OMEMO2) – %(account)s"
+msgstr "التعمية (OMEMO) – %(account)s"
 
 msgid "Encryption Error"
 msgstr "خطأ في التعمية"
@@ -2196,6 +2216,10 @@ msgstr "غاجم %s متاح"
 
 msgid "Gajim - Error"
 msgstr "غاجم - خطأ"
+
+#, fuzzy
+msgid "Gajim Team"
+msgstr "سمات غاجم"
 
 msgid "Gajim Themes"
 msgstr "سمات غاجم"
@@ -3337,6 +3361,9 @@ msgstr ""
 msgid "PNG files"
 msgstr "ملفات PNG"
 
+msgid "PQ OMEMO2"
+msgstr ""
+
 msgid "Packages"
 msgstr "الحزم"
 
@@ -3549,8 +3576,15 @@ msgstr "يجب أن يكون المنفذ رقمًا بين 0 و 65535"
 msgid "Post Office Box"
 msgstr "صندوق البريد"
 
+msgid ""
+"Post-quantum OMEMO2 (urn:monocles:omemo-pq:1). Independent of classic OMEMO."
+msgstr ""
+
 msgid "Postal Code"
 msgstr "الرمز البريدي"
+
+msgid "Prefer PQ OMEMO2"
+msgstr ""
 
 msgid "Prefer direct messages in private group chats "
 msgstr "يفضِّل الرسائل المباشرة في مجموعات الدردشة الخاصة "
@@ -3665,6 +3699,9 @@ msgstr "مفتاح التشفير العام"
 
 msgid "Public Information"
 msgstr "معلومات عامة"
+
+msgid "Publish PQ bundles and accept PQ OMEMO2 messages"
+msgstr ""
 
 #, python-format
 msgid "Pulse: %s"
@@ -5030,6 +5067,14 @@ msgid ""
 "This message was encrypted with OpenPGP for XMPP and could not be decrypted."
 msgstr "عميَّت هذه الرسالة باستخدام OpenPGP ل‍XMPP وتعذَّر فك تعميَّتها."
 
+#, fuzzy
+msgid "This message was encrypted with PQ OMEMO2 and could not be decrypted."
+msgstr "عميَّت هذه الرسالة باستخدام OTR وتعذَّر فك تعميَّتها."
+
+#, fuzzy
+msgid "This message was encrypted with PQ OMEMO2, but not for your device."
+msgstr "عميَّت هذه الرسالة باستخدام OMEMO، ولكن ليس لجهازك."
+
 msgid ""
 "This participant will be removed and will be prevented from joining the chat "
 "again. You can specify a reason (optional)."
@@ -6004,8 +6049,8 @@ msgstr "المبنى"
 msgid "chat;messaging;im;xmpp;voip;"
 msgstr ""
 "دردشة;مراسلة;رسائل;إكس إم بي بي;اكس ام بي بي;إكس ام بي بي;إكس ام بي بي;ميفاق "
-"الحضور والمراسلة القابل للتوسعة;بروتوكول الحضور والمراسلة القابل للتوسعة;"
-"جابر; chat;messaging;im;xmpp;voip;gajim;"
+"الحضور والمراسلة القابل للتوسعة;بروتوكول الحضور والمراسلة القابل "
+"للتوسعة;جابر; chat;messaging;im;xmpp;voip;gajim;"
 
 msgid "column"
 msgstr "العمود"

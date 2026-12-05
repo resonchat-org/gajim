@@ -6,11 +6,11 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Gajim\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-31 11:52+0000\n"
+"POT-Creation-Date: 2026-12-05 20:44+0800\n"
 "PO-Revision-Date: 2026-11-01 09:20+0000\n"
 "Last-Translator: Grzegorz Szymaszek <gszymaszek@short.pl>\n"
-"Language-Team: Polish <https://translate.gajim.org/projects/gajim/master/pl/>"
-"\n"
+"Language-Team: Polish <https://translate.gajim.org/projects/gajim/master/pl/"
+">\n"
 "Language: pl\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -921,6 +921,12 @@ msgstr "Data urodzenia"
 msgid "Blind Trust"
 msgstr "Ślepe zaufanie"
 
+#, fuzzy
+msgid ""
+"Blindly trust new PQ devices until you verify them (stops after any device "
+"is verified)"
+msgstr "Ślepo ufaj nowym urządzeniom zanim je zweryfikujesz"
+
 msgid "Blindly trust new devices"
 msgstr "Ślepo ufaj nowym urządzeniom"
 
@@ -1565,6 +1571,9 @@ msgstr "Domyślne dla nowych rozmów grupowych"
 msgid "Default for new public group chats"
 msgstr "Domyślne dla nowych publicznych rozmów grupowych"
 
+msgid "Default new chats to PQ-OMEMO2 instead of classic OMEMO"
+msgstr ""
+
 msgid "Delete"
 msgstr "Usuń"
 
@@ -1804,6 +1813,9 @@ msgstr "Włącz konto"
 msgid "Enable KeepassXC Integration"
 msgstr "Włącz integrację z KeepassXC"
 
+msgid "Enable PQ OMEMO2"
+msgstr ""
+
 msgid "Enabled"
 msgstr "Włączone"
 
@@ -1845,6 +1857,14 @@ msgstr "Szyfrowanie (OpenPGP)"
 #, python-format
 msgid "Encryption (OpenPGP) – %(account)s"
 msgstr "Szyfrowanie (OpenPGP) — %(account)s"
+
+#, fuzzy
+msgid "Encryption (PQ-OMEMO2)"
+msgstr "Szyfrowanie (OMEMO)"
+
+#, fuzzy, python-format
+msgid "Encryption (PQ-OMEMO2) – %(account)s"
+msgstr "Szyfrowanie (OMEMO) — %(account)s"
 
 msgid "Encryption Error"
 msgstr "Błąd szyfrowania"
@@ -2206,6 +2226,9 @@ msgstr "Gajim %s jest dostępny"
 
 msgid "Gajim - Error"
 msgstr "Gajim — błąd"
+
+msgid "Gajim Team"
+msgstr "Zespół Gajima"
 
 msgid "Gajim Themes"
 msgstr "Motywy Gajima"
@@ -3358,6 +3381,9 @@ msgstr ""
 msgid "PNG files"
 msgstr "Pliki PNG"
 
+msgid "PQ OMEMO2"
+msgstr ""
+
 msgid "Packages"
 msgstr "Pakiety"
 
@@ -3575,8 +3601,15 @@ msgstr "Port musi być numerem pomiędzy 0 i 65535"
 msgid "Post Office Box"
 msgstr "Skrytka pocztowa"
 
+msgid ""
+"Post-quantum OMEMO2 (urn:monocles:omemo-pq:1). Independent of classic OMEMO."
+msgstr ""
+
 msgid "Postal Code"
 msgstr "Kod pocztowy"
+
+msgid "Prefer PQ OMEMO2"
+msgstr ""
 
 msgid "Prefer direct messages in private group chats "
 msgstr "Preferuj wiadomości bezpośrednie w prywatnych rozmowach grupowych "
@@ -3693,6 +3726,9 @@ msgstr "Klucz publiczny do szyfrowania"
 
 msgid "Public Information"
 msgstr "Informacje publiczne"
+
+msgid "Publish PQ bundles and accept PQ OMEMO2 messages"
+msgstr ""
 
 #, python-format
 msgid "Pulse: %s"
@@ -5075,6 +5111,18 @@ msgid ""
 msgstr ""
 "Ta wiadomość została zaszyfrowana używając OpenPGP dla XMPP i nie można było "
 "jej odszyfrować."
+
+#, fuzzy
+msgid "This message was encrypted with PQ OMEMO2 and could not be decrypted."
+msgstr ""
+"Ta wiadomość została zaszyfrowana używając OTR i nie można było jej "
+"odszyfrować."
+
+#, fuzzy
+msgid "This message was encrypted with PQ OMEMO2, but not for your device."
+msgstr ""
+"Ta wiadomość została zaszyfrowana używając OMEMO, ale nie dla Twojego "
+"urządzenia."
 
 msgid ""
 "This participant will be removed and will be prevented from joining the chat "
@@ -7009,9 +7057,6 @@ msgstr "…lub upuść tutaj"
 
 #~ msgid "Gajim"
 #~ msgstr "Gajim"
-
-#~ msgid "Gajim Team"
-#~ msgstr "Zespół Gajima"
 
 #~ msgid "Gajim can not read this file"
 #~ msgstr "Gajim nie może uzyskać dostępu do tego pliku"

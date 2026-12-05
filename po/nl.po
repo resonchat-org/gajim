@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Gajim\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-31 11:52+0000\n"
+"POT-Creation-Date: 2026-12-05 20:44+0800\n"
 "PO-Revision-Date: 2024-11-19 21:11+0000\n"
 "Last-Translator: Daniel Brötzmann <mailtrash@posteo.de>\n"
 "Language-Team: Dutch <https://translate.gajim.org/projects/gajim/master/nl/"
@@ -1005,6 +1005,11 @@ msgstr "Verjaardag"
 msgid "Blind Trust"
 msgstr ""
 
+msgid ""
+"Blindly trust new PQ devices until you verify them (stops after any device "
+"is verified)"
+msgstr ""
+
 msgid "Blindly trust new devices"
 msgstr ""
 
@@ -1736,6 +1741,9 @@ msgstr "Groepsgesprekken verlaten"
 msgid "Default for new public group chats"
 msgstr "Groepsgesprekken verlaten"
 
+msgid "Default new chats to PQ-OMEMO2 instead of classic OMEMO"
+msgstr ""
+
 msgid "Delete"
 msgstr "Verwijderen"
 
@@ -2005,6 +2013,9 @@ msgstr "Account uitschakelen"
 msgid "Enable KeepassXC Integration"
 msgstr ""
 
+msgid "Enable PQ OMEMO2"
+msgstr ""
+
 msgid "Enabled"
 msgstr "Ingeschakeld"
 
@@ -2049,6 +2060,14 @@ msgstr "Versleutelingsfout"
 
 #, fuzzy, python-format
 msgid "Encryption (OpenPGP) – %(account)s"
+msgstr "Versleutelingsfout"
+
+#, fuzzy
+msgid "Encryption (PQ-OMEMO2)"
+msgstr "Versleutelingsfout"
+
+#, fuzzy, python-format
+msgid "Encryption (PQ-OMEMO2) – %(account)s"
 msgstr "Versleutelingsfout"
 
 #, fuzzy
@@ -2468,6 +2487,10 @@ msgstr "Er is geen verbinding beschikbaar"
 #, fuzzy
 msgid "Gajim - Error"
 msgstr "Gajim - %s"
+
+#, fuzzy
+msgid "Gajim Team"
+msgstr "Gajim-thema’s"
 
 msgid "Gajim Themes"
 msgstr "Gajim-thema’s"
@@ -3768,6 +3791,9 @@ msgstr "PEP-knooppunt %(node)s niet verwijderd: %(message)s"
 msgid "PNG files"
 msgstr "PNG-bestanden"
 
+msgid "PQ OMEMO2"
+msgstr ""
+
 msgid "Packages"
 msgstr ""
 
@@ -3999,8 +4025,15 @@ msgstr "Bron moet tussen 1 en 1023 bytes lang zijn"
 msgid "Post Office Box"
 msgstr ""
 
+msgid ""
+"Post-quantum OMEMO2 (urn:monocles:omemo-pq:1). Independent of classic OMEMO."
+msgstr ""
+
 msgid "Postal Code"
 msgstr "Postcode"
+
+msgid "Prefer PQ OMEMO2"
+msgstr ""
 
 #, fuzzy
 msgid "Prefer direct messages in private group chats "
@@ -4129,6 +4162,9 @@ msgstr "Versleutelingsfout"
 #, fuzzy
 msgid "Public Information"
 msgstr "Informatie"
+
+msgid "Publish PQ bundles and accept PQ OMEMO2 messages"
+msgstr ""
 
 #, python-format
 msgid "Pulse: %s"
@@ -5700,6 +5736,14 @@ msgstr "Dit bericht is versleuteld met OTR en kon niet ontsleuteld worden."
 #, fuzzy
 msgid ""
 "This message was encrypted with OpenPGP for XMPP and could not be decrypted."
+msgstr "Dit bericht is versleuteld met OTR en kon niet ontsleuteld worden."
+
+#, fuzzy
+msgid "This message was encrypted with PQ OMEMO2 and could not be decrypted."
+msgstr "Dit bericht is versleuteld met OTR en kon niet ontsleuteld worden."
+
+#, fuzzy
+msgid "This message was encrypted with PQ OMEMO2, but not for your device."
 msgstr "Dit bericht is versleuteld met OTR en kon niet ontsleuteld worden."
 
 msgid ""
@@ -7710,10 +7754,6 @@ msgstr ""
 
 #~ msgid "Gajim"
 #~ msgstr "Gajim"
-
-#, fuzzy
-#~ msgid "Gajim Team"
-#~ msgstr "Gajim-thema’s"
 
 #~ msgid "Gajim can not read this file"
 #~ msgstr "Gajim kan dit bestand niet lezen"

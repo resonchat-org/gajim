@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Gajim\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-31 11:52+0000\n"
+"POT-Creation-Date: 2026-12-05 20:44+0800\n"
 "PO-Revision-Date: 2025-04-18 08:12+0000\n"
 "Last-Translator: lovetox <philipp@hoerist.com>\n"
 "Language-Team: Norwegian Bokmål <https://translate.gajim.org/projects/gajim/"
@@ -1009,6 +1009,11 @@ msgstr "Fødselsdag"
 msgid "Blind Trust"
 msgstr ""
 
+msgid ""
+"Blindly trust new PQ devices until you verify them (stops after any device "
+"is verified)"
+msgstr ""
+
 msgid "Blindly trust new devices"
 msgstr ""
 
@@ -1746,6 +1751,9 @@ msgstr "Forlat gruppesamtaler"
 msgid "Default for new public group chats"
 msgstr "Forlat gruppesamtaler"
 
+msgid "Default new chats to PQ-OMEMO2 instead of classic OMEMO"
+msgstr ""
+
 msgid "Delete"
 msgstr "Slett"
 
@@ -2010,6 +2018,9 @@ msgstr "Ugyldig konto"
 msgid "Enable KeepassXC Integration"
 msgstr ""
 
+msgid "Enable PQ OMEMO2"
+msgstr ""
+
 msgid "Enabled"
 msgstr "Påslått"
 
@@ -2050,6 +2061,14 @@ msgstr "Krypteringsfeil"
 
 #, fuzzy, python-format
 msgid "Encryption (OpenPGP) – %(account)s"
+msgstr "Krypteringsfeil"
+
+#, fuzzy
+msgid "Encryption (PQ-OMEMO2)"
+msgstr "Krypteringsfeil"
+
+#, fuzzy, python-format
+msgid "Encryption (PQ-OMEMO2) – %(account)s"
 msgstr "Krypteringsfeil"
 
 #, fuzzy
@@ -2470,6 +2489,10 @@ msgstr "Tilkobling ikke tilgjengelig"
 #, fuzzy
 msgid "Gajim - Error"
 msgstr "Gajim - %s"
+
+#, fuzzy
+msgid "Gajim Team"
+msgstr "gajim-remote"
 
 #, fuzzy
 msgid "Gajim Themes"
@@ -3771,6 +3794,9 @@ msgstr "PEP-noden %(node)s ble ikke fjernet: %(message)s"
 msgid "PNG files"
 msgstr "Alle filer"
 
+msgid "PQ OMEMO2"
+msgstr ""
+
 msgid "Packages"
 msgstr ""
 
@@ -4005,9 +4031,16 @@ msgstr "Ressursen må være mellom 1 og 1023 byte"
 msgid "Post Office Box"
 msgstr ""
 
+msgid ""
+"Post-quantum OMEMO2 (urn:monocles:omemo-pq:1). Independent of classic OMEMO."
+msgstr ""
+
 #, fuzzy
 msgid "Postal Code"
 msgstr "postnummer"
+
+msgid "Prefer PQ OMEMO2"
+msgstr ""
 
 #, fuzzy
 msgid "Prefer direct messages in private group chats "
@@ -4138,6 +4171,9 @@ msgstr "Krypteringsfeil"
 #, fuzzy
 msgid "Public Information"
 msgstr "Informasjon"
+
+msgid "Publish PQ bundles and accept PQ OMEMO2 messages"
+msgstr ""
 
 #, python-format
 msgid "Pulse: %s"
@@ -5718,6 +5754,14 @@ msgid ""
 "This message was encrypted with OpenPGP for XMPP and could not be decrypted."
 msgstr "Meldingen har blitt kryptert med OTR og kunne ikke dekrypteres."
 
+#, fuzzy
+msgid "This message was encrypted with PQ OMEMO2 and could not be decrypted."
+msgstr "Meldingen har blitt kryptert med OTR og kunne ikke dekrypteres."
+
+#, fuzzy
+msgid "This message was encrypted with PQ OMEMO2, but not for your device."
+msgstr "Meldingen har blitt kryptert med OTR og kunne ikke dekrypteres."
+
 msgid ""
 "This participant will be removed and will be prevented from joining the chat "
 "again. You can specify a reason (optional)."
@@ -6969,8 +7013,8 @@ msgstr ""
 #, fuzzy, python-brace-format
 #~ msgid "** Your Affiliation has been set to {affiliation}{actor}{reason}"
 #~ msgstr ""
-#~ "** Tilhørighet for %(nick)s har blitt satt til %(affiliation)s av "
-#~ "%(actor)s"
+#~ "** Tilhørighet for %(nick)s har blitt satt til %(affiliation)s av %"
+#~ "(actor)s"
 
 #, fuzzy, python-brace-format
 #~ msgid "** Your Role has been set to {role}{actor}{reason}"
@@ -7668,10 +7712,6 @@ msgstr ""
 
 #~ msgid "Gajim"
 #~ msgstr "Gajim"
-
-#, fuzzy
-#~ msgid "Gajim Team"
-#~ msgstr "gajim-remote"
 
 #~ msgid "Gajim can not read this file"
 #~ msgstr "Gajim kan ikke lese denne filen"

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Gajim\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-31 11:52+0000\n"
+"POT-Creation-Date: 2026-12-05 20:44+0800\n"
 "PO-Revision-Date: 2026-07-25 03:20+0000\n"
 "Last-Translator: \"Woojae, Park\" <nikescar@gmail.com>\n"
 "Language-Team: Korean <https://translate.gajim.org/projects/gajim/master/ko/"
@@ -901,6 +901,12 @@ msgstr "생일"
 msgid "Blind Trust"
 msgstr "무조건 신뢰"
 
+#, fuzzy
+msgid ""
+"Blindly trust new PQ devices until you verify them (stops after any device "
+"is verified)"
+msgstr "확인할 때까지 새 장치를 무조건 신뢰"
+
 msgid "Blindly trust new devices"
 msgstr "새 장치를 무조건 신뢰"
 
@@ -1541,6 +1547,9 @@ msgstr "새 그룹 대화용 기본값"
 msgid "Default for new public group chats"
 msgstr "새 공개 그룹 대화용 기본값"
 
+msgid "Default new chats to PQ-OMEMO2 instead of classic OMEMO"
+msgstr ""
+
 msgid "Delete"
 msgstr "삭제"
 
@@ -1779,6 +1788,9 @@ msgstr "계정 활성화"
 msgid "Enable KeepassXC Integration"
 msgstr "KeepassXC 통합 활성화"
 
+msgid "Enable PQ OMEMO2"
+msgstr ""
+
 msgid "Enabled"
 msgstr "활성화됨"
 
@@ -1817,6 +1829,14 @@ msgstr "암호화 (OpenPGP)"
 #, python-format
 msgid "Encryption (OpenPGP) – %(account)s"
 msgstr "암호화 (OpenPGP) – %(account)s"
+
+#, fuzzy
+msgid "Encryption (PQ-OMEMO2)"
+msgstr "암호화 (OMEMO)"
+
+#, fuzzy, python-format
+msgid "Encryption (PQ-OMEMO2) – %(account)s"
+msgstr "암호화 (OMEMO) – %(account)s"
 
 msgid "Encryption Error"
 msgstr "암호화 오류"
@@ -2176,6 +2196,10 @@ msgstr "Gajim %s을(를) 사용할 수 있습니다"
 
 msgid "Gajim - Error"
 msgstr "Gajim - 오류"
+
+#, fuzzy
+msgid "Gajim Team"
+msgstr "Gajim 테마"
 
 msgid "Gajim Themes"
 msgstr "Gajim 테마"
@@ -3316,6 +3340,9 @@ msgstr ""
 msgid "PNG files"
 msgstr "PNG 파일"
 
+msgid "PQ OMEMO2"
+msgstr ""
+
 msgid "Packages"
 msgstr "패키지"
 
@@ -3527,8 +3554,15 @@ msgstr "포트는 0에서 65535 사이의 숫자여야 합니다"
 msgid "Post Office Box"
 msgstr "사서함"
 
+msgid ""
+"Post-quantum OMEMO2 (urn:monocles:omemo-pq:1). Independent of classic OMEMO."
+msgstr ""
+
 msgid "Postal Code"
 msgstr "우편번호"
+
+msgid "Prefer PQ OMEMO2"
+msgstr ""
 
 msgid "Prefer direct messages in private group chats "
 msgstr "비공개 그룹 대화에서 다이렉트 메시지 선호 "
@@ -3646,6 +3680,9 @@ msgstr "공개 암호화 키"
 
 msgid "Public Information"
 msgstr "공개 정보"
+
+msgid "Publish PQ bundles and accept PQ OMEMO2 messages"
+msgstr ""
 
 #, python-format
 msgid "Pulse: %s"
@@ -5004,6 +5041,14 @@ msgstr "이 메시지는 OTR로 암호화되었으며 복호화할 수 없습니
 msgid ""
 "This message was encrypted with OpenPGP for XMPP and could not be decrypted."
 msgstr "이 메시지는 XMPP용 OpenPGP로 암호화되었으며 복호화할 수 없습니다."
+
+#, fuzzy
+msgid "This message was encrypted with PQ OMEMO2 and could not be decrypted."
+msgstr "이 메시지는 OTR로 암호화되었으며 복호화할 수 없습니다."
+
+#, fuzzy
+msgid "This message was encrypted with PQ OMEMO2, but not for your device."
+msgstr "이 메시지는 OMEMO로 암호화되었지만 귀하의 기기용이 아닙니다."
 
 msgid ""
 "This participant will be removed and will be prevented from joining the chat "

@@ -236,6 +236,7 @@ def get_encryption_menu() -> GajimMenu:
     menuitems: MenuItemListT = [
         (_("Disabled"), "win.set-encryption", ""),
         ("OMEMO", "win.set-encryption", "OMEMO"),
+        ("PQ-OMEMO2", "win.set-encryption", "OMEMOPQ"),
         ("OpenPGP", "win.set-encryption", "OpenPGP"),
         ("Legacy PGP", "win.set-encryption", "PGP"),
     ]

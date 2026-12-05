@@ -13,7 +13,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Gajim\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-31 11:52+0000\n"
+"POT-Creation-Date: 2026-12-05 20:44+0800\n"
 "PO-Revision-Date: 2025-05-09 16:12+0000\n"
 "Last-Translator: Bernardo Krzysczak <bkrz@disroot.org>\n"
 "Language-Team: Portuguese (Brazil) <https://translate.gajim.org/projects/"
@@ -942,6 +942,12 @@ msgid "Blind Trust"
 msgstr "Confiança Cega"
 
 #, fuzzy
+msgid ""
+"Blindly trust new PQ devices until you verify them (stops after any device "
+"is verified)"
+msgstr "Confiar cegamente em novos dispositivos até você verificá-los"
+
+#, fuzzy
 msgid "Blindly trust new devices"
 msgstr "Confiar cegamente em novos dispositivos até você verificá-los"
 
@@ -1611,6 +1617,9 @@ msgstr "Padrao para novos grupos de chats"
 msgid "Default for new public group chats"
 msgstr "Padrao para novos grupos publicos de chats"
 
+msgid "Default new chats to PQ-OMEMO2 instead of classic OMEMO"
+msgstr ""
+
 msgid "Delete"
 msgstr "Deletar"
 
@@ -1837,8 +1846,8 @@ msgid ""
 "Either a custom URL with %%s in it (where %%s is the word/phrase) or "
 "\"WIKTIONARY\" (which means use Wikitionary)."
 msgstr ""
-"Uma URL personalizada com %%s (onde %%s é a palavra/frase) ou "
-"\"WIKTIONARY\" (que significa: use o Wikitionary)."
+"Uma URL personalizada com %%s (onde %%s é a palavra/frase) ou \"WIKTIONARY\" "
+"(que significa: use o Wikitionary)."
 
 msgid "Email"
 msgstr "E-mail"
@@ -1858,6 +1867,9 @@ msgstr "Desabilitar Conta?"
 
 msgid "Enable KeepassXC Integration"
 msgstr "Habilitar Integração com KeepassXC"
+
+msgid "Enable PQ OMEMO2"
+msgstr ""
 
 msgid "Enabled"
 msgstr "Habilitado"
@@ -1899,6 +1911,14 @@ msgstr "Criptografia (OMEMO)"
 
 #, fuzzy, python-format
 msgid "Encryption (OpenPGP) – %(account)s"
+msgstr "Criptografia (OMEMO)"
+
+#, fuzzy
+msgid "Encryption (PQ-OMEMO2)"
+msgstr "Criptografia (OMEMO)"
+
+#, fuzzy, python-format
+msgid "Encryption (PQ-OMEMO2) – %(account)s"
 msgstr "Criptografia (OMEMO)"
 
 msgid "Encryption Error"
@@ -2266,6 +2286,10 @@ msgstr "Gajim %s está disponível"
 
 msgid "Gajim - Error"
 msgstr "Gajim - Erro"
+
+#, fuzzy
+msgid "Gajim Team"
+msgstr "gajim-remote"
 
 msgid "Gajim Themes"
 msgstr "Temas do Gajim"
@@ -3433,6 +3457,9 @@ msgstr ""
 msgid "PNG files"
 msgstr "Arquivos PNG"
 
+msgid "PQ OMEMO2"
+msgstr ""
+
 msgid "Packages"
 msgstr ""
 
@@ -3648,8 +3675,15 @@ msgstr "O número da porta deve estar entre 0 e 65535"
 msgid "Post Office Box"
 msgstr "Caixa Postal"
 
+msgid ""
+"Post-quantum OMEMO2 (urn:monocles:omemo-pq:1). Independent of classic OMEMO."
+msgstr ""
+
 msgid "Postal Code"
 msgstr "Código postal"
+
+msgid "Prefer PQ OMEMO2"
+msgstr ""
 
 msgid "Prefer direct messages in private group chats "
 msgstr "Preferir mensagens diretas em grupos privados "
@@ -3765,6 +3799,9 @@ msgstr "Chave de Criptografia Pública"
 #, fuzzy
 msgid "Public Information"
 msgstr "Informação da Chave Pública"
+
+msgid "Publish PQ bundles and accept PQ OMEMO2 messages"
+msgstr ""
 
 #, python-format
 msgid "Pulse: %s"
@@ -5203,6 +5240,16 @@ msgid ""
 "This message was encrypted with OpenPGP for XMPP and could not be decrypted."
 msgstr ""
 "Esta mensagem foi criptografada com OTR e não pôde ser descriptografada."
+
+#, fuzzy
+msgid "This message was encrypted with PQ OMEMO2 and could not be decrypted."
+msgstr ""
+"Esta mensagem foi criptografada com OTR e não pôde ser descriptografada."
+
+#, fuzzy
+msgid "This message was encrypted with PQ OMEMO2, but not for your device."
+msgstr ""
+"Esta mensagem foi criptografada com OMEMO, mas não para o seu dispositivo."
 
 msgid ""
 "This participant will be removed and will be prevented from joining the chat "
@@ -7134,10 +7181,6 @@ msgstr "...ou solte-o aqui"
 
 #~ msgid "Gajim"
 #~ msgstr "Gajim"
-
-#, fuzzy
-#~ msgid "Gajim Team"
-#~ msgstr "gajim-remote"
 
 #, fuzzy
 #~ msgid "Gajim can not read this file"

@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Gajim\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-31 11:52+0000\n"
+"POT-Creation-Date: 2026-12-05 20:44+0800\n"
 "PO-Revision-Date: 2026-02-22 20:19+0000\n"
 "Last-Translator: Agurzil n Ǧerǧer <massiin@proton.me>\n"
 "Language-Team: Kabyle <https://translate.gajim.org/projects/gajim/master/kab/"
@@ -900,6 +900,11 @@ msgstr "Amulli"
 msgid "Blind Trust"
 msgstr ""
 
+msgid ""
+"Blindly trust new PQ devices until you verify them (stops after any device "
+"is verified)"
+msgstr ""
+
 msgid "Blindly trust new devices"
 msgstr ""
 
@@ -1537,6 +1542,9 @@ msgstr "Amezwer i idiwenniyen n ugraw imaynuten"
 msgid "Default for new public group chats"
 msgstr "Amezwer i idiwenniyen n ugraw uzayer imaynuten"
 
+msgid "Default new chats to PQ-OMEMO2 instead of classic OMEMO"
+msgstr ""
+
 msgid "Delete"
 msgstr "Kkes"
 
@@ -1769,6 +1777,9 @@ msgstr "Rmed Amiḍan"
 msgid "Enable KeepassXC Integration"
 msgstr ""
 
+msgid "Enable PQ OMEMO2"
+msgstr ""
+
 msgid "Enabled"
 msgstr "Yettwarmed"
 
@@ -1804,6 +1815,13 @@ msgstr ""
 
 #, fuzzy, python-format
 msgid "Encryption (OpenPGP) – %(account)s"
+msgstr "Tuqqna -%(account)s"
+
+msgid "Encryption (PQ-OMEMO2)"
+msgstr ""
+
+#, fuzzy, python-format
+msgid "Encryption (PQ-OMEMO2) – %(account)s"
 msgstr "Tuqqna -%(account)s"
 
 msgid "Encryption Error"
@@ -2167,6 +2185,10 @@ msgstr "Gajim %s yella"
 
 msgid "Gajim - Error"
 msgstr "Gajim - Tuccḍa"
+
+#, fuzzy
+msgid "Gajim Team"
+msgstr "Isental Gajim"
 
 msgid "Gajim Themes"
 msgstr "Isental Gajim"
@@ -3302,6 +3324,9 @@ msgstr ""
 msgid "PNG files"
 msgstr "Ifuyla PNG"
 
+msgid "PQ OMEMO2"
+msgstr ""
+
 msgid "Packages"
 msgstr "Ikemmusen"
 
@@ -3508,8 +3533,15 @@ msgstr "Asagen ilaq ad yili d amḍan gar 0 akked 65535"
 msgid "Post Office Box"
 msgstr "Tanaka n tnarit n lbusṭa"
 
+msgid ""
+"Post-quantum OMEMO2 (urn:monocles:omemo-pq:1). Independent of classic OMEMO."
+msgstr ""
+
 msgid "Postal Code"
 msgstr "Tangalt n lbusṭa"
+
+msgid "Prefer PQ OMEMO2"
+msgstr ""
 
 msgid "Prefer direct messages in private group chats "
 msgstr "smenyif iznan usriden deg ugraw udiwenni uslig. "
@@ -3623,6 +3655,9 @@ msgid "Public Encryption Key"
 msgstr ""
 
 msgid "Public Information"
+msgstr ""
+
+msgid "Publish PQ bundles and accept PQ OMEMO2 messages"
 msgstr ""
 
 #, python-format
@@ -4986,6 +5021,14 @@ msgstr "Izen-agi yettwawgelhen s OTR yerna ur yezmir ara ad yettwazmek."
 msgid ""
 "This message was encrypted with OpenPGP for XMPP and could not be decrypted."
 msgstr "Izen-agi yettwawgelhen s OTR yerna ur yezmir ara ad yettwazmek."
+
+#, fuzzy
+msgid "This message was encrypted with PQ OMEMO2 and could not be decrypted."
+msgstr "Izen-agi yettwawgelhen s OTR yerna ur yezmir ara ad yettwazmek."
+
+#, fuzzy
+msgid "This message was encrypted with PQ OMEMO2, but not for your device."
+msgstr "Izen-agi yettwawgelhen s OMEMO, maca mačči i yibenk-ik·im."
 
 msgid ""
 "This participant will be removed and will be prevented from joining the chat "

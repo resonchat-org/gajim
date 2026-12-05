@@ -250,6 +250,13 @@ class ContactInfo(GajimAppWindow, EventHelper):  # ty: ignore[invalid-method-ove
         )
         self._switcher.set_item_visible("encryption-omemo", True)
 
+        self._ui.encryption_omemopq_box.set_child(
+            CryptoTrustManager(
+                "OMEMOPQ", self._bare_contact.account, self._bare_contact
+            )
+        )
+        self._switcher.set_item_visible("encryption-omemopq", True)
+
         self._ui.encryption_openpgp_box.set_child(
             CryptoTrustManager(
                 "OpenPGP", self._bare_contact.account, self._bare_contact

@@ -129,18 +129,59 @@ function post_install_deps {
     "${MINGW_ROOT}"/bin/glib-compile-schemas.exe "${MINGW_ROOT}"/share/glib-2.0/schemas
 }
 
+function install_pq_stack {
+    # Vendor PQ wire + native omemo_pq; classic omemo-dr from PyPI.
+    # Never use `maturin develop` (needs a venv; rejects --interpreter on Win).
+    build_pacman --needed --noconfirm -S \
+        ${MINGW_PACKAGE_PREFIX}-rust \
+        ${MINGW_PACKAGE_PREFIX}-protobuf \
+        || true
+
+    local py_exe="${MINGW_ROOT}/bin/${PYTHON_ID}.exe"
+    build_pip_install --upgrade 'maturin>=1.4,<2.0' 'omemo-dr>=1.2.0,<2.0.0'
+
+    # Persistent wheel dir so install_gajim can --find-links omemo-pq (not on PyPI).
+    PQ_WHEEL_DIR="${BUILD_ROOT}/omemo-pq-wheels"
+    rm -rf "${PQ_WHEEL_DIR}"
+    mkdir -p "${PQ_WHEEL_DIR}"
+    # MSYS/Windows: cargo's bundled libgit2 often fails SSL on GitHub git deps
+    # (workspace may still resolve signalapp/boring). Force system git instead.
+    rm -rf "${HOME}/.cargo/git/db/boring-"* \
+           "${USERPROFILE}/.cargo/git/db/boring-"* 2>/dev/null || true
+    (
+        cd "${DIR}/../vendor/pq-omemo-2/python"
+        env -u CONDA_PREFIX -u VIRTUAL_ENV \
+            PATH="${MINGW_ROOT}/bin:/usr/bin:${PATH}" \
+            PYO3_PYTHON="${py_exe}" \
+            CARGO_NET_GIT_FETCH_WITH_CLI=true \
+            "${py_exe}" -m maturin build --release \
+            -i "${py_exe}" \
+            -o "${PQ_WHEEL_DIR}"
+    )
+    build_pip_install --upgrade "${PQ_WHEEL_DIR}"/omemo_pq-*.whl
+    build_pip_install --upgrade --force-reinstall --no-deps "${DIR}/../vendor/python-nbxmpp"
+}
+
 function install_gajim {
     rm -Rf "${PACKAGE_DIR}"/gajim*
 
     cd ..
 
+    install_pq_stack
     build_python make.py build --dist=win
-    build_pip_install .[sentry,distro] --group=source
+    # Resolve omemo-pq from local wheels; then force vendor nbxmpp back
+    # (pip may otherwise install stock nbxmpp from PyPI).
+    build_pip_install --upgrade --find-links="${PQ_WHEEL_DIR}" .[sentry,distro]
+    build_pip_install --upgrade --force-reinstall --no-deps \
+        "${DIR}/../vendor/python-nbxmpp" \
+        "${PQ_WHEEL_DIR}"/omemo_pq-*.whl
 
     QL_VERSION=$(MSYSTEM= build_python -c \
         "import gajim; import sys; sys.stdout.write(gajim.__version__.split('+')[0])")
 
-    if [ -n "$APPVEYOR_BUILD_VERSION" ] ; then
+    if [ -n "${GAJIM_VERSION:-}" ] ; then
+        QL_VERSION=${GAJIM_VERSION}
+    elif [ -n "${APPVEYOR_BUILD_VERSION:-}" ] ; then
         QL_VERSION=${APPVEYOR_BUILD_VERSION}
     fi
 

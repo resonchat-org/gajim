@@ -1,0 +1,243 @@
+# SPDX-FileCopyrightText: ResonChat contributors
+# SPDX-License-Identifier: GPL-3.0-only
+#
+# Build installable/runnable packages and attach them to the GitHub Release.
+# Trigger: release published only (no schedule / push).
+
+name: Release packages
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-packages-${{ github.event.release.tag_name }}
+  cancel-in-progress: false
+
+env:
+  GAJIM_CI_BUILD: "1"
+  PIP_BREAK_SYSTEM_PACKAGES: "1"
+
+jobs:
+  flatpak:
+    name: Linux Flatpak
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Install flatpak-builder
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y flatpak flatpak-builder curl unzip
+          flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+
+      - name: Build Flatpak
+        run: |
+          flatpak-builder --user --repo=flatpak_repo --install-deps-from=flathub \
+            --force-clean flatpak_build flatpak/org.gajim.Gajim.Release.yaml
+          TAG="${{ github.event.release.tag_name }}"
+          TAG="${TAG#v}"
+          flatpak build-bundle --runtime-repo=https://flathub.org/repo/flathub.flatpakrepo \
+            flatpak_repo "Gajim-${TAG}-x86_64.flatpak" org.gajim.Gajim
+
+      - name: Upload to Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${{ github.event.release.tag_name }}"
+          VER="${TAG#v}"
+          gh release upload "$TAG" "Gajim-${VER}-x86_64.flatpak" --clobber
+
+  deb:
+    name: Linux Debian
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Install Rust / tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y curl protobuf-compiler python3-pip python3-gi \
+            python3-gi-cairo python3-cairo gir1.2-gtk-4.0 gir1.2-gtksource-5 gir1.2-adw-1 \
+            gir1.2-soup-3.0 gettext libglib2.0-dev build-essential
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+          pip3 install --upgrade 'maturin>=1.4,<2.0'
+
+      - name: Build .deb
+        run: |
+          chmod +x packaging/build-deb.sh scripts/ci_install_pq.sh
+          TAG="${{ github.event.release.tag_name }}"
+          ./packaging/build-deb.sh "${TAG#v}"
+
+      - name: Upload to Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${{ github.event.release.tag_name }}"
+          VER="${TAG#v}"
+          gh release upload "$TAG" "packaging/gajim-nightly_${VER}_amd64.deb" --clobber
+
+  appimage:
+    name: Linux AppImage
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Install Rust / GI deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y protobuf-compiler python3-pip python3-gi \
+            python3-gi-cairo python3-cairo gettext \
+            gir1.2-soup-3.0 gir1.2-gtk-4.0 gir1.2-adw-1
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+          pip3 install --upgrade 'maturin>=1.4,<2.0'
+
+      - name: Build AppImage
+        run: |
+          chmod +x appimage/build-appimage.sh scripts/ci_install_pq.sh
+          TAG="${{ github.event.release.tag_name }}"
+          ./appimage/build-appimage.sh "${TAG#v}"
+
+      - name: Upload to Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${{ github.event.release.tag_name }}"
+          VER="${TAG#v}"
+          gh release upload "$TAG" "appimage/Gajim-${VER}-x86_64.AppImage" --clobber
+
+  windows:
+    name: Windows setup + portable
+    runs-on: windows-latest
+    timeout-minutes: 180
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+          path: gajim-src
+
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            git
+            ca-certificates
+            mingw-w64-ucrt-x86_64-ca-certificates
+            mingw-w64-ucrt-x86_64-toolchain
+            mingw-w64-ucrt-x86_64-python
+            mingw-w64-ucrt-x86_64-python-pip
+            mingw-w64-ucrt-x86_64-nsis
+            mingw-w64-ucrt-x86_64-librsvg
+            mingw-w64-ucrt-x86_64-rust
+            mingw-w64-ucrt-x86_64-protobuf
+            p7zip
+            wget
+            intltool
+
+      - name: Build installers
+        env:
+          SKIP_MSIX: "1"
+          GAJIM_VERSION: ${{ github.event.release.tag_name }}
+        run: |
+          set -euo pipefail
+          VER="${GAJIM_VERSION#v}"
+          export GAJIM_VERSION="$VER"
+          export SKIP_MSIX=1
+          # MSYS path for the checkout (setup-msys2 maps GITHUB_WORKSPACE)
+          SRC="${GITHUB_WORKSPACE}/gajim-src"
+          if [[ ! -d "$SRC" ]]; then
+            SRC="$(cygpath -u "$GITHUB_WORKSPACE")/gajim-src"
+          fi
+          cd "$SRC"
+          # Ensure protoc / git from mingw are visible for omemo_pq + cargo git deps
+          export PATH="/ucrt64/bin:/usr/bin:${PATH}"
+          export CARGO_NET_GIT_FETCH_WITH_CLI=true
+          command -v protoc
+          command -v rustc
+          command -v git
+          git --version
+          ./win/build.sh
+          ls -la win/_build_root/*.exe
+          mkdir -p "${GITHUB_WORKSPACE}/artifacts"
+          cp -f win/_build_root/Gajim.exe "${GITHUB_WORKSPACE}/artifacts/Gajim-${VER}-64bit.exe"
+          cp -f win/_build_root/Gajim-Portable.exe "${GITHUB_WORKSPACE}/artifacts/Gajim-Portable-${VER}-64bit.exe"
+
+      - name: Upload to Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${{ github.event.release.tag_name }}"
+          ls -lh "${GITHUB_WORKSPACE}/artifacts"
+          # Checkout uses path: gajim-src, so cwd is not a git repo; pass --repo.
+          gh release upload "$TAG" "${GITHUB_WORKSPACE}/artifacts"/*.exe \
+            --repo "${{ github.repository }}" --clobber
+
+  macos:
+    name: macOS dmg
+    runs-on: macos-15
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Install Rust / protoc / maturin
+        run: |
+          brew install protobuf rust || true
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+          if ! command -v rustc >/dev/null; then
+            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+            echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+          fi
+          pip3 install --upgrade 'maturin>=1.4,<2.0' || python3 -m pip install --upgrade 'maturin>=1.4,<2.0'
+
+      - name: Build Gajim
+        env:
+          GAJIM_CI_BUILD: "1"
+        run: |
+          chmod +x scripts/ci_install_pq.sh mac/gajim-macos-helper.sh
+          # Do not pass tag: checkout action already has the release commit;
+          # helper's git checkout would disturb submodules.
+          bash mac/gajim-macos-helper.sh build
+
+      - name: Create dmg
+        env:
+          GAJIM_CI_BUILD: "1"
+        run: bash mac/gajim-macos-helper.sh create-dmg
+
+      - name: Upload to Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${{ github.event.release.tag_name }}"
+          VER="${TAG#v}"
+          # helper writes gajim-build.dmg
+          SRC="$(ls -1 gajim-*.dmg 2>/dev/null | head -1)"
+          test -n "$SRC"
+          mv "$SRC" "Gajim-${VER}-arm64.dmg"
+          gh release upload "$TAG" "Gajim-${VER}-arm64.dmg" --clobber

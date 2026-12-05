@@ -58,9 +58,7 @@ from gajim.gtk.util.window import open_window
 
 log = logging.getLogger("gajim.c.client")
 
-
 IgnoredTlsErrorsT = set[Gio.TlsCertificateFlags] | None
-
 
 class Client(Observable, ClientModules):
     def __init__(self, account: str) -> None:
@@ -526,10 +524,12 @@ class Client(Observable, ClientModules):
         """
         return self._client.send_stanza(stanza)
 
-    def send_message(self, message: OutgoingMessage) -> None:
+    def send_message(self, message: OutgoingMessage) -> bool:
+        """Send an outgoing message. Returns False if encryption/send aborted
+        so the UI can keep the composer text (classic OMEMO behavior)."""
         if not self._state.is_available:
             self._log.warning("Trying to send message while offline")
-            return
+            return False
 
         stanza = build_message_stanza(message, self._address)
         message.set_stanza(stanza)
@@ -537,30 +537,34 @@ class Client(Observable, ClientModules):
         method = message.contact.settings.get("encryption")
         if not method:
             self._send_message(message)
-            return
+            return True
 
-        if method in ("OMEMO", "OpenPGP"):
+        if method in ("OMEMO", "OMEMOPQ", "OpenPGP"):
             try:
-                self.get_module(method).encrypt_message(message)
+                did_encrypt = self.get_module(method).encrypt_message(message)
             except Exception:
                 self._log.exception("Error")
                 text = message.get_text(with_fallback=False)
-                if text is None:
-                    return
-
-                app.ged.raise_event(
-                    MessageNotSent(
-                        client=self,
-                        jid=str(message.contact.jid),
-                        message=text,
-                        error=_("Encryption error"),
-                        time=time.time(),
+                if text is not None:
+                    app.ged.raise_event(
+                        MessageNotSent(
+                            client=self,
+                            jid=str(message.contact.jid),
+                            message=text,
+                            error=_("Encryption error"),
+                            time=time.time(),
+                        )
                     )
-                )
-                return
+                return False
+
+            # Classic OMEMO leaves reactions/markers/chatstates cleartext when
+            # encrypt_message returns False. PQ OMEMO2 must never fall through
+            # to cleartext for those — only send if SCE wrap succeeded.
+            if method == "OMEMOPQ" and not did_encrypt:
+                return False
 
             self._send_message(message)
-            return
+            return True
 
         # TODO: Make extension point return encrypted message
         extension = "encrypt"
@@ -569,6 +573,7 @@ class Client(Observable, ClientModules):
         app.plugin_manager.extension_point(
             extension + method, self, message, self._send_message
         )
+        return True
 
     def _send_message(self, message: OutgoingMessage) -> None:
         self.send_stanza(message.get_stanza())

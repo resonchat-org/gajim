@@ -1,0 +1,8 @@
+[submodule "vendor/pq-omemo-2"]
+	path = vendor/pq-omemo-2
+	url = https://github.com/resonchat-org/pq-omemo-2
+	branch = python
+[submodule "vendor/python-nbxmpp"]
+	path = vendor/python-nbxmpp
+	url = https://github.com/resonchat-org/python-nbxmpp
+	branch = pqomemo2

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Gajim\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-31 11:52+0000\n"
+"POT-Creation-Date: 2026-12-05 20:44+0800\n"
 "PO-Revision-Date: 2024-11-19 21:11+0000\n"
 "Last-Translator: Daniel Brötzmann <mailtrash@posteo.de>\n"
 "Language-Team: Turkish <https://translate.gajim.org/projects/gajim/master/tr/"
@@ -999,6 +999,11 @@ msgstr "<b>Doğumgünü:</b>"
 msgid "Blind Trust"
 msgstr ""
 
+msgid ""
+"Blindly trust new PQ devices until you verify them (stops after any device "
+"is verified)"
+msgstr ""
+
 msgid "Blindly trust new devices"
 msgstr ""
 
@@ -1747,6 +1752,9 @@ msgstr "Tam-Ekrandan Çık"
 msgid "Default for new public group chats"
 msgstr "Tam-Ekrandan Çık"
 
+msgid "Default new chats to PQ-OMEMO2 instead of classic OMEMO"
+msgstr ""
+
 msgid "Delete"
 msgstr "Sil"
 
@@ -2008,6 +2016,9 @@ msgstr "XMPP hesabı %s@%s"
 msgid "Enable KeepassXC Integration"
 msgstr ""
 
+msgid "Enable PQ OMEMO2"
+msgstr ""
+
 #, fuzzy
 msgid "Enabled"
 msgstr "Etkin"
@@ -2047,6 +2058,14 @@ msgstr "Üyelik isteği"
 
 #, fuzzy, python-format
 msgid "Encryption (OpenPGP) – %(account)s"
+msgstr "Üyelik isteği"
+
+#, fuzzy
+msgid "Encryption (PQ-OMEMO2)"
+msgstr "Üyelik isteği"
+
+#, fuzzy, python-format
+msgid "Encryption (PQ-OMEMO2) – %(account)s"
 msgstr "Üyelik isteği"
 
 #, fuzzy
@@ -2464,6 +2483,10 @@ msgstr "Bir bağlantı kullanılabilir değil"
 
 #, fuzzy
 msgid "Gajim - Error"
+msgstr "Gajim - %s"
+
+#, fuzzy
+msgid "Gajim Team"
 msgstr "Gajim - %s"
 
 #, fuzzy
@@ -3756,6 +3779,9 @@ msgstr ""
 msgid "PNG files"
 msgstr "Tüm dosyalar"
 
+msgid "PQ OMEMO2"
+msgstr ""
+
 msgid "Packages"
 msgstr ""
 
@@ -3994,9 +4020,16 @@ msgstr ""
 msgid "Post Office Box"
 msgstr ""
 
+msgid ""
+"Post-quantum OMEMO2 (urn:monocles:omemo-pq:1). Independent of classic OMEMO."
+msgstr ""
+
 #, fuzzy
 msgid "Postal Code"
 msgstr "<b>Posta Kodu:</b>"
+
+msgid "Prefer PQ OMEMO2"
+msgstr ""
 
 #, fuzzy
 msgid "Prefer direct messages in private group chats "
@@ -4132,6 +4165,9 @@ msgstr "Üyelik isteği"
 #, fuzzy
 msgid "Public Information"
 msgstr "_Bilgi"
+
+msgid "Publish PQ bundles and accept PQ OMEMO2 messages"
+msgstr ""
 
 #, fuzzy, python-format
 msgid "Pulse: %s"
@@ -5697,6 +5733,12 @@ msgstr ""
 
 msgid ""
 "This message was encrypted with OpenPGP for XMPP and could not be decrypted."
+msgstr ""
+
+msgid "This message was encrypted with PQ OMEMO2 and could not be decrypted."
+msgstr ""
+
+msgid "This message was encrypted with PQ OMEMO2, but not for your device."
 msgstr ""
 
 msgid ""
@@ -7611,10 +7653,6 @@ msgstr ""
 
 #~ msgid "Gajim"
 #~ msgstr "Gajim"
-
-#, fuzzy
-#~ msgid "Gajim Team"
-#~ msgstr "Gajim - %s"
 
 #, fuzzy
 #~ msgid "Gajim can not read this file"

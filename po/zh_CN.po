@@ -16,10 +16,10 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Gajim\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-31 11:52+0000\n"
+"POT-Creation-Date: 2026-12-05 20:44+0800\n"
 "PO-Revision-Date: 2026-08-24 01:20+0000\n"
-"Last-Translator: Footboard3754 <Footboard3754@users.noreply.translate.gajim."
-"org>\n"
+"Last-Translator: Footboard3754 "
+"<Footboard3754@users.noreply.translate.gajim.org>\n"
 "Language-Team: Chinese (Simplified) <https://translate.gajim.org/projects/"
 "gajim/master/zh_Hans/>\n"
 "Language: zh_CN\n"
@@ -904,6 +904,11 @@ msgstr "生日"
 msgid "Blind Trust"
 msgstr "盲目信任"
 
+msgid ""
+"Blindly trust new PQ devices until you verify them (stops after any device "
+"is verified)"
+msgstr "在您验证之前盲目信任新的 PQ 设备（任一设备验证后停止）"
+
 msgid "Blindly trust new devices"
 msgstr "盲目信任新设备"
 
@@ -1540,6 +1545,9 @@ msgstr "新群聊的默认设置"
 msgid "Default for new public group chats"
 msgstr "新公开群聊的默认设置"
 
+msgid "Default new chats to PQ-OMEMO2 instead of classic OMEMO"
+msgstr "将新对话默认设为 PQ-OMEMO2，而非经典 OMEMO"
+
 msgid "Delete"
 msgstr "删除"
 
@@ -1777,6 +1785,9 @@ msgstr "启用账号"
 msgid "Enable KeepassXC Integration"
 msgstr "启用 KeepassXC 集成"
 
+msgid "Enable PQ OMEMO2"
+msgstr "启用 PQ OMEMO2"
+
 msgid "Enabled"
 msgstr "已启用"
 
@@ -1813,6 +1824,13 @@ msgstr "加密（OpenPGP）"
 #, python-format
 msgid "Encryption (OpenPGP) – %(account)s"
 msgstr "加密（OpenPGP）- %(account)s"
+
+msgid "Encryption (PQ-OMEMO2)"
+msgstr "加密（PQ-OMEMO2）"
+
+#, python-format
+msgid "Encryption (PQ-OMEMO2) – %(account)s"
+msgstr "加密（PQ-OMEMO2）- %(account)s"
 
 msgid "Encryption Error"
 msgstr "加密错误"
@@ -2170,6 +2188,9 @@ msgstr "Gajim %s 可用"
 
 msgid "Gajim - Error"
 msgstr "Gajim - 错误"
+
+msgid "Gajim Team"
+msgstr "Gajim 团队"
 
 msgid "Gajim Themes"
 msgstr "Gajim 主题"
@@ -3303,6 +3324,9 @@ msgstr ""
 msgid "PNG files"
 msgstr "PNG 文件"
 
+msgid "PQ OMEMO2"
+msgstr ""
+
 msgid "Packages"
 msgstr "软件包"
 
@@ -3512,8 +3536,15 @@ msgstr "端口必须是 0 到 65535 之间的数字"
 msgid "Post Office Box"
 msgstr "邮政信箱"
 
+msgid ""
+"Post-quantum OMEMO2 (urn:monocles:omemo-pq:1). Independent of classic OMEMO."
+msgstr "后量子 OMEMO2（urn:monocles:omemo-pq:1）。与经典 OMEMO 相互独立。"
+
 msgid "Postal Code"
 msgstr "邮政编码"
+
+msgid "Prefer PQ OMEMO2"
+msgstr "优先使用 PQ OMEMO2"
 
 msgid "Prefer direct messages in private group chats "
 msgstr "在私人群聊中偏好直接通过 XMPP 地址私信 "
@@ -3628,6 +3659,9 @@ msgstr "公钥"
 
 msgid "Public Information"
 msgstr "公开信息"
+
+msgid "Publish PQ bundles and accept PQ OMEMO2 messages"
+msgstr "发布 PQ 密钥包并接受 PQ OMEMO2 消息"
 
 #, python-format
 msgid "Pulse: %s"
@@ -4968,6 +5002,12 @@ msgstr "此消息已使用 OTR 加密且无法解密。"
 msgid ""
 "This message was encrypted with OpenPGP for XMPP and could not be decrypted."
 msgstr "此消息已使用新版 OpenPGP 加密且无法解密。"
+
+msgid "This message was encrypted with PQ OMEMO2 and could not be decrypted."
+msgstr "此消息已使用 PQ OMEMO2 加密且无法解密。"
+
+msgid "This message was encrypted with PQ OMEMO2, but not for your device."
+msgstr "此消息已使用 PQ OMEMO2 加密，但未针对您的设备进行加密。"
 
 msgid ""
 "This participant will be removed and will be prevented from joining the chat "
@@ -6861,9 +6901,6 @@ msgstr "…或将其拖放到此处"
 
 #~ msgid "Gajim"
 #~ msgstr "Gajim"
-
-#~ msgid "Gajim Team"
-#~ msgstr "Gajim 团队"
 
 #~ msgid "Gajim can not read this file"
 #~ msgstr "Gajim 无法读取此文件"

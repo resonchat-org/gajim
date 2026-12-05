@@ -1,0 +1,132 @@
+# SPDX-FileCopyrightText: ResonChat contributors
+# SPDX-License-Identifier: GPL-3.0-only
+#
+# GitHub Release Flatpak: build from the checked-out tree (vendor PQ stack).
+# From repo root:
+#   flatpak-builder --user --repo=flatpak_repo --force-clean \
+#     --install-deps-from=flathub flatpak_build flatpak/org.gajim.Gajim.Release.yaml
+
+app-id: org.gajim.Gajim
+runtime: org.gnome.Platform
+runtime-version: '51'
+sdk: org.gnome.Sdk
+sdk-extensions:
+  # rustc/cargo for omemo_pq (no LLVM extension — llvm19 missing on FD 26.08)
+  - org.freedesktop.Sdk.Extension.rust-stable
+command: gajim
+finish-args:
+  - --share=ipc
+  - --share=network
+  - --socket=fallback-x11
+  - --socket=wayland
+  - --socket=pulseaudio
+  - --system-talk-name=org.freedesktop.login1
+  - --talk-name=org.mpris.MediaPlayer2.*
+  - --talk-name=org.freedesktop.ScreenSaver
+  - --talk-name=org.gnome.Mutter.IdleMonitor
+  - --talk-name=org.freedesktop.secrets
+  - --talk-name=org.kde.kwalletd5
+  - --talk-name=org.freedesktop.Notifications
+  - --talk-name=org.kde.StatusNotifierWatcher
+  - --filesystem=~/.gnupg
+  - --filesystem=xdg-run/gnupg
+  - --device=dri
+  - --env=PYTHONPATH=/app/plugins/site-packages
+  - --env=GI_TYPELIB_PATH=/app/lib/girepository-1.0:/app/plugins/lib/girepository-1.0
+
+add-extensions:
+  org.gajim.Gajim.Plugin:
+    directory: plugins
+    merge-dirs: lib;site-packages
+    add-ld-path: lib
+    subdirectories: true
+    no-autodownload: true
+    autodelete: true
+
+build-options:
+  append-path: /usr/lib/sdk/rust-stable/bin
+  env:
+    PIP_PREFIX: /app
+    PIP_DISABLE_PIP_VERSION_CHECK: "1"
+    CARGO_HOME: /run/build/omemo-pq/cargo
+
+cleanup:
+  - /include
+  - /lib/pkgconfig
+  - /share/gtk-doc
+  - /share/man
+  - '*.a'
+  - '*.la'
+
+modules:
+
+  - name: libspelling
+    buildsystem: meson
+    config-opts:
+      - -Ddocs=false
+      - -Dvapi=false
+    cleanup:
+      - /bin
+    sources:
+      - type: archive
+        url: https://download.gnome.org/sources/libspelling/0.4/libspelling-0.4.10.tar.xz
+        sha256: 56e3f01a3a18b575beea4c34349f99cdaba316e1f7c271b1231f7bcf5d9af73b
+
+  - python3-modules.json
+
+  - name: python3-nbxmpp
+    buildsystem: simple
+    build-commands:
+      - pip3 install --no-build-isolation .
+    sources:
+      - type: dir
+        path: ../vendor/python-nbxmpp
+
+  - name: omemo-pq
+    buildsystem: simple
+    build-options:
+      build-args:
+        - --share=network
+      append-path: /usr/lib/sdk/rust-stable/bin:/app/bin
+      env:
+        CARGO_HOME: /run/build/omemo-pq/cargo
+    build-commands:
+      - pip3 install --no-build-isolation 'maturin>=1.4,<2.0'
+      - |
+        set -eux
+        PROTOC_VER=29.3
+        ARCH="$(uname -m)"
+        case "$ARCH" in
+          x86_64|amd64) PROTOC_ARCH=x86_64 ;;
+          aarch64|arm64) PROTOC_ARCH=aarch_64 ;;
+          *) PROTOC_ARCH=x86_64 ;;
+        esac
+        curl -sL "https://github.com/protocolbuffers/protobuf/releases/download/v${PROTOC_VER}/protoc-${PROTOC_VER}-linux-${PROTOC_ARCH}.zip" -o /tmp/protoc.zip
+        mkdir -p /tmp/protoc
+        python3 -c "import zipfile; zipfile.ZipFile('/tmp/protoc.zip').extractall('/tmp/protoc')"
+        chmod +x /tmp/protoc/bin/protoc
+        export PATH="/tmp/protoc/bin:$PATH"
+        protoc --version
+        cd python
+        maturin build --release --interpreter python3 -o /tmp/omemo-pq-wheels
+        pip3 install --no-build-isolation /tmp/omemo-pq-wheels/omemo_pq-*.whl
+    sources:
+      - type: dir
+        path: ../vendor/pq-omemo-2
+
+  - name: gajim
+    buildsystem: simple
+    build-commands:
+      - ./make.py build --dist=flatpak
+      - ./make.py install --dist=flatpak --prefix=/app
+      # omemo-pq / vendor nbxmpp already installed; do not resolve from PyPI.
+      - pip3 install --no-build-isolation --no-deps .
+      - pip3 install --no-build-isolation --force-reinstall --no-deps ./vendor/python-nbxmpp
+      - cp -t ${FLATPAK_DEST} app-overrides.json
+    sources:
+      - type: dir
+        path: ..
+      - type: file
+        path: app-overrides.json
+    post-install:
+      - install -d /app/plugins

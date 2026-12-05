@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Gajim\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-31 11:52+0000\n"
+"POT-Creation-Date: 2026-12-05 20:44+0800\n"
 "PO-Revision-Date: 2009-10-29 23:50+0100\n"
 "Last-Translator: Branko Kokanovic <branko.kokanovic@gmail.com>\n"
 "Language-Team:  <sr@li.org>\n"
@@ -1027,6 +1027,11 @@ msgstr "<b>Rođendan:</b>"
 msgid "Blind Trust"
 msgstr ""
 
+msgid ""
+"Blindly trust new PQ devices until you verify them (stops after any device "
+"is verified)"
+msgstr ""
+
 msgid "Blindly trust new devices"
 msgstr ""
 
@@ -1771,6 +1776,9 @@ msgstr "Napusti grupne razgovore"
 msgid "Default for new public group chats"
 msgstr "Napusti grupne razgovore"
 
+msgid "Default new chats to PQ-OMEMO2 instead of classic OMEMO"
+msgstr ""
+
 msgid "Delete"
 msgstr "Obriši"
 
@@ -2039,6 +2047,9 @@ msgstr "Neispravan nalog"
 msgid "Enable KeepassXC Integration"
 msgstr ""
 
+msgid "Enable PQ OMEMO2"
+msgstr ""
+
 msgid "Enabled"
 msgstr "Omogućen"
 
@@ -2081,6 +2092,14 @@ msgstr "Zahtev za pretplatom"
 
 #, fuzzy, python-format
 msgid "Encryption (OpenPGP) – %(account)s"
+msgstr "Zahtev za pretplatom"
+
+#, fuzzy
+msgid "Encryption (PQ-OMEMO2)"
+msgstr "Zahtev za pretplatom"
+
+#, fuzzy, python-format
+msgid "Encryption (PQ-OMEMO2) – %(account)s"
 msgstr "Zahtev za pretplatom"
 
 #, fuzzy
@@ -2498,6 +2517,10 @@ msgstr "Veza nije dostupna"
 #, fuzzy
 msgid "Gajim - Error"
 msgstr "Gajim - %s"
+
+#, fuzzy
+msgid "Gajim Team"
+msgstr "gajim-remote"
 
 #, fuzzy
 msgid "Gajim Themes"
@@ -3793,6 +3816,9 @@ msgstr "PEP čvor %(node)s nije uklonjen: %(message)s"
 msgid "PNG files"
 msgstr "Sve datoteke"
 
+msgid "PQ OMEMO2"
+msgstr ""
+
 msgid "Packages"
 msgstr ""
 
@@ -4029,9 +4055,16 @@ msgstr ""
 msgid "Post Office Box"
 msgstr ""
 
+msgid ""
+"Post-quantum OMEMO2 (urn:monocles:omemo-pq:1). Independent of classic OMEMO."
+msgstr ""
+
 #, fuzzy
 msgid "Postal Code"
 msgstr "<b>Poštanski broj:</b>"
+
+msgid "Prefer PQ OMEMO2"
+msgstr ""
 
 #, fuzzy
 msgid "Prefer direct messages in private group chats "
@@ -4166,6 +4199,9 @@ msgstr "Zahtev za pretplatom"
 #, fuzzy
 msgid "Public Information"
 msgstr "Informacije"
+
+msgid "Publish PQ bundles and accept PQ OMEMO2 messages"
+msgstr ""
 
 #, fuzzy, python-format
 msgid "Pulse: %s"
@@ -5749,6 +5785,12 @@ msgid ""
 "This message was encrypted with OpenPGP for XMPP and could not be decrypted."
 msgstr ""
 
+msgid "This message was encrypted with PQ OMEMO2 and could not be decrypted."
+msgstr ""
+
+msgid "This message was encrypted with PQ OMEMO2, but not for your device."
+msgstr ""
+
 msgid ""
 "This participant will be removed and will be prevented from joining the chat "
 "again. You can specify a reason (optional)."
@@ -6999,8 +7041,8 @@ msgstr ""
 #, fuzzy, python-brace-format
 #~ msgid "** Your Affiliation has been set to {affiliation}{actor}{reason}"
 #~ msgstr ""
-#~ "** Afilijacija %(nick)s je postavljena na %(affiliation)s od strane "
-#~ "%(actor)s"
+#~ "** Afilijacija %(nick)s je postavljena na %(affiliation)s od strane %"
+#~ "(actor)s"
 
 #, fuzzy, python-brace-format
 #~ msgid "** Your Role has been set to {role}{actor}{reason}"
@@ -7677,10 +7719,6 @@ msgstr ""
 
 #~ msgid "Gajim"
 #~ msgstr "Gajim"
-
-#, fuzzy
-#~ msgid "Gajim Team"
-#~ msgstr "gajim-remote"
 
 #, fuzzy
 #~ msgid "Gajim can not read this file"

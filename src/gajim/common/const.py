@@ -362,6 +362,9 @@ EME_MESSAGES = {
     "urn:xmpp:openpgp:0": _(
         "This message was encrypted with OpenPGP for XMPP and could not be decrypted."
     ),
+    "urn:monocles:omemo-pq:1": _(
+        "This message was encrypted with PQ OMEMO2 and could not be decrypted."
+    ),
     "fallback": _("This message was encrypted with %s and could not be decrypted."),
 }
 
@@ -373,6 +376,7 @@ EME_PROTOCOLS = {
     "eu.siacs.conversations.axolotl": "OMEMO",
     "urn:xmpp:omemo:1": "OMEMO1",
     "urn:xmpp:omemo:2": "OMEMO2",
+    "urn:monocles:omemo-pq:1": "PQ-OMEMO2",
 }
 
 
@@ -882,6 +886,13 @@ COMMON_FEATURES = [
     Namespace.MESSAGE_MODERATE,
     Namespace.REPLY,
     Namespace.OMEMO_TEMP_DL + "+notify",
+    Namespace.OMEMO_PQ,
+    Namespace.OMEMO_PQ_DEVICES + "+notify",
+    Namespace.OMEMO_PQ + ":pqxdh",
+    Namespace.OMEMO_PQ + ":spqr",
+    Namespace.OMEMO_PQ + ":bundle-v4",
+    Namespace.OMEMO_PQ + ":kex-auth",
+    Namespace.SCE,
     Namespace.OPENPGP_PK + "+notify",
     Namespace.STYLING,
     Namespace.REACTIONS,

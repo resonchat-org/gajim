@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Gajim\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-31 11:52+0000\n"
+"POT-Creation-Date: 2026-12-05 20:44+0800\n"
 "PO-Revision-Date: 2024-08-20 16:17+0000\n"
 "Last-Translator: OIS <mistresssilvara@hotmail.com>\n"
 "Language-Team: Occidental <https://translate.gajim.org/projects/gajim/master/"
@@ -911,6 +911,11 @@ msgstr "Anniversarie"
 msgid "Blind Trust"
 msgstr ""
 
+msgid ""
+"Blindly trust new PQ devices until you verify them (stops after any device "
+"is verified)"
+msgstr ""
+
 msgid "Blindly trust new devices"
 msgstr ""
 
@@ -1560,6 +1565,9 @@ msgstr ""
 msgid "Default for new public group chats"
 msgstr ""
 
+msgid "Default new chats to PQ-OMEMO2 instead of classic OMEMO"
+msgstr ""
+
 msgid "Delete"
 msgstr "Remover"
 
@@ -1795,6 +1803,9 @@ msgstr "Conto"
 msgid "Enable KeepassXC Integration"
 msgstr ""
 
+msgid "Enable PQ OMEMO2"
+msgstr ""
+
 msgid "Enabled"
 msgstr "Activ"
 
@@ -1830,6 +1841,13 @@ msgstr ""
 
 #, python-format
 msgid "Encryption (OpenPGP) – %(account)s"
+msgstr ""
+
+msgid "Encryption (PQ-OMEMO2)"
+msgstr ""
+
+#, python-format
+msgid "Encryption (PQ-OMEMO2) – %(account)s"
 msgstr ""
 
 msgid "Encryption Error"
@@ -2191,6 +2209,9 @@ msgid "Gajim %s is available"
 msgstr ""
 
 msgid "Gajim - Error"
+msgstr ""
+
+msgid "Gajim Team"
 msgstr ""
 
 msgid "Gajim Themes"
@@ -3319,6 +3340,9 @@ msgstr ""
 msgid "PNG files"
 msgstr ""
 
+msgid "PQ OMEMO2"
+msgstr ""
+
 msgid "Packages"
 msgstr ""
 
@@ -3523,7 +3547,14 @@ msgstr ""
 msgid "Post Office Box"
 msgstr ""
 
+msgid ""
+"Post-quantum OMEMO2 (urn:monocles:omemo-pq:1). Independent of classic OMEMO."
+msgstr ""
+
 msgid "Postal Code"
+msgstr ""
+
+msgid "Prefer PQ OMEMO2"
 msgstr ""
 
 msgid "Prefer direct messages in private group chats "
@@ -3641,6 +3672,9 @@ msgstr ""
 #, fuzzy
 msgid "Public Information"
 msgstr "Information"
+
+msgid "Publish PQ bundles and accept PQ OMEMO2 messages"
+msgstr ""
 
 #, python-format
 msgid "Pulse: %s"
@@ -5007,6 +5041,12 @@ msgstr ""
 
 msgid ""
 "This message was encrypted with OpenPGP for XMPP and could not be decrypted."
+msgstr ""
+
+msgid "This message was encrypted with PQ OMEMO2 and could not be decrypted."
+msgstr ""
+
+msgid "This message was encrypted with PQ OMEMO2, but not for your device."
 msgstr ""
 
 msgid ""

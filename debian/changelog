@@ -1,5 +1,7 @@
 gajim-nightly ({DATE}) unstable; urgency=low
 
-  * https://gitlab.com/gajim/gajim/-/commits/master
+  * PQ OMEMO2 release packaging.
+  * https://github.com/resonchat-org/gajim/commits/pqomemo2
 
  -- Gajim CI <ci@gajim.org>  {DATE_TIME}
+ -- ResonChat contributors <noreply@resonchat.org> {DATE_TIME}

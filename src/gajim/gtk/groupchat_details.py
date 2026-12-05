@@ -68,6 +68,12 @@ class GroupchatDetails(GajimAppWindow):
                     icon_name="lucide-lock-symbolic",
                 ),
                 SideBarMenuItem(
+                    "encryption-omemopq",
+                    _("Encryption (PQ-OMEMO2)"),
+                    group=_("Personal Settings"),
+                    icon_name="lucide-lock-symbolic",
+                ),
+                SideBarMenuItem(
                     "encryption-openpgp",
                     _("Encryption (OpenPGP)"),
                     group=_("Personal Settings"),
@@ -195,6 +201,7 @@ class GroupchatDetails(GajimAppWindow):
     def _add_groupchat_encryption(self) -> None:
         if self._contact.is_groupchat and self._contact.muc_context == "public":
             self._switcher.set_item_visible("encryption-omemo", False)
+            self._switcher.set_item_visible("encryption-omemopq", False)
             self._switcher.set_item_visible("encryption-openpgp", False)
             return
 
@@ -202,6 +209,11 @@ class GroupchatDetails(GajimAppWindow):
             CryptoTrustManager("OMEMO", self._contact.account, self._contact)
         )
         self._switcher.set_item_visible("encryption-omemo", True)
+
+        self._ui.encryption_omemopq_box.set_child(
+            CryptoTrustManager("OMEMOPQ", self._contact.account, self._contact)
+        )
+        self._switcher.set_item_visible("encryption-omemopq", True)
 
         self._ui.encryption_openpgp_box.set_child(
             CryptoTrustManager("OpenPGP", self._contact.account, self._contact)

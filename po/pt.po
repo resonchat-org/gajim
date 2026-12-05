@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Gajim\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-31 11:52+0000\n"
+"POT-Creation-Date: 2026-12-05 20:44+0800\n"
 "PO-Revision-Date: 2025-05-19 16:12+0000\n"
 "Last-Translator: Rui Simoes <ruisimoes@centrauto.pt>\n"
 "Language-Team: Portuguese <https://translate.gajim.org/projects/gajim/master/"
@@ -956,6 +956,12 @@ msgid "Blind Trust"
 msgstr "Confiança Cega"
 
 #, fuzzy
+msgid ""
+"Blindly trust new PQ devices until you verify them (stops after any device "
+"is verified)"
+msgstr "Confiar em novos dispositivos até verificação"
+
+#, fuzzy
 msgid "Blindly trust new devices"
 msgstr "Confiar em novos dispositivos até verificação"
 
@@ -1647,6 +1653,9 @@ msgstr "Padrão para novos grupos de bate-papos"
 msgid "Default for new public group chats"
 msgstr "Padrão para novos grupos de bate-papos públicos"
 
+msgid "Default new chats to PQ-OMEMO2 instead of classic OMEMO"
+msgstr ""
+
 msgid "Delete"
 msgstr "Apagar"
 
@@ -1911,6 +1920,9 @@ msgstr "Conta Desabilitada"
 msgid "Enable KeepassXC Integration"
 msgstr "Ativar Integração KeepassXC"
 
+msgid "Enable PQ OMEMO2"
+msgstr ""
+
 msgid "Enabled"
 msgstr "Habilitado"
 
@@ -1954,6 +1966,14 @@ msgstr "Criptografia necessária"
 
 #, fuzzy, python-format
 msgid "Encryption (OpenPGP) – %(account)s"
+msgstr "Criptografia necessária"
+
+#, fuzzy
+msgid "Encryption (PQ-OMEMO2)"
+msgstr "Criptografia necessária"
+
+#, fuzzy, python-format
+msgid "Encryption (PQ-OMEMO2) – %(account)s"
 msgstr "Criptografia necessária"
 
 #, fuzzy
@@ -2340,6 +2360,10 @@ msgstr "A versão %s está disponível"
 
 msgid "Gajim - Error"
 msgstr "Gajim - Error"
+
+#, fuzzy
+msgid "Gajim Team"
+msgstr "Gajim Temas"
 
 msgid "Gajim Themes"
 msgstr "Gajim Temas"
@@ -3571,6 +3595,9 @@ msgstr ""
 msgid "PNG files"
 msgstr "Arquivos PNG"
 
+msgid "PQ OMEMO2"
+msgstr ""
+
 msgid "Packages"
 msgstr ""
 
@@ -3798,8 +3825,15 @@ msgstr "A porta deve ser um número entre 0 e 65535"
 msgid "Post Office Box"
 msgstr "Caixa de Correio"
 
+msgid ""
+"Post-quantum OMEMO2 (urn:monocles:omemo-pq:1). Independent of classic OMEMO."
+msgstr ""
+
 msgid "Postal Code"
 msgstr "Código Postal"
+
+msgid "Prefer PQ OMEMO2"
+msgstr ""
 
 msgid "Prefer direct messages in private group chats "
 msgstr "Prefira mensagens diretas em bate-papos em grupo privados "
@@ -3921,6 +3955,9 @@ msgstr "?profile:Chave Pública de Encriptação"
 #, fuzzy
 msgid "Public Information"
 msgstr "Informação"
+
+msgid "Publish PQ bundles and accept PQ OMEMO2 messages"
+msgstr ""
 
 #, python-format
 msgid "Pulse: %s"
@@ -5415,6 +5452,16 @@ msgstr ""
 #, fuzzy
 msgid ""
 "This message was encrypted with OpenPGP for XMPP and could not be decrypted."
+msgstr ""
+"Esta mensagem foi criptografada com OTR e não pôde ser descriptografada."
+
+#, fuzzy
+msgid "This message was encrypted with PQ OMEMO2 and could not be decrypted."
+msgstr ""
+"Esta mensagem foi criptografada com OTR e não pôde ser descriptografada."
+
+#, fuzzy
+msgid "This message was encrypted with PQ OMEMO2, but not for your device."
 msgstr ""
 "Esta mensagem foi criptografada com OTR e não pôde ser descriptografada."
 
@@ -7368,10 +7415,6 @@ msgstr "…ou solte aqui"
 
 #~ msgid "Gajim"
 #~ msgstr "Gajim"
-
-#, fuzzy
-#~ msgid "Gajim Team"
-#~ msgstr "Gajim Temas"
 
 #~ msgid "Gajim can not read this file"
 #~ msgstr "Gajim não pode ler este arquivo"

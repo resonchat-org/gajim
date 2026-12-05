@@ -400,8 +400,12 @@ class Message(BaseModule):
 
         if message.type == MessageType.GROUPCHAT:
             if message.reaction_data is not None or message.retraction_id is not None:
-                # Store reaction when the MUC reflects it
-                return
+                # Classic: store when the MUC reflects the cleartext stanza.
+                # PQ-OMEMO2: own reflection is NodeProcessed (this device has no
+                # decrypt key for its own sid), so store optimistically on send.
+                enc = message.get_encryption()
+                if enc is None or enc.protocol != "PQ-OMEMO2":
+                    return
 
         direction = ChatDirection.OUTGOING
         remote_jid = message.contact.jid

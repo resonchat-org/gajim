@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Gajim\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-31 11:52+0000\n"
+"POT-Creation-Date: 2026-12-05 20:44+0800\n"
 "PO-Revision-Date: 2026-09-11 10:20+0000\n"
 "Last-Translator: Mako N <mako@pasero.net>\n"
 "Language-Team: Japanese <https://translate.gajim.org/projects/gajim/master/"
@@ -917,6 +917,12 @@ msgstr "誕生日"
 msgid "Blind Trust"
 msgstr "無条件の信頼"
 
+#, fuzzy
+msgid ""
+"Blindly trust new PQ devices until you verify them (stops after any device "
+"is verified)"
+msgstr "検証するまで新しいデバイスを無条件に信頼します"
+
 msgid "Blindly trust new devices"
 msgstr "新しいデバイスを無条件に信頼"
 
@@ -1561,6 +1567,9 @@ msgstr "新しい談話室のデフォルト"
 msgid "Default for new public group chats"
 msgstr "新しい談話室のデフォルト"
 
+msgid "Default new chats to PQ-OMEMO2 instead of classic OMEMO"
+msgstr ""
+
 msgid "Delete"
 msgstr "削除"
 
@@ -1803,6 +1812,9 @@ msgstr "アカウントを有効化"
 msgid "Enable KeepassXC Integration"
 msgstr "KeepassXC の統合を有効にする"
 
+msgid "Enable PQ OMEMO2"
+msgstr ""
+
 msgid "Enabled"
 msgstr "有効"
 
@@ -1840,6 +1852,14 @@ msgstr "暗号化 (OpenPGP)"
 #, python-format
 msgid "Encryption (OpenPGP) – %(account)s"
 msgstr "暗号化 (OpenPGP) – %(account)s"
+
+#, fuzzy
+msgid "Encryption (PQ-OMEMO2)"
+msgstr "暗号化 (OMEMO)"
+
+#, fuzzy, python-format
+msgid "Encryption (PQ-OMEMO2) – %(account)s"
+msgstr "暗号化 (OMEMO) – %(account)s"
 
 msgid "Encryption Error"
 msgstr "暗号化のエラー"
@@ -2205,6 +2225,9 @@ msgstr "Gajim %s が利用可能です"
 
 msgid "Gajim - Error"
 msgstr "Gajim - エラー"
+
+msgid "Gajim Team"
+msgstr "Gajim チーム"
 
 msgid "Gajim Themes"
 msgstr "Gajim テーマ"
@@ -3372,6 +3395,9 @@ msgstr ""
 msgid "PNG files"
 msgstr "PNG ファイル"
 
+msgid "PQ OMEMO2"
+msgstr ""
+
 msgid "Packages"
 msgstr "パッケージ"
 
@@ -3583,8 +3609,15 @@ msgstr "ポート番号は0から65525のあいだの数値でなければなり
 msgid "Post Office Box"
 msgstr "私書箱"
 
+msgid ""
+"Post-quantum OMEMO2 (urn:monocles:omemo-pq:1). Independent of classic OMEMO."
+msgstr ""
+
 msgid "Postal Code"
 msgstr "郵便番号"
+
+msgid "Prefer PQ OMEMO2"
+msgstr ""
 
 msgid "Prefer direct messages in private group chats "
 msgstr "非公開談話室でダイレクトメッセージを優先します "
@@ -3702,6 +3735,9 @@ msgstr "公開鍵"
 
 msgid "Public Information"
 msgstr "公開鍵情報"
+
+msgid "Publish PQ bundles and accept PQ OMEMO2 messages"
+msgstr ""
 
 #, python-format
 msgid "Pulse: %s"
@@ -5081,6 +5117,16 @@ msgid ""
 "This message was encrypted with OpenPGP for XMPP and could not be decrypted."
 msgstr ""
 "このメッセージは OpenPGP で暗号化されており、復号することができません。"
+
+#, fuzzy
+msgid "This message was encrypted with PQ OMEMO2 and could not be decrypted."
+msgstr "このメッセージは OTR で暗号化されており、復号することができません。"
+
+#, fuzzy
+msgid "This message was encrypted with PQ OMEMO2, but not for your device."
+msgstr ""
+"このメッセージは OMEMO で暗号化されていましたが、お使いのデバイス用ではありま"
+"せんでした。"
 
 msgid ""
 "This participant will be removed and will be prevented from joining the chat "
@@ -6969,9 +7015,6 @@ msgstr "…またはここにドロップ"
 
 #~ msgid "Gajim"
 #~ msgstr "Gajim"
-
-#~ msgid "Gajim Team"
-#~ msgstr "Gajim チーム"
 
 #~ msgid "Gajim can not read this file"
 #~ msgstr "Gajim はこのファイルを読むことができません"

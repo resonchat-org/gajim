@@ -72,7 +72,25 @@ class Receipts(BaseModule):
             if not self._should_answer(properties):
                 return
             self._log.info("Send receipt: %s", properties.jid)
-            self._con.connection.send(build_receipt(stanza))
+            receipt = build_receipt(stanza)
+            # Monocles: delivery receipts go inside SCE under PQ OMEMO2.
+            assert properties.remote_jid is not None
+            contact = self._con.get_module("Contacts").get_contact(
+                properties.remote_jid
+            )
+            if contact.settings.get("encryption") == "OMEMOPQ":
+                encrypted = self._con.get_module("OMEMOPQ").encrypt_outgoing_stanza(
+                    receipt,
+                    properties.remote_jid,
+                    groupchat=False,
+                )
+                if not encrypted:
+                    self._log.warning(
+                        "PQ encrypt of receipt to %s failed; not sending cleartext",
+                        properties.remote_jid,
+                    )
+                    return
+            self._con.connection.send(receipt)
             return
 
         if properties.receipt.is_received:

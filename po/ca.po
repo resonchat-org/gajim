@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Gajim\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-31 11:52+0000\n"
+"POT-Creation-Date: 2026-12-05 20:44+0800\n"
 "PO-Revision-Date: 2024-11-19 21:11+0000\n"
 "Last-Translator: Daniel Brötzmann <mailtrash@posteo.de>\n"
 "Language-Team: Catalan <https://translate.gajim.org/projects/gajim/master/ca/"
@@ -966,6 +966,11 @@ msgstr ""
 msgid "Blind Trust"
 msgstr ""
 
+msgid ""
+"Blindly trust new PQ devices until you verify them (stops after any device "
+"is verified)"
+msgstr ""
+
 msgid "Blindly trust new devices"
 msgstr ""
 
@@ -1685,6 +1690,9 @@ msgstr "Grups de xat"
 msgid "Default for new public group chats"
 msgstr "Grups de xat"
 
+msgid "Default new chats to PQ-OMEMO2 instead of classic OMEMO"
+msgstr ""
+
 msgid "Delete"
 msgstr "Suprimeix"
 
@@ -1937,6 +1945,9 @@ msgstr "Compte"
 msgid "Enable KeepassXC Integration"
 msgstr ""
 
+msgid "Enable PQ OMEMO2"
+msgstr ""
+
 msgid "Enabled"
 msgstr ""
 
@@ -1974,6 +1985,14 @@ msgstr "Connexió"
 
 #, fuzzy, python-format
 msgid "Encryption (OpenPGP) – %(account)s"
+msgstr "Connexió"
+
+#, fuzzy
+msgid "Encryption (PQ-OMEMO2)"
+msgstr "Connexió"
+
+#, fuzzy, python-format
+msgid "Encryption (PQ-OMEMO2) – %(account)s"
 msgstr "Connexió"
 
 #, fuzzy
@@ -2377,6 +2396,10 @@ msgstr "Transferència de Fitxers"
 
 msgid "Gajim - Error"
 msgstr ""
+
+#, fuzzy
+msgid "Gajim Team"
+msgstr "Personalització Temes Gajim"
 
 #, fuzzy
 msgid "Gajim Themes"
@@ -3638,6 +3661,9 @@ msgstr ""
 msgid "PNG files"
 msgstr "Perfil"
 
+msgid "PQ OMEMO2"
+msgstr ""
+
 msgid "Packages"
 msgstr ""
 
@@ -3865,7 +3891,14 @@ msgstr ""
 msgid "Post Office Box"
 msgstr ""
 
+msgid ""
+"Post-quantum OMEMO2 (urn:monocles:omemo-pq:1). Independent of classic OMEMO."
+msgstr ""
+
 msgid "Postal Code"
+msgstr ""
+
+msgid "Prefer PQ OMEMO2"
 msgstr ""
 
 msgid "Prefer direct messages in private group chats "
@@ -3997,6 +4030,9 @@ msgstr "Connexió"
 #, fuzzy
 msgid "Public Information"
 msgstr "Informació personal"
+
+msgid "Publish PQ bundles and accept PQ OMEMO2 messages"
+msgstr ""
 
 #, python-format
 msgid "Pulse: %s"
@@ -5513,6 +5549,12 @@ msgstr ""
 
 msgid ""
 "This message was encrypted with OpenPGP for XMPP and could not be decrypted."
+msgstr ""
+
+msgid "This message was encrypted with PQ OMEMO2 and could not be decrypted."
+msgstr ""
+
+msgid "This message was encrypted with PQ OMEMO2, but not for your device."
 msgstr ""
 
 msgid ""

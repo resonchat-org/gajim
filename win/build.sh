@@ -17,7 +17,10 @@ function main {
     install_gajim
     cleanup_install
     build_exe_installer
-    build_msix_installer
+    # GitHub Release builds only need NSIS setup + portable (set SKIP_MSIX=1).
+    if [[ "${SKIP_MSIX:-0}" != "1" ]]; then
+        build_msix_installer
+    fi
 }
 
 main "$@";

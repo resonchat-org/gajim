@@ -28,6 +28,7 @@ from gajim.common.modules.contacts import BareContact
 from gajim.common.modules.contacts import GroupchatContact
 from gajim.common.modules.contacts import GroupchatParticipant
 from gajim.common.modules.omemo import OMEMO
+from gajim.common.modules.omemo_pq import OMEMOPQ
 from gajim.common.modules.openpgp import OpenPGP
 from gajim.common.modules.util import PublicKeyData
 
@@ -68,7 +69,7 @@ TRUST_DATA = {
 class CryptoTrustManager(Gtk.Box, EventHelper, SignalManager):
     def __init__(
         self,
-        encryption: Literal["OMEMO", "OpenPGP"],
+        encryption: Literal["OMEMO", "OMEMOPQ", "OpenPGP"],
         account: str,
         contact: types.ChatContactT | None = None,
     ) -> None:
@@ -78,7 +79,7 @@ class CryptoTrustManager(Gtk.Box, EventHelper, SignalManager):
 
         self._account = account
         self._contact = contact
-        self._encryption: Literal["OMEMO", "OpenPGP"] = encryption
+        self._encryption: Literal["OMEMO", "OMEMOPQ", "OpenPGP"] = encryption
 
         self._ui = get_builder("crypto_trust_manager.ui")
         self.append(self._ui.stack)
@@ -275,7 +276,7 @@ class DeviceRow(Adw.ActionRow, SignalManager):
         self,
         contact: types.ChatContactT,
         public_key_data: PublicKeyData,
-        crypto_module: OMEMO | OpenPGP,
+        crypto_module: OMEMO | OMEMOPQ | OpenPGP,
     ) -> None:
         Adw.ActionRow.__init__(self)
         SignalManager.__init__(self)

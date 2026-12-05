@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Gajim\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-31 11:52+0000\n"
+"POT-Creation-Date: 2026-12-05 20:44+0800\n"
 "PO-Revision-Date: 2024-11-19 21:11+0000\n"
 "Last-Translator: Daniel Brötzmann <mailtrash@posteo.de>\n"
 "Language-Team: English (United Kingdom) <https://translate.gajim.org/"
@@ -1017,6 +1017,11 @@ msgstr "<b>Birthday:</b>"
 msgid "Blind Trust"
 msgstr ""
 
+msgid ""
+"Blindly trust new PQ devices until you verify them (stops after any device "
+"is verified)"
+msgstr ""
+
 msgid "Blindly trust new devices"
 msgstr ""
 
@@ -1761,6 +1766,9 @@ msgstr "Leave Groupchats"
 msgid "Default for new public group chats"
 msgstr "Leave Groupchats"
 
+msgid "Default new chats to PQ-OMEMO2 instead of classic OMEMO"
+msgstr ""
+
 msgid "Delete"
 msgstr "Delete"
 
@@ -2029,6 +2037,9 @@ msgstr "Invalid Account"
 msgid "Enable KeepassXC Integration"
 msgstr ""
 
+msgid "Enable PQ OMEMO2"
+msgstr ""
+
 msgid "Enabled"
 msgstr "Enabled"
 
@@ -2069,6 +2080,14 @@ msgstr "E2E encryption enabled"
 
 #, fuzzy, python-format
 msgid "Encryption (OpenPGP) – %(account)s"
+msgstr "E2E encryption enabled"
+
+#, fuzzy
+msgid "Encryption (PQ-OMEMO2)"
+msgstr "E2E encryption enabled"
+
+#, fuzzy, python-format
+msgid "Encryption (PQ-OMEMO2) – %(account)s"
 msgstr "E2E encryption enabled"
 
 #, fuzzy
@@ -2486,6 +2505,10 @@ msgstr "A connection is not available"
 #, fuzzy
 msgid "Gajim - Error"
 msgstr "Gajim - %s"
+
+#, fuzzy
+msgid "Gajim Team"
+msgstr "gajim-remote"
 
 #, fuzzy
 msgid "Gajim Themes"
@@ -3781,6 +3804,9 @@ msgstr "PEP node %(node)s was not removed: %(message)s"
 msgid "PNG files"
 msgstr "All files"
 
+msgid "PQ OMEMO2"
+msgstr ""
+
 msgid "Packages"
 msgstr ""
 
@@ -4017,9 +4043,16 @@ msgstr ""
 msgid "Post Office Box"
 msgstr ""
 
+msgid ""
+"Post-quantum OMEMO2 (urn:monocles:omemo-pq:1). Independent of classic OMEMO."
+msgstr ""
+
 #, fuzzy
 msgid "Postal Code"
 msgstr "<b>Postal Code:</b>"
+
+msgid "Prefer PQ OMEMO2"
+msgstr ""
 
 #, fuzzy
 msgid "Prefer direct messages in private group chats "
@@ -4154,6 +4187,9 @@ msgstr "E2E encryption enabled"
 #, fuzzy
 msgid "Public Information"
 msgstr "_Information"
+
+msgid "Publish PQ bundles and accept PQ OMEMO2 messages"
+msgstr ""
 
 #, fuzzy, python-format
 msgid "Pulse: %s"
@@ -5732,6 +5768,12 @@ msgstr ""
 
 msgid ""
 "This message was encrypted with OpenPGP for XMPP and could not be decrypted."
+msgstr ""
+
+msgid "This message was encrypted with PQ OMEMO2 and could not be decrypted."
+msgstr ""
+
+msgid "This message was encrypted with PQ OMEMO2, but not for your device."
 msgstr ""
 
 msgid ""
@@ -7661,10 +7703,6 @@ msgstr ""
 
 #~ msgid "Gajim"
 #~ msgstr "Gajim"
-
-#, fuzzy
-#~ msgid "Gajim Team"
-#~ msgstr "gajim-remote"
 
 #, fuzzy
 #~ msgid "Gajim can not read this file"

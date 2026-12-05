@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Gajim\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-31 11:52+0000\n"
+"POT-Creation-Date: 2026-12-05 20:44+0800\n"
 "PO-Revision-Date: 2009-08-19 23:41+0200\n"
 "Last-Translator: Ihar Hrachyshka <ihar.hrachyshka@gmail.com>\n"
 "Language-Team: Belarusian Latin <i18n@mova.org>\n"
@@ -1010,6 +1010,11 @@ msgstr "Narodziny:"
 msgid "Blind Trust"
 msgstr ""
 
+msgid ""
+"Blindly trust new PQ devices until you verify them (stops after any device "
+"is verified)"
+msgstr ""
+
 msgid "Blindly trust new devices"
 msgstr ""
 
@@ -1751,6 +1756,9 @@ msgstr "Pakiń pakoji"
 msgid "Default for new public group chats"
 msgstr "Pakiń pakoji"
 
+msgid "Default new chats to PQ-OMEMO2 instead of classic OMEMO"
+msgstr ""
+
 msgid "Delete"
 msgstr "Vydal"
 
@@ -2019,6 +2027,9 @@ msgstr "Niapravilnaja nazva kontu"
 msgid "Enable KeepassXC Integration"
 msgstr ""
 
+msgid "Enable PQ OMEMO2"
+msgstr ""
+
 #, fuzzy
 msgid "Enabled"
 msgstr "Ukluč"
@@ -2058,6 +2069,14 @@ msgstr "Šyfravańnie ŭklučanaje"
 
 #, fuzzy, python-format
 msgid "Encryption (OpenPGP) – %(account)s"
+msgstr "Šyfravańnie ŭklučanaje"
+
+#, fuzzy
+msgid "Encryption (PQ-OMEMO2)"
+msgstr "Šyfravańnie ŭklučanaje"
+
+#, fuzzy, python-format
+msgid "Encryption (PQ-OMEMO2) – %(account)s"
 msgstr "Šyfravańnie ŭklučanaje"
 
 #, fuzzy
@@ -2477,6 +2496,10 @@ msgstr "Złučeńnie niemahčymaje"
 
 #, fuzzy
 msgid "Gajim - Error"
+msgstr "Gajim - %s"
+
+#, fuzzy
+msgid "Gajim Team"
 msgstr "Gajim - %s"
 
 #, fuzzy
@@ -3778,6 +3801,9 @@ msgstr ""
 msgid "PNG files"
 msgstr "Usie fajły"
 
+msgid "PQ OMEMO2"
+msgstr ""
+
 msgid "Packages"
 msgstr ""
 
@@ -4013,9 +4039,16 @@ msgstr ""
 msgid "Post Office Box"
 msgstr ""
 
+msgid ""
+"Post-quantum OMEMO2 (urn:monocles:omemo-pq:1). Independent of classic OMEMO."
+msgstr ""
+
 #, fuzzy
 msgid "Postal Code"
 msgstr "Paštovy indeks:"
+
+msgid "Prefer PQ OMEMO2"
+msgstr ""
 
 #, fuzzy
 msgid "Prefer direct messages in private group chats "
@@ -4150,6 +4183,9 @@ msgstr "Šyfravańnie ŭklučanaje"
 #, fuzzy
 msgid "Public Information"
 msgstr "Źviestki ab kantakcie"
+
+msgid "Publish PQ bundles and accept PQ OMEMO2 messages"
+msgstr ""
 
 #, fuzzy, python-format
 msgid "Pulse: %s"
@@ -5718,6 +5754,12 @@ msgstr ""
 
 msgid ""
 "This message was encrypted with OpenPGP for XMPP and could not be decrypted."
+msgstr ""
+
+msgid "This message was encrypted with PQ OMEMO2 and could not be decrypted."
+msgstr ""
+
+msgid "This message was encrypted with PQ OMEMO2, but not for your device."
 msgstr ""
 
 msgid ""
@@ -7633,10 +7675,6 @@ msgstr ""
 
 #~ msgid "Gajim"
 #~ msgstr "Gajim"
-
-#, fuzzy
-#~ msgid "Gajim Team"
-#~ msgstr "Gajim - %s"
 
 #, fuzzy
 #~ msgid "Gajim can not read this file"

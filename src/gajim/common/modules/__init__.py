@@ -41,6 +41,7 @@ from gajim.common.modules.moderations import Moderations
 from gajim.common.modules.muc import MUC
 from gajim.common.modules.muc_blocking import MucBlocking
 from gajim.common.modules.omemo import OMEMO
+from gajim.common.modules.omemo_pq import OMEMOPQ
 from gajim.common.modules.openpgp import OpenPGP
 from gajim.common.modules.pep import PEP
 from gajim.common.modules.ping import Ping
@@ -95,6 +96,7 @@ ModulesT = (
     | MUC
     | MucBlocking
     | OMEMO
+    | OMEMOPQ
     | OpenPGP
     | PEP
     | Ping
@@ -147,6 +149,7 @@ ModulesLiteralT = Literal[
     "MUC",
     "MucBlocking",
     "OMEMO",
+    "OMEMOPQ",
     "OpenPGP",
     "PEP",
     "Ping",
@@ -200,6 +203,7 @@ class ModuleDict(TypedDict):
     MUC: MUC
     MucBlocking: MucBlocking
     OMEMO: OMEMO
+    OMEMOPQ: OMEMOPQ
     OpenPGP: OpenPGP
     PEP: PEP
     Ping: Ping

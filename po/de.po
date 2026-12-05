@@ -16,11 +16,11 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Gajim\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-31 11:52+0000\n"
+"POT-Creation-Date: 2026-12-05 20:44+0800\n"
 "PO-Revision-Date: 2026-11-02 20:20+0000\n"
 "Last-Translator: Daniel Brötzmann <mailtrash@posteo.de>\n"
-"Language-Team: German <https://translate.gajim.org/projects/gajim/master/de/>"
-"\n"
+"Language-Team: German <https://translate.gajim.org/projects/gajim/master/de/"
+">\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -733,8 +733,8 @@ msgid ""
 "An error occurred while trying to make {occupant_jid} {affiliation_or_role} "
 "in group \"{group}\""
 msgstr ""
-"Bei dem Versuch {occupant_jid} den Status {affiliation_or_role} in "
-"\"{group}\" zuzuweisen ist ein Fehler aufgetreten"
+"Bei dem Versuch {occupant_jid} den Status {affiliation_or_role} in \"{group}"
+"\" zuzuweisen ist ein Fehler aufgetreten"
 
 #, python-brace-format
 msgid ""
@@ -936,6 +936,12 @@ msgstr "Geburtstag"
 
 msgid "Blind Trust"
 msgstr "Blindes Vertrauen"
+
+#, fuzzy
+msgid ""
+"Blindly trust new PQ devices until you verify them (stops after any device "
+"is verified)"
+msgstr "Vertraue neuen Geräten blind, bis du sie verifiziert hast"
 
 msgid "Blindly trust new devices"
 msgstr "Neuen Geräten blind vertrauen"
@@ -1586,6 +1592,9 @@ msgstr "Standard für neue Gruppenchats"
 msgid "Default for new public group chats"
 msgstr "Standard für neue öffentliche Gruppenchats"
 
+msgid "Default new chats to PQ-OMEMO2 instead of classic OMEMO"
+msgstr ""
+
 msgid "Delete"
 msgstr "Löschen"
 
@@ -1828,6 +1837,9 @@ msgstr "Konto aktivieren"
 msgid "Enable KeepassXC Integration"
 msgstr "KeepassXC-Integration aktivieren"
 
+msgid "Enable PQ OMEMO2"
+msgstr ""
+
 msgid "Enabled"
 msgstr "Aktiviert"
 
@@ -1870,6 +1882,14 @@ msgstr "Verschlüsselung (OpenPGP)"
 #, python-format
 msgid "Encryption (OpenPGP) – %(account)s"
 msgstr "Verschlüsselung (OpenPGP) – %(account)s"
+
+#, fuzzy
+msgid "Encryption (PQ-OMEMO2)"
+msgstr "Verschlüsselung (OMEMO)"
+
+#, fuzzy, python-format
+msgid "Encryption (PQ-OMEMO2) – %(account)s"
+msgstr "Verschlüsselung (OMEMO) – %(account)s"
 
 msgid "Encryption Error"
 msgstr "Fehler bei der Verschlüsselung"
@@ -2233,6 +2253,10 @@ msgstr "Gajim %s ist verfügbar"
 
 msgid "Gajim - Error"
 msgstr "Gajim - Fehler"
+
+# TODO mark as do not translate?
+msgid "Gajim Team"
+msgstr "Gajim Team"
 
 # TODO mark as do not translate?
 msgid "Gajim Themes"
@@ -3398,6 +3422,9 @@ msgstr ""
 msgid "PNG files"
 msgstr "PNG-Dateien"
 
+msgid "PQ OMEMO2"
+msgstr ""
+
 msgid "Packages"
 msgstr "Pakete"
 
@@ -3614,8 +3641,15 @@ msgstr "Port muss eine Nummer zwischen 0 und 65535 sein"
 msgid "Post Office Box"
 msgstr "Postleitzahl"
 
+msgid ""
+"Post-quantum OMEMO2 (urn:monocles:omemo-pq:1). Independent of classic OMEMO."
+msgstr ""
+
 msgid "Postal Code"
 msgstr "Postleitzahl"
+
+msgid "Prefer PQ OMEMO2"
+msgstr ""
 
 msgid "Prefer direct messages in private group chats "
 msgstr "Direktnachrichten in privaten Gruppenchats bevorzugen "
@@ -3732,6 +3766,9 @@ msgstr "Öffentlicher Schlüssel"
 
 msgid "Public Information"
 msgstr "Öffentliche Informationen"
+
+msgid "Publish PQ bundles and accept PQ OMEMO2 messages"
+msgstr ""
 
 #, python-format
 msgid "Pulse: %s"
@@ -5119,6 +5156,17 @@ msgid ""
 msgstr ""
 "Diese Nachricht wurde mit OpenPGP für XMPP verschlüsselt und konnte nicht "
 "entschlüsselt werden."
+
+#, fuzzy
+msgid "This message was encrypted with PQ OMEMO2 and could not be decrypted."
+msgstr ""
+"Diese Nachricht wurde mit OTR verschlüsselt und konnte nicht entschlüsselt "
+"werden."
+
+#, fuzzy
+msgid "This message was encrypted with PQ OMEMO2, but not for your device."
+msgstr ""
+"Diese Nachricht wurde mit OMEMO verschlüsselt, aber nicht für dein Gerät."
 
 msgid ""
 "This participant will be removed and will be prevented from joining the chat "
@@ -7085,10 +7133,6 @@ msgstr "… oder hierher ziehen"
 
 #~ msgid "Gajim"
 #~ msgstr "Gajim"
-
-# TODO mark as do not translate?
-#~ msgid "Gajim Team"
-#~ msgstr "Gajim Team"
 
 #~ msgid "Gajim can not read this file"
 #~ msgstr "Gajim kann auf diese Datei nicht zugreifen"

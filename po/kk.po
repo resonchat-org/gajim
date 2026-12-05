@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Gajim\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-31 11:52+0000\n"
+"POT-Creation-Date: 2026-12-05 20:44+0800\n"
 "PO-Revision-Date: 2026-10-17 05:20+0000\n"
 "Last-Translator: Baurzhan Muftakhidinov <baurthefirst@gmail.com>\n"
 "Language-Team: Kazakh <https://translate.gajim.org/projects/gajim/master/kk/"
@@ -923,6 +923,12 @@ msgstr "Туған күні"
 msgid "Blind Trust"
 msgstr "Соқыр сенім"
 
+#, fuzzy
+msgid ""
+"Blindly trust new PQ devices until you verify them (stops after any device "
+"is verified)"
+msgstr "Жаңа құрылғыларды тексергенге дейін оларға сенім білдіру"
+
 msgid "Blindly trust new devices"
 msgstr "Жаңа құрылғыларға ойланбастан сену"
 
@@ -1570,6 +1576,9 @@ msgstr "Жаңа топтық чаттар үшін үнсіз келісім б
 msgid "Default for new public group chats"
 msgstr "Жаңа жария топтық чаттар үшін үнсіз келісім бойынша"
 
+msgid "Default new chats to PQ-OMEMO2 instead of classic OMEMO"
+msgstr ""
+
 msgid "Delete"
 msgstr "Өшіру"
 
@@ -1809,6 +1818,9 @@ msgstr "Тіркелгіні іске қосу"
 msgid "Enable KeepassXC Integration"
 msgstr "KeepassXC интеграциясын іске қосу"
 
+msgid "Enable PQ OMEMO2"
+msgstr ""
+
 msgid "Enabled"
 msgstr "Қосулы"
 
@@ -1849,6 +1861,14 @@ msgstr "Шифрлеу (OpenPGP)"
 #, python-format
 msgid "Encryption (OpenPGP) – %(account)s"
 msgstr "Шифрлеу (OpenPGP) – %(account)s"
+
+#, fuzzy
+msgid "Encryption (PQ-OMEMO2)"
+msgstr "Шифрлау (OMEMO)"
+
+#, fuzzy, python-format
+msgid "Encryption (PQ-OMEMO2) – %(account)s"
+msgstr "Шифрлау (OMEMO) – %(account)s"
 
 msgid "Encryption Error"
 msgstr "Шифрлау қатесі"
@@ -2210,6 +2230,10 @@ msgstr "Gajim %s нұсқасы қолжетімді"
 
 msgid "Gajim - Error"
 msgstr "Gajim - Қате"
+
+#, fuzzy
+msgid "Gajim Team"
+msgstr "Gajim темалары"
 
 msgid "Gajim Themes"
 msgstr "Gajim темалары"
@@ -3362,6 +3386,9 @@ msgstr ""
 msgid "PNG files"
 msgstr "PNG файлдары"
 
+msgid "PQ OMEMO2"
+msgstr ""
+
 msgid "Packages"
 msgstr "Дестелер"
 
@@ -3578,8 +3605,15 @@ msgstr "Порт 0 мен 65535 арасындағы сан болуы кере�
 msgid "Post Office Box"
 msgstr "Индекс"
 
+msgid ""
+"Post-quantum OMEMO2 (urn:monocles:omemo-pq:1). Independent of classic OMEMO."
+msgstr ""
+
 msgid "Postal Code"
 msgstr "Пошта индексі"
+
+msgid "Prefer PQ OMEMO2"
+msgstr ""
 
 msgid "Prefer direct messages in private group chats "
 msgstr "Жеке топтық чаттарда тікелей хабарламаларға басымдық беру "
@@ -3696,6 +3730,9 @@ msgstr "Жария шифрлеу кілті"
 
 msgid "Public Information"
 msgstr "Жария ақпарат"
+
+msgid "Publish PQ bundles and accept PQ OMEMO2 messages"
+msgstr ""
 
 #, python-format
 msgid "Pulse: %s"
@@ -5066,6 +5103,15 @@ msgid ""
 msgstr ""
 "Бұл хабарлама XMPP-ге арналған OpenPGP арқылы шифрленген және оның шифрын "
 "ашу мүмкін болмады."
+
+#, fuzzy
+msgid "This message was encrypted with PQ OMEMO2 and could not be decrypted."
+msgstr "Бұл хабарлама OTR арқылы шифрленген және шифрын шешу мүмкін емес."
+
+#, fuzzy
+msgid "This message was encrypted with PQ OMEMO2, but not for your device."
+msgstr ""
+"Бұл хабарлама OMEMO көмегімен шифрланған, бірақ сіздің құрылғыңыз үшін емес."
 
 msgid ""
 "This participant will be removed and will be prevented from joining the chat "
@@ -6936,10 +6982,6 @@ msgstr "…немесе оны осында тастаңыз"
 
 #~ msgid "Gajim"
 #~ msgstr "Gajim"
-
-#, fuzzy
-#~ msgid "Gajim Team"
-#~ msgstr "Gajim темалары"
 
 #~ msgid "Gajim can not read this file"
 #~ msgstr "Gajim файлды оқи алмайды"

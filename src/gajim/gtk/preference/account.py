@@ -414,6 +414,58 @@ class AccountOmemoTrustGroup(GajimPreferencesGroup):
         self.add(crypto_trust_manager)
 
 
+class AccountOmemoPqSettingsGroup(GajimPreferencesGroup):
+    def __init__(self, account: str) -> None:
+        GajimPreferencesGroup.__init__(
+            self, key="account-omemo-pq-settings", account=account
+        )
+
+        self.set_title(_("PQ OMEMO2"))
+        self.set_description(
+            _("Post-quantum OMEMO2 (urn:monocles:omemo-pq:1). Independent of classic OMEMO.")
+        )
+
+        settings = [
+            Setting(
+                SettingKind.SWITCH,
+                _("Enable PQ OMEMO2"),
+                SettingType.ACCOUNT_CONFIG,
+                "omemo_pq_enabled",
+                desc=_("Publish PQ bundles and accept PQ OMEMO2 messages"),
+            ),
+            Setting(
+                SettingKind.SWITCH,
+                _("Prefer PQ OMEMO2"),
+                SettingType.ACCOUNT_CONFIG,
+                "omemo_pq_default",
+                desc=_("Default new chats to PQ-OMEMO2 instead of classic OMEMO"),
+            ),
+            Setting(
+                SettingKind.SWITCH,
+                _("Blind Trust"),
+                SettingType.ACCOUNT_CONFIG,
+                "omemo_pq_blind_trust",
+                desc=_(
+                    "Blindly trust new PQ devices until you verify them "
+                    "(stops after any device is verified)"
+                ),
+            ),
+        ]
+
+        for setting in settings:
+            self.add_setting(setting)
+
+
+class AccountOmemoPqTrustGroup(GajimPreferencesGroup):
+    def __init__(self, account: str) -> None:
+        GajimPreferencesGroup.__init__(
+            self, key="account-omemo-pq-trust", account=account
+        )
+
+        crypto_trust_manager = CryptoTrustManager("OMEMOPQ", account)
+        self.add(crypto_trust_manager)
+
+
 class AccountOpenPGPSettingsGroup(GajimPreferencesGroup):
     def __init__(self, account: str) -> None:
         GajimPreferencesGroup.__init__(
@@ -918,6 +970,23 @@ class AccountOmemoPage(GajimPreferencePage):
 
         self.add(AccountOmemoSettingsGroup(account))
         self.add(AccountOmemoTrustGroup(account))
+
+
+class AccountOmemoPqPage(GajimPreferencePage):
+    key = "encryption-omemopq"
+    icon_name = "lucide-lock-symbolic"
+    label = _("Encryption (PQ-OMEMO2)")
+
+    def __init__(self, account: str) -> None:
+        GajimPreferencePage.__init__(
+            self,
+            title=_("Encryption (PQ-OMEMO2) – %(account)s") % {"account": account},
+            groups=[],
+            tag_prefix=f"{account}-",
+        )
+
+        self.add(AccountOmemoPqSettingsGroup(account))
+        self.add(AccountOmemoPqTrustGroup(account))
 
 
 class AccountOpenPGPPage(GajimPreferencePage):

@@ -11,7 +11,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Gajim\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-31 11:52+0000\n"
+"POT-Creation-Date: 2026-12-05 20:44+0800\n"
 "PO-Revision-Date: 2025-07-07 16:12+0000\n"
 "Last-Translator: hsfg6 <hsfg6@proton.me>\n"
 "Language-Team: Chinese (Traditional) <https://translate.gajim.org/projects/"
@@ -908,6 +908,11 @@ msgstr "日"
 msgid "Blind Trust"
 msgstr "盲目信任"
 
+msgid ""
+"Blindly trust new PQ devices until you verify them (stops after any device "
+"is verified)"
+msgstr "在您驗證之前盲目信任新的 PQ 裝置（任一裝置驗證後停止）"
+
 #, fuzzy
 msgid "Blindly trust new devices"
 msgstr "盲目信任新裝置，直到您驗證它們"
@@ -1626,6 +1631,9 @@ msgstr "離開聊天室"
 msgid "Default for new public group chats"
 msgstr "離開聊天室"
 
+msgid "Default new chats to PQ-OMEMO2 instead of classic OMEMO"
+msgstr "將新對話預設為 PQ-OMEMO2，而非經典 OMEMO"
+
 msgid "Delete"
 msgstr "刪除"
 
@@ -1890,6 +1898,9 @@ msgstr "無效的帳號"
 msgid "Enable KeepassXC Integration"
 msgstr ""
 
+msgid "Enable PQ OMEMO2"
+msgstr "啟用 PQ OMEMO2"
+
 msgid "Enabled"
 msgstr "啟用"
 
@@ -1931,6 +1942,13 @@ msgstr "認證請求"
 #, fuzzy, python-format
 msgid "Encryption (OpenPGP) – %(account)s"
 msgstr "認證請求"
+
+msgid "Encryption (PQ-OMEMO2)"
+msgstr "加密（PQ-OMEMO2）"
+
+#, python-format
+msgid "Encryption (PQ-OMEMO2) – %(account)s"
+msgstr "加密（PQ-OMEMO2）- %(account)s"
 
 #, fuzzy
 msgid "Encryption Error"
@@ -2346,6 +2364,10 @@ msgstr "一個連線無法使用"
 
 #, fuzzy
 msgid "Gajim - Error"
+msgstr "Gajim - %s"
+
+#, fuzzy
+msgid "Gajim Team"
 msgstr "Gajim - %s"
 
 #, fuzzy
@@ -3646,6 +3668,9 @@ msgstr "PEP 節點 %(node)s 沒有被移除: %(message)s"
 msgid "PNG files"
 msgstr "所有檔案"
 
+msgid "PQ OMEMO2"
+msgstr ""
+
 msgid "Packages"
 msgstr ""
 
@@ -3882,9 +3907,16 @@ msgstr "資源必須在 1 到 1023 個字元之間"
 msgid "Post Office Box"
 msgstr ""
 
+msgid ""
+"Post-quantum OMEMO2 (urn:monocles:omemo-pq:1). Independent of classic OMEMO."
+msgstr "後量子 OMEMO2（urn:monocles:omemo-pq:1）。與經典 OMEMO 相互獨立。"
+
 #, fuzzy
 msgid "Postal Code"
 msgstr "<b>郵遞區號:</b>"
+
+msgid "Prefer PQ OMEMO2"
+msgstr "優先使用 PQ OMEMO2"
 
 #, fuzzy
 msgid "Prefer direct messages in private group chats "
@@ -4019,6 +4051,9 @@ msgstr "認證請求"
 #, fuzzy
 msgid "Public Information"
 msgstr "資訊(_I)"
+
+msgid "Publish PQ bundles and accept PQ OMEMO2 messages"
+msgstr "發佈 PQ 金鑰包並接受 PQ OMEMO2 訊息"
 
 #, python-format
 msgid "Pulse: %s"
@@ -5591,6 +5626,12 @@ msgstr ""
 msgid ""
 "This message was encrypted with OpenPGP for XMPP and could not be decrypted."
 msgstr ""
+
+msgid "This message was encrypted with PQ OMEMO2 and could not be decrypted."
+msgstr "此訊息已使用 PQ OMEMO2 加密且無法解密。"
+
+msgid "This message was encrypted with PQ OMEMO2, but not for your device."
+msgstr "此訊息已使用 PQ OMEMO2 加密，但未針對您的裝置進行加密。"
 
 msgid ""
 "This participant will be removed and will be prevented from joining the chat "
@@ -7560,10 +7601,6 @@ msgstr ""
 
 #~ msgid "Gajim"
 #~ msgstr "Gajim"
-
-#, fuzzy
-#~ msgid "Gajim Team"
-#~ msgstr "Gajim - %s"
 
 #, fuzzy
 #~ msgid "Gajim can not read this file"
