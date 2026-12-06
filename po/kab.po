@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Gajim\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 20:44+0800\n"
+"POT-Creation-Date: 2026-12-06 15:27+0800\n"
 "PO-Revision-Date: 2026-02-22 20:19+0000\n"
 "Last-Translator: Agurzil n Ǧerǧer <massiin@proton.me>\n"
 "Language-Team: Kabyle <https://translate.gajim.org/projects/gajim/master/kab/"
@@ -900,11 +900,6 @@ msgstr "Amulli"
 msgid "Blind Trust"
 msgstr ""
 
-msgid ""
-"Blindly trust new PQ devices until you verify them (stops after any device "
-"is verified)"
-msgstr ""
-
 msgid "Blindly trust new devices"
 msgstr ""
 
@@ -1133,6 +1128,10 @@ msgstr "Senqed ileqman sya ɣer da"
 
 msgid "Check which features are available"
 msgstr "Senqed timahilin yellan"
+
+#, python-brace-format
+msgid "Checking the post-quantum identity of device {device_id}…"
+msgstr ""
 
 msgid "Choose Device"
 msgstr "Fren ibenk"
@@ -1436,6 +1435,12 @@ msgstr "Ur izmir ara ad yefren afaylu neɣ akaram"
 msgid "Could not update providers list"
 msgstr "Ur izmir ara ad ileqqem tabdart n yisaǧǧawen"
 
+#, python-brace-format
+msgid ""
+"Could not verify the post-quantum identity of device {device_id}: its keys "
+"could not be fetched. Nothing was verified."
+msgstr ""
+
 msgid "Country"
 msgstr "Tamurt"
 
@@ -1542,9 +1547,6 @@ msgstr "Amezwer i idiwenniyen n ugraw imaynuten"
 msgid "Default for new public group chats"
 msgstr "Amezwer i idiwenniyen n ugraw uzayer imaynuten"
 
-msgid "Default new chats to PQ-OMEMO2 instead of classic OMEMO"
-msgstr ""
-
 msgid "Delete"
 msgstr "Kkes"
 
@@ -1600,6 +1602,10 @@ msgstr "Talqayt ɣef uselkin yettwasqedcen sɣur tuqqna-agi"
 #, python-format
 msgid "Device \"%s\""
 msgstr "Ibenk \"%s\""
+
+#, python-format
+msgid "Device %(device_id)s: %(fingerprint)s"
+msgstr ""
 
 msgid "Devices"
 msgstr "Ibenkan"
@@ -2781,6 +2787,16 @@ msgstr ""
 msgid "Mark as read"
 msgstr ""
 
+#, python-format
+msgid ""
+"Mark these PQ OMEMO2 devices of %(jid)s as verified?\n"
+"\n"
+"%(devices)s\n"
+"\n"
+"Only confirm if you received this link from %(jid)s in person, e.g. by "
+"scanning their QR code."
+msgstr ""
+
 msgid "Maximum file size for preview downloads"
 msgstr ""
 
@@ -3324,7 +3340,14 @@ msgstr ""
 msgid "PNG files"
 msgstr "Ifuyla PNG"
 
-msgid "PQ OMEMO2"
+msgid ""
+"PQ OMEMO2 is disabled for this account. Enable it in the account settings or "
+"choose another encryption."
+msgstr ""
+
+msgid ""
+"PQ OMEMO2 private messages need the real JID of this participant, which the "
+"group chat does not reveal."
 msgstr ""
 
 msgid "Packages"
@@ -3533,15 +3556,12 @@ msgstr "Asagen ilaq ad yili d amḍan gar 0 akked 65535"
 msgid "Post Office Box"
 msgstr "Tanaka n tnarit n lbusṭa"
 
-msgid ""
-"Post-quantum OMEMO2 (urn:monocles:omemo-pq:1). Independent of classic OMEMO."
+#, python-brace-format
+msgid "Post-quantum identity of device {device_id} verified."
 msgstr ""
 
 msgid "Postal Code"
 msgstr "Tangalt n lbusṭa"
-
-msgid "Prefer PQ OMEMO2"
-msgstr ""
 
 msgid "Prefer direct messages in private group chats "
 msgstr "smenyif iznan usriden deg ugraw udiwenni uslig. "
@@ -4840,6 +4860,13 @@ msgstr ""
 msgid "The last message was written on a mobile client"
 msgstr "Izen aneggaru yettwaru ɣef umsaɣ aziraz"
 
+#, python-brace-format
+msgid ""
+"The post-quantum identity of device {device_id} changed. New PQ OMEMO2 "
+"sessions with that device are blocked until you open its verification link "
+"(QR code) again."
+msgstr ""
+
 msgid "The referenced message is not available."
 msgstr "Izen n temselɣut ulac-it."
 
@@ -5414,8 +5441,18 @@ msgctxt "Configuration"
 msgid "Value"
 msgstr "Azal"
 
+#, python-brace-format
+msgid ""
+"Verification FAILED: the post-quantum identity that device {device_id} "
+"publishes does not match the verification link. Nothing was verified."
+msgstr ""
+
 msgid "Verified"
 msgstr "Yettwasenqed"
+
+#, fuzzy
+msgid "Verify Encryption Keys?"
+msgstr "Awgelhen Amezwer"
 
 msgid "Version"
 msgstr "Lqem"
@@ -5975,6 +6012,10 @@ msgstr ""
 msgid "_Username"
 msgstr ""
 
+#, fuzzy
+msgid "_Verify"
+msgstr "Yettwasenqed"
+
 msgid "_View Certificate"
 msgstr ""
 
@@ -6116,141 +6157,3 @@ msgstr ""
 
 msgid "…or drop it here"
 msgstr ""
-
-#~ msgid "Add some details…"
-#~ msgstr "Rnu kra n telqayt…"
-
-#, fuzzy
-#~ msgid "Agent name"
-#~ msgstr "Isem n umiḍan : "
-
-#~ msgid "Audio Preview"
-#~ msgstr "Taskant n umeslaw"
-
-#~ msgid "Choose Emoji"
-#~ msgstr "Fren Imujit"
-
-#~ msgid "Clear Devices?"
-#~ msgstr "Sfeḍ ibenkan?"
-
-#~ msgid "Clear Devices…"
-#~ msgstr "Sfeḍ ibenkan…"
-
-#~ msgid ""
-#~ "Click messages to select them\n"
-#~ "(Ctrl + Double Click to deselect)"
-#~ msgstr ""
-#~ "Sit ɣef yiznan akken ad ten-tferneḍ\n"
-#~ "(Ctrl + Sit snat tikal i ufran)"
-
-#, python-format
-#~ msgid "Do you want to block %(name)s?"
-#~ msgstr "Tebɣiḍ ad tesweḥleḍ %(name)s?"
-
-#~ msgid "Eating"
-#~ msgstr "Učči"
-
-#~ msgid "Error in audio data stream."
-#~ msgstr "Tuccḍa deg usuddem n yisefka n umeslaw."
-
-#, python-format
-#~ msgid "Error: %s (mime types: %s)"
-#~ msgstr "Tuccḍa: %s (anawen n mim:%s)"
-
-#~ msgid "Expires on: "
-#~ msgstr "Ad ifat di: "
-
-#~ msgid "Expiry date"
-#~ msgstr "Azemz n tagara"
-
-#~ msgid "Fingerprints"
-#~ msgstr "idsilen umḍinen"
-
-#, python-format
-#~ msgid "GLib Version: %s"
-#~ msgstr "lqem GLib: %s"
-
-#, python-format
-#~ msgid "GTK Version: %s"
-#~ msgstr "lqem GTK: %s"
-
-#, fuzzy
-#~ msgid "IP / Port"
-#~ msgstr "Asagen"
-
-#, fuzzy
-#~ msgid "Key Size"
-#~ msgstr "Tiddi n teskant"
-
-#~ msgctxt "Group chat description"
-#~ msgid "Local help group"
-#~ msgstr "Agraw n tallelt adigan"
-
-#~ msgctxt "Group chat description"
-#~ msgid "Local news and reports"
-#~ msgstr "Isallen akked ineqqisen idiganen"
-
-#~ msgid "Missing dependencies for audio support"
-#~ msgstr "Ulac iḍaraɛen i usefrek n umeslaw"
-
-#~ msgid "Movie"
-#~ msgstr "Asaru"
-
-#~ msgid "Notification Sounds"
-#~ msgstr "Imesli n tilɣa"
-
-#, python-format
-#~ msgid "Pango Version: %s"
-#~ msgstr "Lqem Pango: %s"
-
-#, fuzzy, python-format
-#~ msgid "Reaction from %s (%s)"
-#~ msgstr "Tigawin i \"%s\""
-
-#~ msgid "Reason (optional)"
-#~ msgstr "Tamentilt (afrayan)"
-
-#~ msgid "Start/stop playback"
-#~ msgstr "Bdu/seḥbes taɣuri"
-
-#, fuzzy
-#~ msgid "Subject Alt Names"
-#~ msgstr "Ismawen imlellayen n umgay: "
-
-#~ msgid "Subject Alt Names: "
-#~ msgstr "Ismawen imlellayen n umgay: "
-
-#, fuzzy
-#~ msgid "There are connected accounts"
-#~ msgstr "Llan wuguren n tuqqna"
-
-#~ msgid ""
-#~ "This message was encrypted with OpenPGP for XMPP and could not be "
-#~ "decrypted. You can install the OpenPGP plugin to handle those messages."
-#~ msgstr ""
-#~ "Izen-agi yettwawgelhen s OpenPGP i XMPP yerna ur yezmir ara ad "
-#~ "yettwazmek. Tzemreḍ ad tesbeddeḍ azegrir OpenPGP akken ad tesferkeḍ iznan-"
-#~ "agi."
-
-#~ msgid "Use defined profile in configuration directory"
-#~ msgstr "Seqdec amaɣnu yettusbadun deg ukaram n twila"
-
-#~ msgid "Validity"
-#~ msgstr "Aɣbal"
-
-#~ msgid "Validity\n"
-#~ msgstr "Aɣbal\n"
-
-#~ msgid "Visual Notifications"
-#~ msgstr "Ilɣa s wudem tmeẓri"
-
-#~ msgid "bold"
-#~ msgstr "zur"
-
-#, python-format
-#~ msgid "cairo Version: %s"
-#~ msgstr "Lqem n cairo: %s"
-
-#, python-format
-#~ msgid "libsoup Version: %s"
-#~ msgstr "Leqem libsoup: %s"

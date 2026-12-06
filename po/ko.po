@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Gajim\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 20:44+0800\n"
+"POT-Creation-Date: 2026-12-06 15:27+0800\n"
 "PO-Revision-Date: 2026-07-25 03:20+0000\n"
 "Last-Translator: \"Woojae, Park\" <nikescar@gmail.com>\n"
 "Language-Team: Korean <https://translate.gajim.org/projects/gajim/master/ko/"
@@ -901,12 +901,6 @@ msgstr "생일"
 msgid "Blind Trust"
 msgstr "무조건 신뢰"
 
-#, fuzzy
-msgid ""
-"Blindly trust new PQ devices until you verify them (stops after any device "
-"is verified)"
-msgstr "확인할 때까지 새 장치를 무조건 신뢰"
-
 msgid "Blindly trust new devices"
 msgstr "새 장치를 무조건 신뢰"
 
@@ -1138,6 +1132,10 @@ msgstr "주기적으로 업데이트 확인"
 
 msgid "Check which features are available"
 msgstr "사용 가능한 기능 확인"
+
+#, python-brace-format
+msgid "Checking the post-quantum identity of device {device_id}…"
+msgstr "기기 {device_id}의 양자 내성 신원을 확인하는 중…"
 
 msgid "Choose Device"
 msgstr "장치 선택"
@@ -1445,6 +1443,14 @@ msgstr "파일 또는 폴더를 선택할 수 없습니다"
 msgid "Could not update providers list"
 msgstr "공급자 목록을 업데이트할 수 없습니다"
 
+#, python-brace-format
+msgid ""
+"Could not verify the post-quantum identity of device {device_id}: its keys "
+"could not be fetched. Nothing was verified."
+msgstr ""
+"기기 {device_id}의 양자 내성 신원을 확인할 수 없습니다: 키를 가져올 수 없습니"
+"다. 아무것도 확인되지 않았습니다."
+
 msgid "Country"
 msgstr "국가"
 
@@ -1547,9 +1553,6 @@ msgstr "새 그룹 대화용 기본값"
 msgid "Default for new public group chats"
 msgstr "새 공개 그룹 대화용 기본값"
 
-msgid "Default new chats to PQ-OMEMO2 instead of classic OMEMO"
-msgstr ""
-
 msgid "Delete"
 msgstr "삭제"
 
@@ -1605,6 +1608,10 @@ msgstr "이 연결에 사용된 인증서에 대한 세부정보"
 #, python-format
 msgid "Device \"%s\""
 msgstr "장치 \"%s\""
+
+#, python-format
+msgid "Device %(device_id)s: %(fingerprint)s"
+msgstr "기기 %(device_id)s: %(fingerprint)s"
 
 msgid "Devices"
 msgstr "장치"
@@ -1789,7 +1796,7 @@ msgid "Enable KeepassXC Integration"
 msgstr "KeepassXC 통합 활성화"
 
 msgid "Enable PQ OMEMO2"
-msgstr ""
+msgstr "PQ OMEMO2 활성화"
 
 msgid "Enabled"
 msgstr "활성화됨"
@@ -1830,13 +1837,12 @@ msgstr "암호화 (OpenPGP)"
 msgid "Encryption (OpenPGP) – %(account)s"
 msgstr "암호화 (OpenPGP) – %(account)s"
 
-#, fuzzy
 msgid "Encryption (PQ-OMEMO2)"
-msgstr "암호화 (OMEMO)"
+msgstr "암호화 (PQ-OMEMO2)"
 
-#, fuzzy, python-format
+#, python-format
 msgid "Encryption (PQ-OMEMO2) – %(account)s"
-msgstr "암호화 (OMEMO) – %(account)s"
+msgstr "암호화 (PQ-OMEMO2) – %(account)s"
 
 msgid "Encryption Error"
 msgstr "암호화 오류"
@@ -2801,6 +2807,21 @@ msgstr "읽음으로 표시"
 msgid "Mark as read"
 msgstr "읽음으로 표시"
 
+#, python-format
+msgid ""
+"Mark these PQ OMEMO2 devices of %(jid)s as verified?\n"
+"\n"
+"%(devices)s\n"
+"\n"
+"Only confirm if you received this link from %(jid)s in person, e.g. by "
+"scanning their QR code."
+msgstr ""
+"%(jid)s의 이 PQ OMEMO2 기기들을 확인됨으로 표시할까요?\n"
+"\n"
+"%(devices)s\n"
+"\n"
+"이 링크를 %(jid)s에게서 직접(예: QR 코드 스캔) 받은 경우에만 확인하세요."
+
 msgid "Maximum file size for preview downloads"
 msgstr "미리보기 다운로드의 최대 파일 크기"
 
@@ -3340,8 +3361,19 @@ msgstr ""
 msgid "PNG files"
 msgstr "PNG 파일"
 
-msgid "PQ OMEMO2"
+msgid ""
+"PQ OMEMO2 is disabled for this account. Enable it in the account settings or "
+"choose another encryption."
 msgstr ""
+"이 계정에서 PQ OMEMO2가 비활성화되어 있습니다. 계정 설정에서 활성화하거나 다"
+"른 암호화를 선택하세요."
+
+msgid ""
+"PQ OMEMO2 private messages need the real JID of this participant, which the "
+"group chat does not reveal."
+msgstr ""
+"PQ OMEMO2 개인 메시지에는 이 참가자의 실제 JID가 필요하지만, 이 그룹 채팅은 "
+"이를 공개하지 않습니다."
 
 msgid "Packages"
 msgstr "패키지"
@@ -3554,15 +3586,12 @@ msgstr "포트는 0에서 65535 사이의 숫자여야 합니다"
 msgid "Post Office Box"
 msgstr "사서함"
 
-msgid ""
-"Post-quantum OMEMO2 (urn:monocles:omemo-pq:1). Independent of classic OMEMO."
-msgstr ""
+#, python-brace-format
+msgid "Post-quantum identity of device {device_id} verified."
+msgstr "기기 {device_id}의 양자 내성 신원이 확인되었습니다."
 
 msgid "Postal Code"
 msgstr "우편번호"
-
-msgid "Prefer PQ OMEMO2"
-msgstr ""
 
 msgid "Prefer direct messages in private group chats "
 msgstr "비공개 그룹 대화에서 다이렉트 메시지 선호 "
@@ -3682,7 +3711,7 @@ msgid "Public Information"
 msgstr "공개 정보"
 
 msgid "Publish PQ bundles and accept PQ OMEMO2 messages"
-msgstr ""
+msgstr "PQ 키 번들을 게시하고 PQ OMEMO2 메시지 수락"
 
 #, python-format
 msgid "Pulse: %s"
@@ -4862,6 +4891,15 @@ msgstr "제공자의 인증서를 확인하는 동안 다음 경고가 발생했
 msgid "The last message was written on a mobile client"
 msgstr "마지막 메시지가 모바일 클라이언트에서 작성되었습니다"
 
+#, python-brace-format
+msgid ""
+"The post-quantum identity of device {device_id} changed. New PQ OMEMO2 "
+"sessions with that device are blocked until you open its verification link "
+"(QR code) again."
+msgstr ""
+"기기 {device_id}의 양자 내성 신원이 변경되었습니다. 확인 링크(QR 코드)를 다"
+"시 열 때까지 이 기기와의 새 PQ OMEMO2 세션이 차단됩니다."
+
 msgid "The referenced message is not available."
 msgstr "참조된 메시지를 사용할 수 없습니다."
 
@@ -5042,13 +5080,11 @@ msgid ""
 "This message was encrypted with OpenPGP for XMPP and could not be decrypted."
 msgstr "이 메시지는 XMPP용 OpenPGP로 암호화되었으며 복호화할 수 없습니다."
 
-#, fuzzy
 msgid "This message was encrypted with PQ OMEMO2 and could not be decrypted."
-msgstr "이 메시지는 OTR로 암호화되었으며 복호화할 수 없습니다."
+msgstr "이 메시지는 PQ OMEMO2로 암호화되었으며 복호화할 수 없습니다."
 
-#, fuzzy
 msgid "This message was encrypted with PQ OMEMO2, but not for your device."
-msgstr "이 메시지는 OMEMO로 암호화되었지만 귀하의 기기용이 아닙니다."
+msgstr "이 메시지는 PQ OMEMO2로 암호화되었지만 귀하의 기기용이 아닙니다."
 
 msgid ""
 "This participant will be removed and will be prevented from joining the chat "
@@ -5435,8 +5471,19 @@ msgctxt "Configuration"
 msgid "Value"
 msgstr "값"
 
+#, python-brace-format
+msgid ""
+"Verification FAILED: the post-quantum identity that device {device_id} "
+"publishes does not match the verification link. Nothing was verified."
+msgstr ""
+"확인 실패: 기기 {device_id}가 게시한 양자 내성 신원이 확인 링크와 일치하지 않"
+"습니다. 아무것도 확인되지 않았습니다."
+
 msgid "Verified"
 msgstr "확인됨"
+
+msgid "Verify Encryption Keys?"
+msgstr "암호화 키를 확인할까요?"
 
 msgid "Version"
 msgstr "버전"
@@ -5993,6 +6040,9 @@ msgstr "구독 취소(_U)"
 msgid "_Username"
 msgstr "사용자 이름(_U)"
 
+msgid "_Verify"
+msgstr "확인(_V)"
+
 msgid "_View Certificate"
 msgstr "인증서 보기(_V)"
 
@@ -6134,156 +6184,3 @@ msgstr "{nick}님은 이제 {show}{status}입니다"
 
 msgid "…or drop it here"
 msgstr "…또는 여기에 놓으세요"
-
-#, python-format
-#~ msgid "Adw Version: %s"
-#~ msgstr "Adw 버전: %s"
-
-#, fuzzy
-#~ msgid "Agent name"
-#~ msgstr "계정 이름: "
-
-#~ msgid ""
-#~ "Click messages to select them\n"
-#~ "(Ctrl + Double Click to deselect)"
-#~ msgstr ""
-#~ "메시지를 클릭하여 선택\n"
-#~ "(Ctrl + 더블 클릭으로 선택 해제)"
-
-#, fuzzy
-#~ msgid "Common Name (CN)"
-#~ msgstr "일반 이름 (CN): "
-
-#~ msgid "Common Name (CN): "
-#~ msgstr "일반 이름 (CN): "
-
-#, python-format
-#~ msgid "Do you want to block %(name)s?"
-#~ msgstr "%(name)s님을 차단하시겠습니까?"
-
-#~ msgid "Expires on: "
-#~ msgstr "만료일: "
-
-#~ msgid "Expiry date"
-#~ msgstr "만료일"
-
-#~ msgid "Fingerprints"
-#~ msgstr "지문"
-
-#, python-format
-#~ msgid "GLib Version: %s"
-#~ msgstr "GLib 버전: %s"
-
-#, python-format
-#~ msgid "GTK Version: %s"
-#~ msgstr "GTK 버전: %s"
-
-#, fuzzy
-#~ msgid "IP / Port"
-#~ msgstr "포트"
-
-#~ msgid "Issue date"
-#~ msgstr "발급일"
-
-#~ msgid "Issued by"
-#~ msgstr "발급자"
-
-#~ msgid "Issued by\n"
-#~ msgstr "발급자\n"
-
-#~ msgid "Issued on: "
-#~ msgstr "발급일: "
-
-#~ msgid "Issued to"
-#~ msgstr "발급 대상"
-
-#~ msgid "Issued to\n"
-#~ msgstr "발급 대상\n"
-
-#, fuzzy
-#~ msgid "Key Size"
-#~ msgstr "미리보기 크기"
-
-#, fuzzy
-#~ msgid "Organization (O)"
-#~ msgstr "조직 (O): "
-
-#~ msgid "Organization (O): "
-#~ msgstr "조직 (O): "
-
-#, python-format
-#~ msgid "Pango Version: %s"
-#~ msgstr "Pango 버전: %s"
-
-#~ msgid "Public Key Information"
-#~ msgstr "공개 키 정보"
-
-#~ msgid "Public Key: "
-#~ msgstr "공개 키: "
-
-#, python-format
-#~ msgid "PyGObject Version: %s"
-#~ msgstr "PyGObject 버전: %s"
-
-#~ msgid "Reason (optional)"
-#~ msgstr "사유 (선택사항)"
-
-#~ msgid "Restart Gajim to start debug logging"
-#~ msgstr "디버그 로깅을 시작하려면 Gajim을 다시 시작하세요"
-
-#, fuzzy
-#~ msgid "SHA-1"
-#~ msgstr "SHA-1:"
-
-#~ msgid "SHA-1:"
-#~ msgstr "SHA-1:"
-
-#, fuzzy
-#~ msgid "SHA-256"
-#~ msgstr "SHA-256:"
-
-#~ msgid "SHA-256:"
-#~ msgstr "SHA-256:"
-
-#~ msgid ""
-#~ "Separate profile files completely (even history database and plugins)"
-#~ msgstr "프로필 파일 완전 분리 (기록 데이터베이스 및 플러그인 포함)"
-
-#, fuzzy
-#~ msgid "Serial Number"
-#~ msgstr "일련 번호: "
-
-#~ msgid "Serial Number: "
-#~ msgstr "일련 번호: "
-
-#, fuzzy
-#~ msgid "Subject Alt Names"
-#~ msgstr "주체 대체 이름: "
-
-#~ msgid "Subject Alt Names: "
-#~ msgstr "주체 대체 이름: "
-
-#~ msgid "Use defined profile in configuration directory"
-#~ msgstr "설정 디렉터리에 정의된 프로필 사용"
-
-#~ msgid "Validity"
-#~ msgstr "유효성"
-
-#~ msgid "Validity\n"
-#~ msgstr "유효성\n"
-
-#, python-format
-#~ msgid "cairo Version: %s"
-#~ msgstr "cairo 버전: %s"
-
-#, python-format
-#~ msgid "libsoup Version: %s"
-#~ msgstr "libsoup 버전: %s"
-
-#, python-format
-#~ msgid "pycairo Version: %s"
-#~ msgstr "pycairo 버전: %s"
-
-#, python-format
-#~ msgid "python-nbxmpp Version: %s"
-#~ msgstr "python-nbxmpp 버전: %s"

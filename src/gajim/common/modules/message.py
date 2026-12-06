@@ -28,6 +28,7 @@ from gajim.common.events import MessageSent
 from gajim.common.events import ReactionUpdated
 from gajim.common.modules.base import BaseModule
 from gajim.common.modules.contacts import GroupchatParticipant
+from gajim.common.modules.message_util import breaks_pq_binding
 from gajim.common.modules.message_util import convert_message_type
 from gajim.common.modules.message_util import get_chat_type_and_direction
 from gajim.common.modules.message_util import get_eme_message
@@ -245,6 +246,18 @@ class Message(BaseModule):
         correction_id = None
         if properties.correction is not None:
             correction_id = properties.correction.id
+            if breaks_pq_binding(
+                self._account,
+                remote_jid,
+                direction,
+                correction_id,
+                properties.encrypted,
+            ):
+                self._log.warning(
+                    "Drop correction of PQ-OMEMO2 message %s: encryption differs",
+                    correction_id,
+                )
+                return
 
         og_data = get_open_graph(properties.open_graph)
 

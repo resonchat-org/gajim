@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Gajim\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 20:44+0800\n"
+"POT-Creation-Date: 2026-12-06 15:27+0800\n"
 "PO-Revision-Date: 2024-08-20 16:17+0000\n"
 "Last-Translator: OIS <mistresssilvara@hotmail.com>\n"
 "Language-Team: Occidental <https://translate.gajim.org/projects/gajim/master/"
@@ -911,11 +911,6 @@ msgstr "Anniversarie"
 msgid "Blind Trust"
 msgstr ""
 
-msgid ""
-"Blindly trust new PQ devices until you verify them (stops after any device "
-"is verified)"
-msgstr ""
-
 msgid "Blindly trust new devices"
 msgstr ""
 
@@ -1148,6 +1143,10 @@ msgid "Check for updates periodically"
 msgstr ""
 
 msgid "Check which features are available"
+msgstr ""
+
+#, python-brace-format
+msgid "Checking the post-quantum identity of device {device_id}…"
 msgstr ""
 
 #, fuzzy
@@ -1462,6 +1461,12 @@ msgstr ""
 msgid "Could not update providers list"
 msgstr ""
 
+#, python-brace-format
+msgid ""
+"Could not verify the post-quantum identity of device {device_id}: its keys "
+"could not be fetched. Nothing was verified."
+msgstr ""
+
 msgid "Country"
 msgstr "Land"
 
@@ -1565,9 +1570,6 @@ msgstr ""
 msgid "Default for new public group chats"
 msgstr ""
 
-msgid "Default new chats to PQ-OMEMO2 instead of classic OMEMO"
-msgstr ""
-
 msgid "Delete"
 msgstr "Remover"
 
@@ -1624,6 +1626,10 @@ msgstr ""
 
 #, python-format
 msgid "Device \"%s\""
+msgstr ""
+
+#, python-format
+msgid "Device %(device_id)s: %(fingerprint)s"
 msgstr ""
 
 #, fuzzy
@@ -2802,6 +2808,16 @@ msgstr ""
 msgid "Mark as read"
 msgstr ""
 
+#, python-format
+msgid ""
+"Mark these PQ OMEMO2 devices of %(jid)s as verified?\n"
+"\n"
+"%(devices)s\n"
+"\n"
+"Only confirm if you received this link from %(jid)s in person, e.g. by "
+"scanning their QR code."
+msgstr ""
+
 msgid "Maximum file size for preview downloads"
 msgstr ""
 
@@ -3340,7 +3356,14 @@ msgstr ""
 msgid "PNG files"
 msgstr ""
 
-msgid "PQ OMEMO2"
+msgid ""
+"PQ OMEMO2 is disabled for this account. Enable it in the account settings or "
+"choose another encryption."
+msgstr ""
+
+msgid ""
+"PQ OMEMO2 private messages need the real JID of this participant, which the "
+"group chat does not reveal."
 msgstr ""
 
 msgid "Packages"
@@ -3547,14 +3570,11 @@ msgstr ""
 msgid "Post Office Box"
 msgstr ""
 
-msgid ""
-"Post-quantum OMEMO2 (urn:monocles:omemo-pq:1). Independent of classic OMEMO."
+#, python-brace-format
+msgid "Post-quantum identity of device {device_id} verified."
 msgstr ""
 
 msgid "Postal Code"
-msgstr ""
-
-msgid "Prefer PQ OMEMO2"
 msgstr ""
 
 msgid "Prefer direct messages in private group chats "
@@ -4877,6 +4897,13 @@ msgstr ""
 msgid "The last message was written on a mobile client"
 msgstr ""
 
+#, python-brace-format
+msgid ""
+"The post-quantum identity of device {device_id} changed. New PQ OMEMO2 "
+"sessions with that device are blocked until you open its verification link "
+"(QR code) again."
+msgstr ""
+
 msgid "The referenced message is not available."
 msgstr ""
 
@@ -5429,7 +5456,16 @@ msgctxt "Configuration"
 msgid "Value"
 msgstr ""
 
+#, python-brace-format
+msgid ""
+"Verification FAILED: the post-quantum identity that device {device_id} "
+"publishes does not match the verification link. Nothing was verified."
+msgstr ""
+
 msgid "Verified"
+msgstr ""
+
+msgid "Verify Encryption Keys?"
 msgstr ""
 
 msgid "Version"
@@ -5985,6 +6021,9 @@ msgstr ""
 msgid "_Username"
 msgstr ""
 
+msgid "_Verify"
+msgstr ""
+
 #, fuzzy
 msgid "_View Certificate"
 msgstr "Certificate"
@@ -6127,35 +6166,3 @@ msgstr ""
 
 msgid "…or drop it here"
 msgstr ""
-
-#, fuzzy
-#~ msgid "Agent name"
-#~ msgstr "Conto"
-
-#, fuzzy
-#~ msgid "Audio Preview"
-#~ msgstr "Cargante…"
-
-#, fuzzy
-#~ msgid "Clear Devices?"
-#~ msgstr "Aparates"
-
-#, fuzzy
-#~ msgid "Clear Devices…"
-#~ msgstr "Aparates"
-
-#, fuzzy
-#~ msgid "Fingerprints"
-#~ msgstr "Fingre-printes"
-
-#, fuzzy
-#~ msgid "Nickname…"
-#~ msgstr "%(nickname)s:"
-
-#, fuzzy
-#~ msgid "Organization (O)"
-#~ msgstr "Administration"
-
-#, fuzzy
-#~ msgid "Public Key Information"
-#~ msgstr "Information"

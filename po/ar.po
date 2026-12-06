@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Gajim\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 20:44+0800\n"
+"POT-Creation-Date: 2026-12-06 15:27+0800\n"
 "PO-Revision-Date: 2026-05-11 01:20+0000\n"
 "Last-Translator: Ahmed Najmawi <iramosu@protonmail.com>\n"
 "Language-Team: Arabic <https://translate.gajim.org/projects/gajim/master/ar/"
@@ -922,12 +922,6 @@ msgstr "يوم الميلاد"
 msgid "Blind Trust"
 msgstr "الثقة العمياء"
 
-#, fuzzy
-msgid ""
-"Blindly trust new PQ devices until you verify them (stops after any device "
-"is verified)"
-msgstr "يثِق بالأجهزة الجديدة ثقة عمياء حتى تتحقق منها"
-
 msgid "Blindly trust new devices"
 msgstr "ثِق بالأجهزة الجديدة ثقة عمياء"
 
@@ -1159,6 +1153,10 @@ msgstr "يلتمس التَّحديثات دوريًا"
 
 msgid "Check which features are available"
 msgstr "تحقَّق من الميزات المتاحة"
+
+#, python-brace-format
+msgid "Checking the post-quantum identity of device {device_id}…"
+msgstr "جارٍ التحقق من الهوية ما بعد الكمومية للجهاز {device_id}…"
 
 msgid "Choose Device"
 msgstr "اختر جهازًا"
@@ -1466,6 +1464,14 @@ msgstr "تعذَّر تحديد الملف أو المجلد"
 msgid "Could not update providers list"
 msgstr "تعذَّر تحديث قائمة الموفرين"
 
+#, python-brace-format
+msgid ""
+"Could not verify the post-quantum identity of device {device_id}: its keys "
+"could not be fetched. Nothing was verified."
+msgstr ""
+"تعذّر التحقق من الهوية ما بعد الكمومية للجهاز {device_id}: تعذّر جلب مفاتيحه. "
+"لم يُتحقَّق من أي شيء."
+
 msgid "Country"
 msgstr "الدولة"
 
@@ -1569,9 +1575,6 @@ msgstr "الإعداد المبدئي لمجموعات الدردشة الجدي
 msgid "Default for new public group chats"
 msgstr "الإعداد المبدئي لمجموعات الدردشة العامة الجديدة"
 
-msgid "Default new chats to PQ-OMEMO2 instead of classic OMEMO"
-msgstr ""
-
 msgid "Delete"
 msgstr "احذف"
 
@@ -1627,6 +1630,10 @@ msgstr "تفاصيل الشهادة المستخدمة من قبل هذا الا
 #, python-format
 msgid "Device \"%s\""
 msgstr "الجهاز «%s»"
+
+#, python-format
+msgid "Device %(device_id)s: %(fingerprint)s"
+msgstr "الجهاز %(device_id)s: %(fingerprint)s"
 
 msgid "Devices"
 msgstr "الأجهزة"
@@ -1810,7 +1817,7 @@ msgid "Enable KeepassXC Integration"
 msgstr "التكامل مع KeepassXC"
 
 msgid "Enable PQ OMEMO2"
-msgstr ""
+msgstr "فعِّل PQ OMEMO2"
 
 msgid "Enabled"
 msgstr "مُفعَّل"
@@ -1849,13 +1856,12 @@ msgstr "التعمية (OpenPGP)"
 msgid "Encryption (OpenPGP) – %(account)s"
 msgstr "التعمية (OpenPGP) – %(account)s"
 
-#, fuzzy
 msgid "Encryption (PQ-OMEMO2)"
-msgstr "التعمية (OMEMO)"
+msgstr "التعمية (PQ-OMEMO2)"
 
-#, fuzzy, python-format
+#, python-format
 msgid "Encryption (PQ-OMEMO2) – %(account)s"
-msgstr "التعمية (OMEMO) – %(account)s"
+msgstr "التعمية (PQ-OMEMO2) – %(account)s"
 
 msgid "Encryption Error"
 msgstr "خطأ في التعمية"
@@ -2822,6 +2828,21 @@ msgstr "علِّم كمقروءة"
 msgid "Mark as read"
 msgstr "علِّم كمقروءة"
 
+#, python-format
+msgid ""
+"Mark these PQ OMEMO2 devices of %(jid)s as verified?\n"
+"\n"
+"%(devices)s\n"
+"\n"
+"Only confirm if you received this link from %(jid)s in person, e.g. by "
+"scanning their QR code."
+msgstr ""
+"أتريد وسم أجهزة PQ OMEMO2 هذه الخاصة بـ %(jid)s كمُتحقَّق منها؟\n"
+"\n"
+"%(devices)s\n"
+"\n"
+"لا تؤكد إلا إذا تلقيت هذا الرابط من %(jid)s شخصيًا، مثلًا بمسح رمز QR الخاص به."
+
 msgid "Maximum file size for preview downloads"
 msgstr "الحجم الأقصى للملفات لتنزيلات المعاينة"
 
@@ -3361,8 +3382,17 @@ msgstr ""
 msgid "PNG files"
 msgstr "ملفات PNG"
 
-msgid "PQ OMEMO2"
+msgid ""
+"PQ OMEMO2 is disabled for this account. Enable it in the account settings or "
+"choose another encryption."
+msgstr "PQ OMEMO2 معطّل لهذا الحساب. فعّله من إعدادات الحساب أو اختر تعمية أخرى."
+
+msgid ""
+"PQ OMEMO2 private messages need the real JID of this participant, which the "
+"group chat does not reveal."
 msgstr ""
+"تتطلب الرسائل الخاصة عبر PQ OMEMO2 معرّف JID الحقيقي لهذا المشارك، وهو ما لا "
+"تكشفه المحادثة الجماعية."
 
 msgid "Packages"
 msgstr "الحزم"
@@ -3576,15 +3606,12 @@ msgstr "يجب أن يكون المنفذ رقمًا بين 0 و 65535"
 msgid "Post Office Box"
 msgstr "صندوق البريد"
 
-msgid ""
-"Post-quantum OMEMO2 (urn:monocles:omemo-pq:1). Independent of classic OMEMO."
-msgstr ""
+#, python-brace-format
+msgid "Post-quantum identity of device {device_id} verified."
+msgstr "تم التحقق من الهوية ما بعد الكمومية للجهاز {device_id}."
 
 msgid "Postal Code"
 msgstr "الرمز البريدي"
-
-msgid "Prefer PQ OMEMO2"
-msgstr ""
 
 msgid "Prefer direct messages in private group chats "
 msgstr "يفضِّل الرسائل المباشرة في مجموعات الدردشة الخاصة "
@@ -3701,7 +3728,7 @@ msgid "Public Information"
 msgstr "معلومات عامة"
 
 msgid "Publish PQ bundles and accept PQ OMEMO2 messages"
-msgstr ""
+msgstr "انشر حِزم مفاتيح PQ واقبل رسائل PQ OMEMO2"
 
 #, python-format
 msgid "Pulse: %s"
@@ -4887,6 +4914,15 @@ msgstr "ظهرت التحذيرات التالية أثناء محاولة ال�
 msgid "The last message was written on a mobile client"
 msgstr "كُتبت آخر رسالة على عميل محمول"
 
+#, python-brace-format
+msgid ""
+"The post-quantum identity of device {device_id} changed. New PQ OMEMO2 "
+"sessions with that device are blocked until you open its verification link "
+"(QR code) again."
+msgstr ""
+"تغيّرت الهوية ما بعد الكمومية للجهاز {device_id}. ستُحظر جلسات PQ OMEMO2 "
+"الجديدة مع هذا الجهاز حتى تفتح رابط التحقق الخاص به (رمز QR) مجددًا."
+
 msgid "The referenced message is not available."
 msgstr "الرسالة المشار إليها غير متاحة."
 
@@ -5067,13 +5103,11 @@ msgid ""
 "This message was encrypted with OpenPGP for XMPP and could not be decrypted."
 msgstr "عميَّت هذه الرسالة باستخدام OpenPGP ل‍XMPP وتعذَّر فك تعميَّتها."
 
-#, fuzzy
 msgid "This message was encrypted with PQ OMEMO2 and could not be decrypted."
-msgstr "عميَّت هذه الرسالة باستخدام OTR وتعذَّر فك تعميَّتها."
+msgstr "عميَّت هذه الرسالة باستخدام PQ OMEMO2 وتعذَّر فك تعميَّتها."
 
-#, fuzzy
 msgid "This message was encrypted with PQ OMEMO2, but not for your device."
-msgstr "عميَّت هذه الرسالة باستخدام OMEMO، ولكن ليس لجهازك."
+msgstr "عميَّت هذه الرسالة باستخدام PQ OMEMO2، ولكن ليس لجهازك."
 
 msgid ""
 "This participant will be removed and will be prevented from joining the chat "
@@ -5457,8 +5491,19 @@ msgctxt "Configuration"
 msgid "Value"
 msgstr "القيمة"
 
+#, python-brace-format
+msgid ""
+"Verification FAILED: the post-quantum identity that device {device_id} "
+"publishes does not match the verification link. Nothing was verified."
+msgstr ""
+"فشل التحقق: الهوية ما بعد الكمومية التي ينشرها الجهاز {device_id} لا تطابق "
+"رابط التحقق. لم يُتحقَّق من أي شيء."
+
 msgid "Verified"
 msgstr "مُتحقَّق منه"
+
+msgid "Verify Encryption Keys?"
+msgstr "أتريد التحقق من مفاتيح التعمية؟"
 
 msgid "Version"
 msgstr "الإصدار"
@@ -6012,6 +6057,9 @@ msgstr "أ_لغِ الاشتراك"
 msgid "_Username"
 msgstr "ا_سم المستخدم"
 
+msgid "_Verify"
+msgstr "_تحقّق"
+
 msgid "_View Certificate"
 msgstr "ا_ستعرض الشهادة"
 
@@ -6156,946 +6204,3 @@ msgstr "أصبحت حالة {nick} الآن {show}{status}"
 
 msgid "…or drop it here"
 msgstr "…أو أفلِت هنا"
-
-#, python-brace-format
-#~ msgid " by {actor}"
-#~ msgstr " بواسطة {actor}"
-
-#, python-format
-#~ msgid "%s (desynced)"
-#~ msgstr "%s (غير مزامن)"
-
-#, python-format
-#~ msgid "%s asks you to share your status"
-#~ msgstr "يرغب %s منك مشاركة حالتك"
-
-#, python-format
-#~ msgid "%s group chats found"
-#~ msgstr "عُثِر على %s مجموعات دردشة"
-
-#, python-format
-#~ msgid "%s has read up to this point"
-#~ msgstr "قرأ %s حتى هذه النقطة"
-
-#, python-format
-#~ msgid ""
-#~ "%s is online with multiple devices.\n"
-#~ "Choose the device you would like to send the files to."
-#~ msgstr ""
-#~ "%s نشط بعدة أجهزة.\n"
-#~ "اختر الجهاز الذي ترغب بإرسال الملفات إليه."
-
-#, python-format
-#~ msgid "(%(filesize_unit)s/s)"
-#~ msgstr "(%(filesize_unit)s/ث)"
-
-#, python-format
-#~ msgid "** %s lost all their hats!"
-#~ msgstr "** خسر %s كل قبعاتهم!"
-
-#, python-brace-format
-#~ msgid ""
-#~ "** Affiliation of {nick} has been set to {affiliation}{actor}{reason}"
-#~ msgstr "** عُيّن انتماء {nick} إلى {affiliation}{actor}{reason}"
-
-#, python-brace-format
-#~ msgid "** Role of {nick} has been set to {role}{actor}{reason}"
-#~ msgstr "** عُيّن دور {nick} إلى {role}{actor}{reason}"
-
-#, python-format
-#~ msgid "** The hats of %s are now %s"
-#~ msgstr "** قبعات %s الآن %s"
-
-#~ msgid "** You lost all your hats!"
-#~ msgstr "** خسرت كل قبعاتك!"
-
-#, python-brace-format
-#~ msgid "** Your Affiliation has been set to {affiliation}{actor}{reason}"
-#~ msgstr "** عُيّن انتمائك إلى {affiliation}{actor}{reason}"
-
-#, python-brace-format
-#~ msgid "** Your Role has been set to {role}{actor}{reason}"
-#~ msgstr "** عُيّن دورك إلى {role}{actor}{reason}"
-
-#~ msgid "** Your hats are now "
-#~ msgstr "** قبعاتك الآن "
-
-#~ msgid "<empty>"
-#~ msgstr "<فارغ>"
-
-#~ msgid ""
-#~ "A file with this name already exists and you do not have permission to "
-#~ "overwrite it."
-#~ msgstr "هناك ملف يحمل هذا الاسم بالفعل، ولا صلاحية لك لطمسه."
-
-#~ msgid "A list of active, completed and stopped file transfers"
-#~ msgstr "قائمة عمليات نقل الملفات النشطة، والمكتملة، والمتوقفة"
-
-#~ msgctxt "File transfer state"
-#~ msgid "Aborted"
-#~ msgstr "مجهض"
-
-#, python-format
-#~ msgid "Account %s is still connected"
-#~ msgstr "حساب %s ما زال مُتَّصِلًا"
-
-#~ msgid "Account Settings…"
-#~ msgstr "إعدادات الحساب…"
-
-#~ msgid "Account is not connected"
-#~ msgstr "الحساب ليس متصلًا"
-
-#~ msgid "Account is not connected."
-#~ msgstr "الحساب ليس متصلًا."
-
-#~ msgid "Action for left-clicking a preview"
-#~ msgstr "الإجراء عند النقر بالزر الأيسر على معاينة"
-
-#, fuzzy
-#~ msgid "Activity"
-#~ msgstr "نَشِّط"
-
-#~ msgid "Add _Contact…"
-#~ msgstr "أضِف _مُتراسِلًا…"
-
-#~ msgid "Add new line"
-#~ msgstr "أضِف سطرًا جديدًا"
-
-#~ msgid "Add reaction"
-#~ msgstr "أضِف تفاعلًا"
-
-#~ msgid "Add some details…"
-#~ msgstr "أضِف بعض التفاصيل…"
-
-#~ msgid "Add to Contact List…"
-#~ msgstr "أضِف لقائمة المُتراسلين…"
-
-#~ msgid "Adjust to Status"
-#~ msgstr "ضَبِّط حسب الحالة"
-
-#~ msgid "Adjust to status"
-#~ msgstr "ضَبِّط حسب الحالة"
-
-#, python-format
-#~ msgid "Adw Version: %s"
-#~ msgstr "إصدار Adw: %s"
-
-#, fuzzy
-#~ msgid "Agent name"
-#~ msgstr "اسم الحساب: "
-
-#~ msgid "Algorithm"
-#~ msgstr "الخوارزمية"
-
-#~ msgid "Allows opening file:/ URIs when clicked."
-#~ msgstr "يسمح بفتح معرفات file:/ عند النقر."
-
-#~ msgid "Another process is using this file."
-#~ msgstr "تستخدم عمليّة أخرى هذا الملف."
-
-#~ msgid "Archiving Preferences"
-#~ msgstr "تفضيلات الأرشفة"
-
-#~ msgid "Archiving Preferences Error"
-#~ msgstr "خطأ في تفضيلات الأرشفة"
-
-#~ msgid "Archiving Preferences Saved"
-#~ msgstr "حُفظت تفضيلات الأرشفة"
-
-#, python-format
-#~ msgid "Archiving Preferences for %s"
-#~ msgstr "تفضيلات الأرشفة لِ‍ %s"
-
-#~ msgid "Are you sure you want to leave this group chat?"
-#~ msgstr "هل أنت متأكد من مغادرة مجموعة الدردشة هذه؟"
-
-#~ msgid "Artists"
-#~ msgstr "الفنانون"
-
-#~ msgid "Audio / Video Calls"
-#~ msgstr "المكالمات الصوتية/المرئية"
-
-#~ msgid "Audio Output Device"
-#~ msgstr "جهاز الإخراج الصوتي"
-
-#~ msgid "Audio Preview"
-#~ msgstr "معاينة صوتية"
-
-#~ msgid "Audio preview is not available"
-#~ msgstr "المعاينة الصوتية غير متاحة"
-
-#~ msgid "Audio/Video"
-#~ msgstr "الصوت/المرئية"
-
-#~ msgid "Author"
-#~ msgstr "المؤلف"
-
-#~ msgid "Authorization Request"
-#~ msgstr "الاستيثاق مطلوب"
-
-#~ msgid "Auto Away Settings"
-#~ msgstr "إعدادات الغياب التلقائي"
-
-#~ msgid "Auto Extended Away Settings"
-#~ msgstr "إعدادات الغياب التلقائي الممتدة"
-
-#~ msgid "Autojoin"
-#~ msgstr "الانضمام آليًا"
-
-#~ msgid "Automatic spell-checking for your messages"
-#~ msgstr "التحقق الإملائي الآلي لرسائلك"
-
-#~ msgid "Back in some minutes."
-#~ msgstr "عائد بعد دقائق."
-
-#~ msgid "Blocking List"
-#~ msgstr "قائمة الحظر"
-
-#, python-format
-#~ msgid "Blocking List for %s"
-#~ msgstr "قائمة الحظر لِ‍ %s"
-
-#~ msgid "Bookmarks"
-#~ msgstr "العلامات"
-
-#, python-format
-#~ msgid "Bookmarks for %s"
-#~ msgstr "العلامات لـ%s"
-
-#~ msgid "Cancel the selected file transfer and remove incomplete files"
-#~ msgstr "ألغِ تحويل الملف المحدد وأزل الملفات غير المكتملة"
-
-#, python-format
-#~ msgid "Cannot overwrite existing file \"%s\""
-#~ msgstr "لا يمكن طمس ملف «%s» الموجود بالفعل"
-
-#~ msgid "Certificate Settings"
-#~ msgstr "إعدادات الشهادة"
-
-#~ msgid "Ch_ange Subject"
-#~ msgstr "_غَيِّر الموضوع"
-
-#~ msgid "Chat List"
-#~ msgstr "قائمة الدردشات"
-
-#~ msgid "Chat securely with End-to-End encryption via OMEMO or OpenPGP"
-#~ msgstr "دردش بأمان مع تعمية الند بالند باستعمال OMEMO أو OpenPGP"
-
-#~ msgid "Chat securely with End-to-End encryption via OMEMO or OpenPGP."
-#~ msgstr "دردش بأمان مع تعمية الند بالند باستعمال OMEMO أو OpenPGP."
-
-#~ msgid "Checking file…"
-#~ msgstr "يُفحَص الملف…"
-
-#~ msgid "Choose Archive"
-#~ msgstr "اختر أرشيفًا"
-
-#~ msgid "Choose Avatar…"
-#~ msgstr "اختر صورة رمزية…"
-
-#~ msgid "Choose Emoji"
-#~ msgstr "اختر إموجي"
-
-#~ msgid "Choose File to Send…"
-#~ msgstr "اختر ملفًا للإرسال…"
-
-#~ msgid "Choose the contact's groups"
-#~ msgstr "اختر مجموعات المتراسل"
-
-#~ msgid "Clear Devices Now?"
-#~ msgstr "أامح الأجهزة الآن؟"
-
-#~ msgid "Clear Devices?"
-#~ msgstr "ستمحُ الأجهزة؟"
-
-#~ msgid "Clear Devices…"
-#~ msgstr "امح الأجهزة…"
-
-#~ msgid "Clear message entry"
-#~ msgstr "امح مدخلة الرسالة"
-
-#~ msgid ""
-#~ "Click messages to select them\n"
-#~ "(Ctrl + Double Click to deselect)"
-#~ msgstr ""
-#~ "انقر على الرسائل لتحديدها\n"
-#~ "(Ctrl + نقر مزدوج لإلغاء التحديد)"
-
-#~ msgid "Click to change time display"
-#~ msgstr "انقر لتغيير عرض الوقت"
-
-#~ msgid ""
-#~ "Click to view Gajim's wiki page on how to install plugins in Flatpak."
-#~ msgstr "انقر لعرض ويكي غاجِم وكيفية تنزيل الملحقات في فلاتباك."
-
-#~ msgid "Client Certificate"
-#~ msgstr "شهادة العميل"
-
-#, python-format
-#~ msgid "Code snippet (%s)"
-#~ msgstr "قصاصة ترميز (%s)"
-
-#~ msgid "Common Name (CN)"
-#~ msgstr "الاسم الشائع (CN)"
-
-#~ msgid "Common Name (CN): "
-#~ msgstr "الاسم الشائع (CN): "
-
-#~ msgid "Complete a command or a nickname"
-#~ msgstr "أكمِل أمرًا أو كنية"
-
-#~ msgctxt "File transfer state"
-#~ msgid "Completed"
-#~ msgstr "مكتمل"
-
-#~ msgid "Connect to other Messengers via Transports (Facebook, IRC, ...)"
-#~ msgstr "اتَّصِل بمرسالات أخرى عبر Transports (مثال: فيسبوك، آي‌آر‌سي، إلخ…)"
-
-#~ msgid "Connection Settings"
-#~ msgstr "إعدادات الاتصال"
-
-#~ msgid "Connection not available"
-#~ msgstr "الاتصال غير متوفر"
-
-#~ msgid "Contact List: Contact Background Color"
-#~ msgstr "قائمة المتراسلين: لون خلفية المتراسل"
-
-#~ msgid "Contact List: Contact Font"
-#~ msgstr "قائمة المتراسلين: خط المتراسل"
-
-#~ msgid "Contact List: Contact Foreground Color"
-#~ msgstr "قائمة المتراسلين: لون مقدمة المتراسل"
-
-#~ msgid "Contact List: Group Background Color"
-#~ msgstr "قائمة المتراسلين: لون خلفية المجموعة"
-
-#~ msgid "Contact List: Group Font"
-#~ msgstr "قائمة المتراسلين: خط المجموعة"
-
-#~ msgid "Contact List: Group Foreground Color"
-#~ msgstr "قائمة المتراسلين: لون مقدمة المجموعة"
-
-#~ msgid "Contact Unsubscribed"
-#~ msgstr "ألغى المتراسل الاشتراك"
-
-#~ msgid "Contact information"
-#~ msgstr "معلومات المتراسل"
-
-#~ msgid "Contact list"
-#~ msgstr "قائمة المتراسلين"
-
-#~ msgid "Copy Certificate Information"
-#~ msgstr "انسخ معلومات الشهادة"
-
-#~ msgid "Copy Email Address"
-#~ msgstr "انسخ البريد الإلكتروني"
-
-#~ msgid "Copy Link"
-#~ msgstr "انسخ الوصلة"
-
-#~ msgid "Copy Link Location"
-#~ msgstr "انسخ رابط الموقع"
-
-#~ msgid "Copy Path"
-#~ msgstr "انسخ المسار"
-
-#~ msgid "Copy info to clipboard"
-#~ msgstr "انسخ المعلومات إلى الحافظة"
-
-#~ msgid "Correct the last message"
-#~ msgstr "صحِّح الرسالة الأخيرة"
-
-#~ msgctxt "Message row action"
-#~ msgid "Correct…"
-#~ msgstr "صحِّح…"
-
-#~ msgid "Create _Group Chat…"
-#~ msgstr "أنشِئ م_جموعة دردشة…"
-
-#~ msgid "Create new group chat"
-#~ msgstr "أنشِئ مجموعة دردشة جديدة"
-
-#~ msgid "Creating thumbnail failed"
-#~ msgstr "تعذَّر إنشاء المصغرة"
-
-#~ msgid "DNS"
-#~ msgstr "DNS"
-
-#~ msgid "Decrease User Interface Font Size"
-#~ msgstr "صغِّر حجم خط واجهة المستخدم"
-
-#~ msgid "Decryption failed"
-#~ msgstr "تعذَّر فك التعمية"
-
-#, fuzzy
-#~ msgid "Developers"
-#~ msgstr "المطورون الحاليون"
-
-#~ msgid "Disclose the local system time of the device Gajim runs on"
-#~ msgstr "يكشف الوقت المحلي للجهاز الذي يعمل عليه غاجم"
-
-#~ msgid "Discussion Logs"
-#~ msgstr "سجلات النقاش"
-
-#, python-format
-#~ msgid "Do you want to block %(name)s?"
-#~ msgstr "أتود حظر %(name)s؟"
-
-#~ msgid "Domain"
-#~ msgstr "النطاق"
-
-#, fuzzy
-#~ msgid "Don’t show this again"
-#~ msgstr "لا تسألني مج_ددًا"
-
-#~ msgid "Download File"
-#~ msgstr "نزِّل الملف"
-
-#, python-format
-#~ msgid "Download failed (%s)"
-#~ msgstr "تعذَّر التنزيل (%s)"
-
-#~ msgid "Downloading…"
-#~ msgstr "ينزِّل…"
-
-#~ msgid "Eating"
-#~ msgstr "يأكل"
-
-#~ msgid "Enables Gajim to play sounds for various notifications"
-#~ msgstr "يمكِّن غاجم من تشغيل الأصوات لتنبيهات مختلفة"
-
-#~ msgid "Enables Gajim to provide a Audio preview"
-#~ msgstr "يمكِّن غاجم من توفير معاينة صوتية"
-
-#~ msgid "Encrypted Certificate"
-#~ msgstr "شهادة معمَّاة"
-
-#~ msgid "Error in audio data stream."
-#~ msgstr "خطأ في دفق البيانات الصوتية."
-
-#~ msgid "Error received: {}"
-#~ msgstr "استُلِم خطأ: {}"
-
-#, python-format
-#~ msgid "Error: %s (mime types: %s)"
-#~ msgstr "خطأ: %s (أنواع mime: %s)"
-
-#~ msgid "Expires on: "
-#~ msgstr "ينتهي في: "
-
-#~ msgid "Expiry date"
-#~ msgstr "تاريخ الانتهاء"
-
-#~ msgctxt "Group chat name"
-#~ msgid "Family"
-#~ msgstr "عائلة"
-
-#~ msgid "File size unknown"
-#~ msgstr "حجم الملف مجهول"
-
-#~ msgid "File transfers"
-#~ msgstr "عمليات نقل الملفات"
-
-#~ msgid "Fingerprint"
-#~ msgstr "البصمة"
-
-#~ msgid "Fingerprints"
-#~ msgstr "البصمات"
-
-#~ msgid "Full Message View"
-#~ msgstr "عرض الرسالة بالكامل"
-
-#, python-format
-#~ msgid "GLib Version: %s"
-#~ msgstr "إصدار GLib: %s"
-
-#, python-format
-#~ msgid "GTK Version: %s"
-#~ msgstr "إصدار جتك: %s"
-
-#~ msgid "Gajim"
-#~ msgstr "غاجم"
-
-#~ msgid "Group Chat Invitation"
-#~ msgstr "دعوة إلى مجموعة الدردشة"
-
-#~ msgid "IP / Port"
-#~ msgstr "عنوان IP \\ المنفذ"
-
-#, python-format
-#~ msgid "Idle since: %s"
-#~ msgstr "خامل منذ: %s"
-
-#~ msgid ""
-#~ "If enabled, you will be able to set a negative priority to your account "
-#~ "in the Accounts window. BE CAREFUL, when you are logged in with a "
-#~ "negative priority, you will NOT receive any message from your server."
-#~ msgstr ""
-#~ "إذا فعِّل هذا الخيار، فستتمكن من تعيين أولوية سلبية لحسابك في نافذة "
-#~ "الحسابات. كُن حذرًا، فعندما تلِج بأولوية سلبية، لن تستقبل أي رسالة من خادومك."
-
-#~ msgid "Increase User Interface Font Size"
-#~ msgstr "كَبِّر حجم خط واجهة المستخدم"
-
-#~ msgid "Insert Emoji"
-#~ msgstr "أدرِج إموجي"
-
-#~ msgid "Issue date"
-#~ msgstr "تاريخ الإصدار"
-
-#~ msgid "Issued by"
-#~ msgstr "صادرة عن"
-
-#~ msgid "Issued by\n"
-#~ msgstr "صادرة عن\n"
-
-#~ msgid "Issued on: "
-#~ msgstr "صدرت في: "
-
-#~ msgid "Issued to"
-#~ msgstr "صادرة إلى"
-
-#~ msgid "Issued to\n"
-#~ msgstr "صادرة إلى\n"
-
-#~ msgid "I’m eating."
-#~ msgstr "أنا آكل."
-
-#~ msgid "I’m out enjoying life."
-#~ msgstr "أنا بالخارج أستمتع بالحياة."
-
-#~ msgid "I’m watching a movie."
-#~ msgstr "أنا أشاهد فيلمًا."
-
-#~ msgid "I’m working."
-#~ msgstr "أنا أعمل."
-
-#, fuzzy
-#~ msgid "Key Size"
-#~ msgstr "حجم المعاينة"
-
-#~ msgid "Left Click Action"
-#~ msgstr "إجراء النقر الأيسر"
-
-#~ msgid "Let others know if you read up to this point"
-#~ msgstr "يعلِم الآخرين بأنك قرأت حتى هذه النقطة"
-
-#, fuzzy
-#~ msgid "Let this contact know if you read up to this point"
-#~ msgstr "يعلِم الآخرين بأنك قرأت حتى هذه النقطة"
-
-#~ msgid "Local System Time"
-#~ msgstr "توقيت النظام المحلي"
-
-#~ msgctxt "Group chat description"
-#~ msgid "Local help group"
-#~ msgstr "مجموعة مساعدة محلية"
-
-#~ msgctxt "Group chat description"
-#~ msgid "Local news and reports"
-#~ msgstr "أخبار وتقارير محلية"
-
-#~ msgid "Location:"
-#~ msgstr "الموضع:"
-
-#~ msgid "Login Settings"
-#~ msgstr "إعدادات الولوج"
-
-#~ msgid "Manage Accounts…"
-#~ msgstr "أدِر الحسابات…"
-
-#~ msgid "Manage Contact List"
-#~ msgstr "أدِر قائمة المتراسلين"
-
-#~ msgid "Mention: Message Background Color"
-#~ msgstr "الإشارة: لون خلفية الرسالة"
-
-#~ msgid "Message composition"
-#~ msgstr "إنشاء الرسالة"
-
-#~ msgid "Missing dependencies for audio support"
-#~ msgstr "الاعتماديات اللازمة لدعم الصوت مفقودة"
-
-#~ msgid "Movie"
-#~ msgstr "فيلم"
-
-#~ msgctxt "Group chat name"
-#~ msgid "News"
-#~ msgstr "الأخبار"
-
-#~ msgid "Nickname…"
-#~ msgstr "الكنية…"
-
-#~ msgid "Not Connected"
-#~ msgstr "غير متصل"
-
-#~ msgid "Notification Area Icon"
-#~ msgstr "أيقونة منطقة التنبيهات"
-
-#~ msgid "Notification Sounds"
-#~ msgstr "أصوات التنبيهات"
-
-#~ msgid "Notify of events in the notification area."
-#~ msgstr "نبِّه بالأحداث في منطقة التنبيهات."
-
-#~ msgid "Open Link in Browser"
-#~ msgstr "افتح الوصلة في المتصفح"
-
-#~ msgid "Open _Folder"
-#~ msgstr "افتح الم_جلد"
-
-#~ msgid "Open search bar"
-#~ msgstr "افتح شريط البحث"
-
-#, fuzzy
-#~ msgid "Organization (O)"
-#~ msgstr "المؤسسة (O): "
-
-#~ msgid "Organization (O): "
-#~ msgstr "المؤسسة (O): "
-
-#~ msgid "Out"
-#~ msgstr "خارج"
-
-#~ msgid "PKCS12 Files"
-#~ msgstr "ملفات PKCS12"
-
-#, python-format
-#~ msgid "Pango Version: %s"
-#~ msgstr "إصدار Pango: %s"
-
-#~ msgid "Password contains prohibited characters"
-#~ msgstr "تحوي كلمة السر حروفًا ممنوعة"
-
-#~ msgctxt "Group chat description"
-#~ msgid "Project discussion"
-#~ msgstr "نقاش المشروع"
-
-#~ msgid "Public Key Information"
-#~ msgstr "معلومات المفتاح العام"
-
-#~ msgid "Public Key: "
-#~ msgstr "المفتاح العام: "
-
-#, python-format
-#~ msgid "PyGObject Version: %s"
-#~ msgstr "إصدار PyGObject: %s"
-
-#, fuzzy, python-format
-#~ msgid "Reaction from %s (%s)"
-#~ msgstr "إجراءات لِ‍«%s»"
-
-#~ msgid "Reason (optional)"
-#~ msgstr "السبب (اختياري)"
-
-#~ msgid "Recent history"
-#~ msgstr "التاريخ الحديث"
-
-#~ msgctxt "Group chat name"
-#~ msgid "Repairs"
-#~ msgstr "تصليحات"
-
-#~ msgid "Requires: gsound"
-#~ msgstr "يتطلب: gsound"
-
-#~ msgid "Requires: gstreamer-1.0, gst-plugins-base-1.0"
-#~ msgstr "يتطلب: gstreamer-1.0, gst-plugins-base-1.0"
-
-#~ msgid "Requires: libxss"
-#~ msgstr "يتطلب: libxss"
-
-#~ msgid "Restart Gajim to start debug logging"
-#~ msgstr "أعِد تشغيل غاجم لبدء سجل التنقيح"
-
-#, fuzzy
-#~ msgid "SHA-1"
-#~ msgstr "SHA-1:"
-
-#~ msgid "SHA-1:"
-#~ msgstr "SHA-1:"
-
-#, fuzzy
-#~ msgid "SHA-256"
-#~ msgstr "SHA-256:"
-
-#~ msgid "SHA-256:"
-#~ msgstr "SHA-256:"
-
-#~ msgid "Save as…"
-#~ msgstr "احفظ باسم…"
-
-#~ msgid "Select an emoji"
-#~ msgstr "حدِّد رمزًا تعبيريًا"
-
-#~ msgid "Send Chatstate"
-#~ msgstr "أرسِل حالة الدردشة"
-
-#~ msgid "Send Read Markers"
-#~ msgstr "إرسال علامات القراءة"
-
-#~ msgid "Send message on Ctrl+Enter and make a new line with Enter."
-#~ msgstr "أرسل الرسالة عند الضغط على Ctrl+Enter وأنشئ سطرًا جديدًا ب‍ Enter."
-
-#~ msgid "Send the message"
-#~ msgstr "أرسِل الرسالة"
-
-#~ msgid ""
-#~ "Separate profile files completely (even history database and plugins)"
-#~ msgstr "افصل ملفات اللاحات تمامًا (حتى قاعدة بيانات التأريخ والملحقات)"
-
-#, fuzzy
-#~ msgid "Serial Number"
-#~ msgstr "الرقم التسلسلي: "
-
-#~ msgid "Serial Number: "
-#~ msgstr "الرقم التسلسلي: "
-
-#~ msgid "Server"
-#~ msgstr "الخادوم"
-
-#~ msgid "Server Info"
-#~ msgstr "معلومات الخادوم"
-
-#~ msgid "Server Software"
-#~ msgstr "برمجية الخادوم"
-
-#, python-format
-#~ msgid "Server Software: %s\n"
-#~ msgstr "برمجية الخادوم: %s\n"
-
-#~ msgid "Set status message"
-#~ msgstr "عيِّن رسالة الحالة"
-
-#, fuzzy
-#~ msgid "Show _Features"
-#~ msgstr "الم_زايا"
-
-#~ msgid "Show debug console"
-#~ msgstr "أظهر مِعراض التنقيح"
-
-#~ msgid "Show previews for files"
-#~ msgstr "اعرض المعاينات للملفات"
-
-#~ msgid "Shutting down Gajim"
-#~ msgstr "يوقف تشغيل غاجم"
-
-#~ msgid "Sleeping"
-#~ msgstr "نائم"
-
-#~ msgctxt "Group chat description"
-#~ msgid "Spring gathering"
-#~ msgstr "تجمُّع الربيع"
-
-#~ msgid "Start New Chat"
-#~ msgstr "ابدأ دردشة جديدة"
-
-#~ msgid "Start/stop playback"
-#~ msgstr "ابدأ\\أوقف التشغيل"
-
-#~ msgid "Status message…"
-#~ msgstr "رسالة الحالة…"
-
-#, fuzzy
-#~ msgid "Subject Alt Names"
-#~ msgstr "أسماء الموضوع البديلة: "
-
-#~ msgid "Subject Alt Names: "
-#~ msgstr "أسماء الموضوع البديلة: "
-
-#~ msgid "Subscription:"
-#~ msgstr "الاشتراك:"
-
-#~ msgid "Switch to the first - ninth chat"
-#~ msgstr "حوِّل إلى الدردشة الأولى - التاسعة"
-
-#, python-format
-#~ msgid "TLS verification failed: %s"
-#~ msgstr "فشل التحقق من TLS: %s"
-
-#~ msgctxt "Group chat name"
-#~ msgid "Team"
-#~ msgstr "فريق"
-
-#, fuzzy
-#~ msgid "There are connected accounts"
-#~ msgstr "هناك مشاكل في الاتصال"
-
-#~ msgid "This is your XMPP address"
-#~ msgstr "هذا هو عنوان XMPP الخاص بك"
-
-#~ msgid ""
-#~ "This message was encrypted with OpenPGP for XMPP and could not be "
-#~ "decrypted. You can install the OpenPGP plugin to handle those messages."
-#~ msgstr ""
-#~ "عميَّت هذه الرسالة باستخدام OpenPGP ل‍ XMPP وتعذَّر فك تعميَّتها. يمكنك تنصيب "
-#~ "ملحق OpenPGP لمعالجة تلك الرسائل."
-
-#~ msgid "Toggle Menu Bar"
-#~ msgstr "بدِّل عرض شريط القوائم"
-
-#~ msgid "Treat * / _ pairs as possible formatting characters."
-#~ msgstr "عامل أزواج * \\ _ كأحرف تنسيق محتملة."
-
-#~ msgctxt "Group chat description"
-#~ msgid "Trip planning"
-#~ msgstr "تخطيط رحلة"
-
-#~ msgid "Tune:"
-#~ msgstr "النغمة:"
-
-#~ msgid "Unselect Chat"
-#~ msgstr "ألغِ تحديد الدردشة"
-
-#~ msgid "Upload could not be completed."
-#~ msgstr "تعذَّر إكمال الرفع."
-
-#~ msgid "Use defined profile in configuration directory"
-#~ msgstr "استخدم اللاحة المحدَّدة في دليل الضبط"
-
-#~ msgid "Use file transfer proxies"
-#~ msgstr "استخدام وسطاء نقل الملفات"
-
-#~ msgid "User Interface"
-#~ msgstr "واجهة المستخدم"
-
-#, fuzzy
-#~ msgid "User name…"
-#~ msgstr "غَيِّر اللقب…"
-
-#~ msgid "Validity"
-#~ msgstr "الصلاحية"
-
-#~ msgid "Validity\n"
-#~ msgstr "الصلاحية\n"
-
-#~ msgid "Visual Notifications"
-#~ msgstr "تنبيهات مرئية"
-
-#~ msgid "WebSocket URL"
-#~ msgstr "مسار WebSocket"
-
-#~ msgid "What happened"
-#~ msgstr "ماذا حدث"
-
-#~ msgid "Working"
-#~ msgstr "يعمل"
-
-#~ msgid "Workspaces"
-#~ msgstr "مساحات العمل"
-
-#, fuzzy
-#~ msgid "You Have Unread Messages"
-#~ msgstr "لا تزال لديك رسائل غير مقروءة"
-
-#~ msgid "You are not connected"
-#~ msgstr "أنت غير متصل"
-
-#~ msgid "Your archiving preferences have successfully been saved."
-#~ msgstr "حُفظت تفضيلات الأرشفة الخاصة بك بنجاح."
-
-#~ msgid "ZZZZzzzzzZZZZZ"
-#~ msgstr "ZZZZzzzzzZZZZZ"
-
-#~ msgid "_Account"
-#~ msgstr "ال_حساب"
-
-#~ msgid "_Accounts"
-#~ msgstr "ال_حسابات"
-
-#~ msgid "_Clear"
-#~ msgstr "ام_ح"
-
-#~ msgid "_Clear Devices"
-#~ msgstr "ام_حُ الأجهزة"
-
-#~ msgid "_Default"
-#~ msgstr "الم_بدئي"
-
-#~ msgid "_Description"
-#~ msgstr "الو_صف"
-
-#~ msgid "_Download"
-#~ msgstr "_نزِّل"
-
-#~ msgid "_Download Again"
-#~ msgstr "_نَزِّل مجددًا"
-
-#~ msgid "_Manage Account…"
-#~ msgstr "أ_دِر الحساب…"
-
-#~ msgid "_New post"
-#~ msgstr "منشور _جديد"
-
-#~ msgid "_Preferences"
-#~ msgstr "ال_تفضيلات"
-
-#~ msgid "_Save as…"
-#~ msgstr "ا_حفظ باسم…"
-
-#~ msgid "_Start / Join Chat…"
-#~ msgstr "ا_بدأ / انضم لدردشة…"
-
-#~ msgid "_View"
-#~ msgstr "ال_عرض"
-
-#~ msgid "app.open-file"
-#~ msgstr "app.open-file"
-
-#~ msgid "app.open-folder"
-#~ msgstr "app.open-folder"
-
-#~ msgid "app.open-link"
-#~ msgstr "app.open-link"
-
-#~ msgid "app.save-file-as"
-#~ msgstr "app.save-file-as"
-
-#~ msgid "bold"
-#~ msgstr "عريض"
-
-#, python-format
-#~ msgid "cairo Version: %s"
-#~ msgstr "إصدار cairo: ‏%s"
-
-#, python-format
-#~ msgid "e.g. %s"
-#~ msgstr "على سبيل المثال %s"
-
-#~ msgctxt "Group chat address"
-#~ msgid "family"
-#~ msgstr "عائلة"
-
-#~ msgid ""
-#~ "has invited you to a group chat.\n"
-#~ "Do you want to join?"
-#~ msgstr ""
-#~ "دعاك إلى مجموعة دردشة.\n"
-#~ "أتنضم؟"
-
-#, python-format
-#~ msgid "libsoup Version: %s"
-#~ msgstr "إصدار libsoup: ‏%s"
-
-#~ msgctxt "Group chat address"
-#~ msgid "news"
-#~ msgstr "أخبار"
-
-#, python-format
-#~ msgid "pycairo Version: %s"
-#~ msgstr "إصدار pycairo: ‏%s"
-
-#, python-format
-#~ msgid "python-nbxmpp Version: %s"
-#~ msgstr "إصدار python-nbxmpp: ‏%s"
-
-#~ msgctxt "Group chat address"
-#~ msgid "repairs"
-#~ msgstr "إصلاحات"
-
-#~ msgctxt "Group chat address"
-#~ msgid "team"
-#~ msgstr "فريق"
-
-#~ msgctxt "Group chat address"
-#~ msgid "vacation"
-#~ msgstr "إجازة"

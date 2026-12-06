@@ -211,7 +211,11 @@ class ChatMarkers(BaseModule):
             play_sound=False,
         )
 
-        self._client.send_message(message)
+        if not self._client.send_message(message):
+            # PQ OMEMO2 refuses to send the marker in the clear; the caller
+            # then publishes MDS itself.
+            self._log.info("Displayed marker to %s not sent", contact.jid)
+            return False
         self._log.info(
             "Send displayed to %s, marker id: %s, mds id: %s",
             contact.jid,

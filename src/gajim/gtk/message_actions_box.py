@@ -646,16 +646,6 @@ class MessageActionsBox(Gtk.Grid, EventHelper, SignalManager):
             contact.settings.set("encryption", "")
             encryption = ""
 
-        # Account prefers PQ OMEMO2 for chats that have no encryption chosen yet
-        if (
-            not encryption
-            and encryption_available
-            and app.settings.get_account_setting(contact.account, "omemo_pq_enabled")
-            and app.settings.get_account_setting(contact.account, "omemo_pq_default")
-        ):
-            encryption = "OMEMOPQ"
-            contact.settings.set("encryption", encryption)
-
         action = app.window.get_action("set-encryption")
         action.set_state(GLib.Variant("s", encryption))
         self._update_encryption_button(encryption, is_available=encryption_available)

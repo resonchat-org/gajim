@@ -1,11 +1,12 @@
 # SPDX-FileCopyrightText: Contributors to ResonChat
 #
-# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-License-Identifier: AGPL-3.0-only
 
 from __future__ import annotations
 
 from typing import Any
 from typing import NamedTuple
+from typing import TYPE_CHECKING
 
 import sqlite3
 import time
@@ -21,7 +22,9 @@ from omemo_pq.store import PQStore
 from omemo_pq.structs import IdentityInfo
 
 from gajim.common import app
-from gajim.common.modules.util import LogAdapter
+
+if TYPE_CHECKING:
+    from gajim.common.modules.util import LogAdapter
 
 
 class OMEMOPQStorage(PQStore):
@@ -42,14 +45,7 @@ class OMEMOPQStorage(PQStore):
         self._con.commit()
 
     def _is_blind_trust_enabled(self) -> bool:
-        try:
-            return app.settings.get_account_setting(
-                self._account, "omemo_pq_blind_trust"
-            )
-        except ValueError:
-            return app.settings.get_account_setting(
-                self._account, "omemo_blind_trust"
-            )
+        return app.settings.get_account_setting(self._account, "omemo_pq_blind_trust")
 
     @staticmethod
     def _namedtuple_factory(cursor: sqlite3.Cursor, row: tuple[Any, ...]) -> NamedTuple:
@@ -96,7 +92,7 @@ class OMEMOPQStorage(PQStore):
                 CREATE TABLE IF NOT EXISTS pq_pins (
                     recipient_id TEXT,
                     public_key BLOB,
-                    pq_identity BLOB UNIQUE,
+                    pq_identity BLOB,
                     UNIQUE(recipient_id, public_key));
 
                 CREATE TABLE IF NOT EXISTS prekeys (
@@ -118,7 +114,12 @@ class OMEMOPQStorage(PQStore):
                     public BLOB,
                     signature BLOB,
                     record BLOB,
-                    last_resort INTEGER DEFAULT 0);
+                    last_resort INTEGER DEFAULT 0,
+                    created INTEGER DEFAULT 0);
+
+                CREATE TABLE IF NOT EXISTS key_counters (
+                    name TEXT PRIMARY KEY,
+                    value INTEGER);
 
                 CREATE TABLE IF NOT EXISTS sessions (
                     _id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -139,10 +140,41 @@ class OMEMOPQStorage(PQStore):
             create_db_sql = """
                 BEGIN TRANSACTION;
                 %s
-                PRAGMA user_version=1;
+                PRAGMA user_version=2;
                 END TRANSACTION;
                 """ % (create_tables)
             self._con.executescript(create_db_sql)
+
+        if self.user_version() == 1:
+            # Pins are per (jid, IK): a global UNIQUE on pq_identity let another
+            # JID squat a contact's pq-ik so the genuine pin could never be set.
+            # Key ids come from persistent counters: MAX(existing) reuses ids of
+            # consumed keys. Consumed ids are gone, so leave a gap above MAX.
+            self._con.executescript(
+                """
+                BEGIN TRANSACTION;
+                CREATE TABLE pq_pins_new (
+                    recipient_id TEXT,
+                    public_key BLOB,
+                    pq_identity BLOB,
+                    UNIQUE(recipient_id, public_key));
+                INSERT INTO pq_pins_new (recipient_id, public_key, pq_identity)
+                    SELECT recipient_id, public_key, pq_identity FROM pq_pins;
+                DROP TABLE pq_pins;
+                ALTER TABLE pq_pins_new RENAME TO pq_pins;
+                CREATE TABLE key_counters (
+                    name TEXT PRIMARY KEY,
+                    value INTEGER);
+                INSERT INTO key_counters (name, value)
+                    SELECT 'prekey', COALESCE(MAX(prekey_id), 0) + 1000 FROM prekeys;
+                INSERT INTO key_counters (name, value)
+                    SELECT 'kem', COALESCE(MAX(id), 0) + 1000 FROM kem_prekeys;
+                ALTER TABLE kem_prekeys ADD COLUMN created INTEGER DEFAULT 0;
+                UPDATE kem_prekeys SET created = CAST(strftime('%s', 'now') AS INTEGER);
+                PRAGMA user_version=2;
+                END TRANSACTION;
+                """
+            )
 
     # --- local identity ---
 
@@ -259,8 +291,7 @@ class OMEMOPQStorage(PQStore):
     def set_trust(
         self, recipient_id: str, identity_key: bytes, trust: OMEMOTrust
     ) -> None:
-        if not self.contains_identity(recipient_id, identity_key):
-            self.save_identity(recipient_id, identity_key)
+        self.save_identity(recipient_id, identity_key)
         query = """UPDATE identities SET trust = ?
                    WHERE public_key = ? AND recipient_id = ?"""
         self._con.execute(query, (trust, identity_key, recipient_id))
@@ -287,11 +318,8 @@ class OMEMOPQStorage(PQStore):
             OMEMOTrust.BLIND,
         )
 
-    def set_identity_last_seen(
-        self, recipient_id: str, identity_key: bytes
-    ) -> None:
-        if not self.contains_identity(recipient_id, identity_key):
-            self.save_identity(recipient_id, identity_key)
+    def set_identity_last_seen(self, recipient_id: str, identity_key: bytes) -> None:
+        self.save_identity(recipient_id, identity_key)
         timestamp = int(time.time())
         self._log.info("Set last seen for %s %s", recipient_id, timestamp)
         query = """UPDATE identities SET timestamp = ?
@@ -299,9 +327,7 @@ class OMEMOPQStorage(PQStore):
         self._con.execute(query, (timestamp, recipient_id, identity_key))
         self._con.commit()
 
-    def get_identity_infos(
-        self, recipient_ids: str | list[str]
-    ) -> list[IdentityInfo]:
+    def get_identity_infos(self, recipient_ids: str | list[str]) -> list[IdentityInfo]:
         if isinstance(recipient_ids, str):
             recipient_ids = [recipient_ids]
 
@@ -339,9 +365,7 @@ class OMEMOPQStorage(PQStore):
             session = sessions.get(i_result.public_key)
             if session is None:
                 continue
-            pq = self.get_pinned_pq_identity(
-                i_result.recipient_id, i_result.public_key
-            )
+            pq = self.get_pinned_pq_identity(i_result.recipient_id, i_result.public_key)
             info = IdentityInfo(
                 active=bool(session.active),
                 address=i_result.recipient_id,
@@ -364,19 +388,15 @@ class OMEMOPQStorage(PQStore):
 
     def pin_pq_identity_if_absent(
         self, recipient_id: str, identity_key: bytes, pq_identity: bytes
-    ) -> bytes | None:
+    ) -> bytes:
         existing = self.get_pinned_pq_identity(recipient_id, identity_key)
         if existing is not None:
             return existing
 
         query = """INSERT INTO pq_pins (recipient_id, public_key, pq_identity)
                    VALUES(?, ?, ?)"""
-        try:
-            self._con.execute(query, (recipient_id, identity_key, pq_identity))
-            self._con.commit()
-        except sqlite3.IntegrityError:
-            # Conflict: pq_identity already pinned to another identity
-            return None
+        self._con.execute(query, (recipient_id, identity_key, pq_identity))
+        self._con.commit()
         return pq_identity
 
     def get_pinned_pq_identity(
@@ -406,21 +426,13 @@ class OMEMOPQStorage(PQStore):
         if not self._is_blind_trust_enabled():
             return OMEMOTrust.UNDECIDED
 
-        # Once any device is verified, stop auto-trusting new devices (BTBV)
-        verified = self._con.execute(
-            """SELECT 1 FROM identities
-               WHERE recipient_id = ? AND trust = ? LIMIT 1""",
-            (jid, OMEMOTrust.VERIFIED),
-        ).fetchone()
-        if verified is not None:
-            return OMEMOTrust.UNDECIDED
-
-        pending = self._con.execute(
-            """SELECT 1 FROM identities
+        # Blind trust ends once the user decided on a device, like legacy OMEMO.
+        decided = self._con.execute(
+            """SELECT trust FROM identities
                WHERE recipient_id = ? AND trust IN (?, ?) LIMIT 1""",
-            (jid, OMEMOTrust.UNTRUSTED, OMEMOTrust.UNDECIDED),
+            (jid, OMEMOTrust.VERIFIED, OMEMOTrust.UNTRUSTED),
         ).fetchone()
-        if pending is not None:
+        if decided is not None:
             return OMEMOTrust.UNDECIDED
         return OMEMOTrust.BLIND
 
@@ -435,10 +447,20 @@ class OMEMOPQStorage(PQStore):
         results = self._con.execute(query).fetchall()
         return [(row.prekey_id, row.public, row.record) for row in results]
 
-    def get_current_pre_key_id(self) -> int | None:
-        query = "SELECT MAX(prekey_id) FROM prekeys"
-        result = self._con.execute(query).fetchone()
-        return result.max_prekey_id if result is not None else None
+    def allocate_pre_key_ids(self, count: int) -> int:
+        return self._allocate_ids("prekey", count)
+
+    def _allocate_ids(self, name: str, count: int) -> int:
+        row = self._con.execute(
+            "SELECT value FROM key_counters WHERE name = ?", (name,)
+        ).fetchone()
+        last = row.value if row is not None else 0
+        self._con.execute(
+            "INSERT OR REPLACE INTO key_counters (name, value) VALUES(?, ?)",
+            (name, last + count),
+        )
+        self._con.commit()
+        return last + 1
 
     def store_pre_key(self, pre_key_id: int, public: bytes, record: bytes) -> None:
         query = "INSERT INTO prekeys (prekey_id, public, record) VALUES(?, ?, ?)"
@@ -452,9 +474,7 @@ class OMEMOPQStorage(PQStore):
 
     # --- signed prekey ---
 
-    def load_signed_pre_key(
-        self, signed_pre_key_id: int
-    ) -> tuple[bytes, bytes, bytes]:
+    def load_signed_pre_key(self, signed_pre_key_id: int) -> tuple[bytes, bytes, bytes]:
         query = """SELECT public, signature, record FROM signed_prekeys
                    WHERE prekey_id = ?"""
         result = self._con.execute(query, (signed_pre_key_id,)).fetchone()
@@ -507,6 +527,10 @@ class OMEMOPQStorage(PQStore):
         self._con.execute(query, (current_id, older_than))
         self._con.commit()
 
+    def load_signed_pre_key_records(self) -> list[bytes]:
+        query = "SELECT record FROM signed_prekeys"
+        return [row.record for row in self._con.execute(query).fetchall()]
+
     # --- KEM prekeys ---
 
     def get_kem_pre_key_count(self) -> int:
@@ -517,14 +541,10 @@ class OMEMOPQStorage(PQStore):
         query = """SELECT id, public, signature, record FROM kem_prekeys
                    WHERE last_resort = 0"""
         results = self._con.execute(query).fetchall()
-        return [
-            (row.id, row.public, row.signature, row.record) for row in results
-        ]
+        return [(row.id, row.public, row.signature, row.record) for row in results]
 
-    def get_current_kem_pre_key_id(self) -> int | None:
-        query = "SELECT MAX(id) FROM kem_prekeys WHERE last_resort = 0"
-        result = self._con.execute(query).fetchone()
-        return result.max_id if result is not None else None
+    def allocate_kem_pre_key_ids(self, count: int) -> int:
+        return self._allocate_ids("kem", count)
 
     def store_kem_pre_key(
         self,
@@ -536,19 +556,12 @@ class OMEMOPQStorage(PQStore):
         last_resort: bool,
     ) -> None:
         query = """INSERT INTO kem_prekeys
-                   (id, public, signature, record, last_resort)
-                   VALUES(?, ?, ?, ?, ?)"""
-        try:
-            self._con.execute(
-                query, (kem_id, public, signature, record, int(last_resort))
-            )
-        except sqlite3.IntegrityError:
-            query = """UPDATE kem_prekeys
-                       SET public = ?, signature = ?, record = ?, last_resort = ?
-                       WHERE id = ?"""
-            self._con.execute(
-                query, (public, signature, record, int(last_resort), kem_id)
-            )
+                   (id, public, signature, record, last_resort, created)
+                   VALUES(?, ?, ?, ?, ?, ?)"""
+        self._con.execute(
+            query,
+            (kem_id, public, signature, record, int(last_resort), int(time.time())),
+        )
         self._con.commit()
 
     def load_kem_signed_pre_key(self) -> tuple[int, bytes, bytes, bytes]:
@@ -558,6 +571,22 @@ class OMEMOPQStorage(PQStore):
         if result is None:
             raise KeyError("No last-resort KEM prekey")
         return result.id, result.public, result.signature, result.record
+
+    def load_last_resort_kem_records(self) -> list[bytes]:
+        query = "SELECT record FROM kem_prekeys WHERE last_resort = 1"
+        return [row.record for row in self._con.execute(query).fetchall()]
+
+    def is_last_resort_kem_pre_key(self, kem_id: int) -> bool:
+        query = "SELECT last_resort FROM kem_prekeys WHERE id = ?"
+        row = self._con.execute(query, (kem_id,)).fetchone()
+        return row is not None and bool(row.last_resort)
+
+    def remove_old_last_resort_kem_keys(self, older_than: int) -> None:
+        current_id = self.load_kem_signed_pre_key()[0]
+        query = """DELETE FROM kem_prekeys
+                   WHERE last_resort = 1 AND id != ? AND created < ?"""
+        self._con.execute(query, (current_id, older_than))
+        self._con.commit()
 
     def remove_kem_pre_key(self, kem_id: int) -> None:
         query = "DELETE FROM kem_prekeys WHERE id = ?"
@@ -578,9 +607,7 @@ class OMEMOPQStorage(PQStore):
 
     # --- last-resort replay ---
 
-    def mark_last_resort_used(
-        self, kem_id: int, spk_id: int, base_key: bytes
-    ) -> bool:
+    def mark_last_resort_used(self, kem_id: int, spk_id: int, base_key: bytes) -> bool:
         query = """INSERT INTO last_resort_replay (kem_id, spk_id, base_key)
                    VALUES(?, ?, ?)"""
         try:
@@ -589,6 +616,11 @@ class OMEMOPQStorage(PQStore):
         except sqlite3.IntegrityError:
             return False
         return True
+
+    def load_last_resort_uses(self) -> list[tuple[int, int, bytes]]:
+        query = "SELECT kem_id, spk_id, base_key FROM last_resort_replay"
+        rows = self._con.execute(query).fetchall()
+        return [(row.kem_id, row.spk_id, row.base_key) for row in rows]
 
     def prune_last_resort_by_missing_keys(self) -> None:
         query = """DELETE FROM last_resort_replay
@@ -604,9 +636,7 @@ class OMEMOPQStorage(PQStore):
         result = self._con.execute(query, (recipient_id, device_id)).fetchone()
         return result.record if result is not None else None
 
-    def store_session(
-        self, recipient_id: str, device_id: int, record: bytes
-    ) -> None:
+    def store_session(self, recipient_id: str, device_id: int, record: bytes) -> None:
         query = """INSERT INTO sessions(recipient_id, device_id, record, active)
                    VALUES(?, ?, ?, 1)"""
         try:

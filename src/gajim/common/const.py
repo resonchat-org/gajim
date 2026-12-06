@@ -54,6 +54,34 @@ class EncryptionInfoMsg(Enum):
         "There are devices for which you have not made a trust decision yet."
     )
     SESSION_BUILD = _("Successfully built new session with device {device_id}.")
+    PQ_PM_NO_REAL_JID = _(
+        "PQ OMEMO2 private messages need the real JID of this participant, "
+        "which the group chat does not reveal."
+    )
+    PQ_DISABLED = _(
+        "PQ OMEMO2 is disabled for this account. Enable it in the account "
+        "settings or choose another encryption."
+    )
+    PQ_IDENTITY_CHANGED = _(
+        "The post-quantum identity of device {device_id} changed. New PQ "
+        "OMEMO2 sessions with that device are blocked until you open its "
+        "verification link (QR code) again."
+    )
+    PQ_VERIFICATION_PENDING = _(
+        "Checking the post-quantum identity of device {device_id}…"
+    )
+    PQ_VERIFICATION_SUCCEEDED = _(
+        "Post-quantum identity of device {device_id} verified."
+    )
+    PQ_VERIFICATION_FAILED_MISMATCH = _(
+        "Verification FAILED: the post-quantum identity that device "
+        "{device_id} publishes does not match the verification link. Nothing "
+        "was verified."
+    )
+    PQ_VERIFICATION_FAILED_FETCH = _(
+        "Could not verify the post-quantum identity of device {device_id}: "
+        "its keys could not be fetched. Nothing was verified."
+    )
 
 
 class Entity(NamedTuple):

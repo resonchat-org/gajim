@@ -294,3 +294,33 @@ def get_thumbnail(image_uri: str | None) -> tuple[str, bytes] | tuple[None, None
 
 def successfully_decrypted(properties: MessageProperties) -> bool:
     return properties.eme is None or properties.encrypted is not None
+
+
+def breaks_pq_binding(
+    account: str,
+    remote_jid: JID,
+    direction: ChatDirection,
+    ref_id: str,
+    encrypted: nbxmpp.structs.EncryptionData | None,
+    *,
+    id_type: Literal["stanza-id", "message-id"] = "message-id",
+) -> bool:
+    """A correction/retraction of a PQ-OMEMO2 message must itself be PQ from
+    the same fingerprint, so a plaintext or other-key stanza can't rewrite it.
+    """
+    pq_protocol = EME_PROTOCOLS[Namespace.OMEMO_PQ]
+    originals = [
+        enc
+        for enc in app.storage.archive.get_message_encryptions(
+            account, remote_jid, id_type, ref_id, direction
+        )
+        if enc is not None and enc.protocol == pq_protocol
+    ]
+    if not originals:
+        return False
+    if encrypted is None or encrypted.protocol != pq_protocol:
+        return True
+    if encrypted.key == "Unknown":
+        return False
+    # Our own sends are stored without a fingerprint ("Unknown").
+    return not any(enc.key in ("Unknown", encrypted.key) for enc in originals)
