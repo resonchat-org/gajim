@@ -942,12 +942,6 @@ msgid "Blind Trust"
 msgstr "Confiança Cega"
 
 #, fuzzy
-msgid ""
-"Blindly trust new PQ devices until you verify them (stops after any device "
-"is verified)"
-msgstr "Confiar cegamente em novos dispositivos até você verificá-los"
-
-#, fuzzy
 msgid "Blindly trust new devices"
 msgstr "Confiar cegamente em novos dispositivos até você verificá-los"
 
@@ -1189,6 +1183,10 @@ msgstr "Verifique se há atualizações periodicamente"
 #, fuzzy
 msgid "Check which features are available"
 msgstr "Mensagens de Voz não estão disponíveis"
+
+#, python-brace-format
+msgid "Checking the post-quantum identity of device {device_id}…"
+msgstr ""
 
 msgid "Choose Device"
 msgstr "Escolha o Dispositivo"
@@ -1506,6 +1504,12 @@ msgstr "Não foi possível selecionar arquivo ou pasta"
 msgid "Could not update providers list"
 msgstr "Não foi possível atualizaar lista de provedores"
 
+#, python-brace-format
+msgid ""
+"Could not verify the post-quantum identity of device {device_id}: its keys "
+"could not be fetched. Nothing was verified."
+msgstr ""
+
 msgid "Country"
 msgstr "País"
 
@@ -1617,9 +1621,6 @@ msgstr "Padrao para novos grupos de chats"
 msgid "Default for new public group chats"
 msgstr "Padrao para novos grupos publicos de chats"
 
-msgid "Default new chats to PQ-OMEMO2 instead of classic OMEMO"
-msgstr ""
-
 msgid "Delete"
 msgstr "Deletar"
 
@@ -1677,6 +1678,10 @@ msgstr ""
 #, python-format
 msgid "Device \"%s\""
 msgstr "Aparelho \"%s\""
+
+#, python-format
+msgid "Device %(device_id)s: %(fingerprint)s"
+msgstr ""
 
 msgid "Devices"
 msgstr "Aparelhos"
@@ -2902,6 +2907,16 @@ msgstr "Marcar como Lido"
 msgid "Mark as read"
 msgstr "Marcar como lido"
 
+#, python-format
+msgid ""
+"Mark these PQ OMEMO2 devices of %(jid)s as verified?\n"
+"\n"
+"%(devices)s\n"
+"\n"
+"Only confirm if you received this link from %(jid)s in person, e.g. by "
+"scanning their QR code."
+msgstr ""
+
 msgid "Maximum file size for preview downloads"
 msgstr "Tamanho máximo de arquivo para visualização de downloads"
 
@@ -3457,7 +3472,14 @@ msgstr ""
 msgid "PNG files"
 msgstr "Arquivos PNG"
 
-msgid "PQ OMEMO2"
+msgid ""
+"PQ OMEMO2 is disabled for this account. Enable it in the account settings or "
+"choose another encryption."
+msgstr ""
+
+msgid ""
+"PQ OMEMO2 private messages need the real JID of this participant, which the "
+"group chat does not reveal."
 msgstr ""
 
 msgid "Packages"
@@ -3675,15 +3697,12 @@ msgstr "O número da porta deve estar entre 0 e 65535"
 msgid "Post Office Box"
 msgstr "Caixa Postal"
 
-msgid ""
-"Post-quantum OMEMO2 (urn:monocles:omemo-pq:1). Independent of classic OMEMO."
+#, python-brace-format
+msgid "Post-quantum identity of device {device_id} verified."
 msgstr ""
 
 msgid "Postal Code"
 msgstr "Código postal"
-
-msgid "Prefer PQ OMEMO2"
-msgstr ""
 
 msgid "Prefer direct messages in private group chats "
 msgstr "Preferir mensagens diretas em grupos privados "
@@ -5049,6 +5068,13 @@ msgstr ""
 msgid "The last message was written on a mobile client"
 msgstr "A última mensagem foi escrita em um cliente móvel"
 
+#, python-brace-format
+msgid ""
+"The post-quantum identity of device {device_id} changed. New PQ OMEMO2 "
+"sessions with that device are blocked until you open its verification link "
+"(QR code) again."
+msgstr ""
+
 msgid "The referenced message is not available."
 msgstr "A mensagem referenciada não está disponível."
 
@@ -5648,8 +5674,18 @@ msgctxt "Configuration"
 msgid "Value"
 msgstr "Valor"
 
+#, python-brace-format
+msgid ""
+"Verification FAILED: the post-quantum identity that device {device_id} "
+"publishes does not match the verification link. Nothing was verified."
+msgstr ""
+
 msgid "Verified"
 msgstr "Verificado"
+
+#, fuzzy
+msgid "Verify Encryption Keys?"
+msgstr "Chave de Criptografia Pública"
 
 msgid "Version"
 msgstr "Versão"
@@ -6222,6 +6258,10 @@ msgstr "_Desinscrever"
 
 msgid "_Username"
 msgstr "_Nome de Usuário"
+
+#, fuzzy
+msgid "_Verify"
+msgstr "Verificado"
 
 msgid "_View Certificate"
 msgstr "_Ver Certificado"

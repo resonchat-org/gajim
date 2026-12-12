@@ -923,12 +923,6 @@ msgstr "Туған күні"
 msgid "Blind Trust"
 msgstr "Соқыр сенім"
 
-#, fuzzy
-msgid ""
-"Blindly trust new PQ devices until you verify them (stops after any device "
-"is verified)"
-msgstr "Жаңа құрылғыларды тексергенге дейін оларға сенім білдіру"
-
 msgid "Blindly trust new devices"
 msgstr "Жаңа құрылғыларға ойланбастан сену"
 
@@ -1165,6 +1159,10 @@ msgstr "Жаңартуларды мерзімді түрде тексеру"
 
 msgid "Check which features are available"
 msgstr "Қандай мүмкіндіктер қолжетімді екенін тексеру"
+
+#, python-brace-format
+msgid "Checking the post-quantum identity of device {device_id}…"
+msgstr ""
 
 msgid "Choose Device"
 msgstr "Құрылғыны таңдау"
@@ -1474,6 +1472,12 @@ msgstr "Файлды немесе буманы таңдау мүмкін еме�
 msgid "Could not update providers list"
 msgstr "Провайдерлер тізімін жаңарту мүмкін емес"
 
+#, python-brace-format
+msgid ""
+"Could not verify the post-quantum identity of device {device_id}: its keys "
+"could not be fetched. Nothing was verified."
+msgstr ""
+
 msgid "Country"
 msgstr "Ел"
 
@@ -1576,9 +1580,6 @@ msgstr "Жаңа топтық чаттар үшін үнсіз келісім б
 msgid "Default for new public group chats"
 msgstr "Жаңа жария топтық чаттар үшін үнсіз келісім бойынша"
 
-msgid "Default new chats to PQ-OMEMO2 instead of classic OMEMO"
-msgstr ""
-
 msgid "Delete"
 msgstr "Өшіру"
 
@@ -1632,6 +1633,10 @@ msgstr "Осы қосылым қолданатын сертификат тура
 #, python-format
 msgid "Device \"%s\""
 msgstr "Құрылғы \"%s\""
+
+#, fuzzy, python-format
+msgid "Device %(device_id)s: %(fingerprint)s"
+msgstr "Шешілмеген саусақ іздері жоқ"
 
 msgid "Devices"
 msgstr "Құрылғылар"
@@ -2847,6 +2852,16 @@ msgstr "Оқылған деп белгілеу"
 msgid "Mark as read"
 msgstr "Оқылған деп белгілеу"
 
+#, python-format
+msgid ""
+"Mark these PQ OMEMO2 devices of %(jid)s as verified?\n"
+"\n"
+"%(devices)s\n"
+"\n"
+"Only confirm if you received this link from %(jid)s in person, e.g. by "
+"scanning their QR code."
+msgstr ""
+
 msgid "Maximum file size for preview downloads"
 msgstr "Жүктеп алуды алдын ала қарау үшін ең үлкен файл өлшемі"
 
@@ -3386,7 +3401,14 @@ msgstr ""
 msgid "PNG files"
 msgstr "PNG файлдары"
 
-msgid "PQ OMEMO2"
+msgid ""
+"PQ OMEMO2 is disabled for this account. Enable it in the account settings or "
+"choose another encryption."
+msgstr ""
+
+msgid ""
+"PQ OMEMO2 private messages need the real JID of this participant, which the "
+"group chat does not reveal."
 msgstr ""
 
 msgid "Packages"
@@ -3605,15 +3627,12 @@ msgstr "Порт 0 мен 65535 арасындағы сан болуы кере�
 msgid "Post Office Box"
 msgstr "Индекс"
 
-msgid ""
-"Post-quantum OMEMO2 (urn:monocles:omemo-pq:1). Independent of classic OMEMO."
+#, python-brace-format
+msgid "Post-quantum identity of device {device_id} verified."
 msgstr ""
 
 msgid "Postal Code"
 msgstr "Пошта индексі"
-
-msgid "Prefer PQ OMEMO2"
-msgstr ""
 
 msgid "Prefer direct messages in private group chats "
 msgstr "Жеке топтық чаттарда тікелей хабарламаларға басымдық беру "
@@ -4919,6 +4938,13 @@ msgstr "Провайдер сертификатын тексеру кезінд�
 msgid "The last message was written on a mobile client"
 msgstr "Соңғы хабарлама мобильді клиентте жазылған"
 
+#, python-brace-format
+msgid ""
+"The post-quantum identity of device {device_id} changed. New PQ OMEMO2 "
+"sessions with that device are blocked until you open its verification link "
+"(QR code) again."
+msgstr ""
+
 msgid "The referenced message is not available."
 msgstr "Сілтеме жасалған хабарлама қолжетімсіз."
 
@@ -5505,8 +5531,18 @@ msgctxt "Configuration"
 msgid "Value"
 msgstr "Мәні"
 
+#, python-brace-format
+msgid ""
+"Verification FAILED: the post-quantum identity that device {device_id} "
+"publishes does not match the verification link. Nothing was verified."
+msgstr ""
+
 msgid "Verified"
 msgstr "Тексерілді"
+
+#, fuzzy
+msgid "Verify Encryption Keys?"
+msgstr "Жария шифрлеу кілті"
 
 msgid "Version"
 msgstr "Нұсқасы"
@@ -6066,6 +6102,10 @@ msgstr "Жа_зылудан бас тарту"
 
 msgid "_Username"
 msgstr "Пайдаланушы _аты"
+
+#, fuzzy
+msgid "_Verify"
+msgstr "Тексерілді"
 
 msgid "_View Certificate"
 msgstr "Серти_фикатты қарау"

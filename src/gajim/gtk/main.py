@@ -19,6 +19,7 @@ from gi.repository import GLib
 from gi.repository import GObject
 from gi.repository import Gtk
 from nbxmpp import JID
+from omemo_pq.uri import parse_omemo_pq_uri_params
 
 from gajim.common import app
 from gajim.common import events
@@ -36,6 +37,7 @@ from gajim.common.modules.contacts import GroupchatParticipant
 from gajim.common.modules.contacts import ResourceContact
 from gajim.common.storage.archive.const import MessageType
 from gajim.common.storage.archive.models import Message
+from gajim.common.util.text import format_fingerprint
 from gajim.common.util.uri import InvalidUri
 from gajim.common.util.uri import XmppIri
 
@@ -919,6 +921,7 @@ class MainWindow(Adw.ApplicationWindow, EventHelper):  # ty: ignore[invalid-meth
                 )
 
             case "message" | "":
+                self._verify_pq_fingerprints(xmpp_iri)
                 params = structs.StartChatParam(
                     jid=xmpp_iri.jid,
                     message=xmpp_iri.params.get("body"),
@@ -927,6 +930,57 @@ class MainWindow(Adw.ApplicationWindow, EventHelper):  # ty: ignore[invalid-meth
 
             case _:
                 log.warning("No handler for action: %s", xmpp_iri)
+
+    @staticmethod
+    def _verify_pq_fingerprints(xmpp_iri: XmppIri) -> None:
+        entries = parse_omemo_pq_uri_params(list(xmpp_iri.params.items()))
+        if not entries:
+            return
+        jid = str(xmpp_iri.jid.bare)
+        per_client = {
+            client: client.get_module("OMEMOPQ").pq_uri_entries(jid, entries)
+            for client in app.get_clients()
+            if client.state.is_available
+            and app.settings.get_account_setting(client.account, "omemo_pq_enabled")
+        }
+        per_client = {c: e for c, e in per_client.items() if e}
+        if not per_client:
+            return
+        shown: dict[int, dict[str, str | int]] = {}
+        for client_entries in per_client.values():
+            for entry in client_entries:
+                shown.setdefault(int(entry["device_id"]), entry)
+
+        def _on_confirm() -> None:
+            for client in per_client:
+                client.get_module("OMEMOPQ").verify_uri_fingerprints(jid, entries)
+
+        # Links can arrive inside a conversation: verification must stay an
+        # explicit out-of-band decision, like monocles' QR scan.
+        lines = []
+        for entry in shown.values():
+            fingerprint = entry.get("hybrid_fingerprint") or entry.get("fingerprint")
+            lines.append(
+                _("Device %(device_id)s: %(fingerprint)s")
+                % {
+                    "device_id": entry["device_id"],
+                    "fingerprint": format_fingerprint(
+                        str(fingerprint), "PQ-OMEMO2", wrap=False
+                    ),
+                }
+            )
+        ConfirmationAlertDialog(
+            _("Verify Encryption Keys?"),
+            _(
+                "Mark these PQ OMEMO2 devices of %(jid)s as verified?\n\n"
+                "%(devices)s\n\n"
+                "Only confirm if you received this link from %(jid)s in "
+                "person, e.g. by scanning their QR code."
+            )
+            % {"jid": jid, "devices": "\n".join(lines)},
+            confirm_label=_("_Verify"),
+            callback=_on_confirm,
+        )
 
     def _on_window_motion_notify(
         self,

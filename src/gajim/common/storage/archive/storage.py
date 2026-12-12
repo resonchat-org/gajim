@@ -810,6 +810,41 @@ class MessageArchiveStorage(AlchemyStorage):
 
     @with_session
     @timeit
+    def get_message_encryptions(
+        self,
+        session: Session,
+        account: str,
+        jid: JID,
+        id_type: Literal["stanza-id", "message-id"],
+        id_: str,
+        direction: int,
+        *,
+        occupant_id: str | None = None,
+        resource: str | None = None,
+    ) -> list[Encryption | None]:
+        fk_account_pk = self._get_account_pk(session, account)
+        fk_remote_pk = self._get_jid_pk(session, jid)
+        id_col = Message.stanza_id if id_type == "stanza-id" else Message.id
+        stmt = (
+            select(Message)
+            .where(
+                id_col == id_,
+                Message.fk_remote_pk == fk_remote_pk,
+                Message.fk_account_pk == fk_account_pk,
+                Message.direction == direction,
+            )
+            .options(joinedload(Message.encryption))
+        )
+        if occupant_id is not None:
+            stmt = stmt.where(Message.occupant.has(Occupant.id == occupant_id))
+        else:
+            stmt = stmt.where(Message.fk_occupant_pk.is_(None))
+            if resource is not None:
+                stmt = stmt.where(Message.resource == resource)
+        return [message.encryption for message in session.scalars(stmt).unique()]
+
+    @with_session
+    @timeit
     def get_corrected_message(
         self, session: Session, correction: Message
     ) -> Message | None:
@@ -1218,6 +1253,18 @@ class MessageArchiveStorage(AlchemyStorage):
         )
 
         session.execute(stmt)
+
+    @with_session
+    def has_outgoing_message(self, session: Session, account: str, jid: JID) -> bool:
+        remote_pk = self._jid_pks.get(jid)
+        if remote_pk is None:
+            return False
+        stmt = select(Message.pk).where(
+            Message.fk_account_pk == self._get_account_pk(session, account),
+            Message.fk_remote_pk == remote_pk,
+            Message.direction == ChatDirection.OUTGOING,
+        )
+        return bool(session.scalar(select(stmt.exists())))
 
     @with_session
     @timeit

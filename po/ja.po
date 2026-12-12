@@ -917,12 +917,6 @@ msgstr "誕生日"
 msgid "Blind Trust"
 msgstr "無条件の信頼"
 
-#, fuzzy
-msgid ""
-"Blindly trust new PQ devices until you verify them (stops after any device "
-"is verified)"
-msgstr "検証するまで新しいデバイスを無条件に信頼します"
-
 msgid "Blindly trust new devices"
 msgstr "新しいデバイスを無条件に信頼"
 
@@ -1155,6 +1149,10 @@ msgstr "定期的に更新をチェックします"
 
 msgid "Check which features are available"
 msgstr "利用可能な機能をチェック"
+
+#, python-brace-format
+msgid "Checking the post-quantum identity of device {device_id}…"
+msgstr "デバイス {device_id} のポスト量子 ID を確認しています…"
 
 msgid "Choose Device"
 msgstr "デバイスを選択"
@@ -1465,6 +1463,14 @@ msgstr "ファイルまたはフォルダーを選択できませんでした"
 msgid "Could not update providers list"
 msgstr "プロバイダー一覧を更新できませんでした"
 
+#, python-brace-format
+msgid ""
+"Could not verify the post-quantum identity of device {device_id}: its keys "
+"could not be fetched. Nothing was verified."
+msgstr ""
+"デバイス {device_id} のポスト量子 ID を検証できませんでした: 鍵を取得できませ"
+"んでした。何も検証されていません。"
+
 msgid "Country"
 msgstr "国"
 
@@ -1567,9 +1573,6 @@ msgstr "新しい談話室のデフォルト"
 msgid "Default for new public group chats"
 msgstr "新しい談話室のデフォルト"
 
-msgid "Default new chats to PQ-OMEMO2 instead of classic OMEMO"
-msgstr ""
-
 msgid "Delete"
 msgstr "削除"
 
@@ -1625,6 +1628,10 @@ msgstr "この接続で使用される証明書の詳細"
 #, python-format
 msgid "Device \"%s\""
 msgstr "デバイス \"%s\""
+
+#, python-format
+msgid "Device %(device_id)s: %(fingerprint)s"
+msgstr "デバイス %(device_id)s: %(fingerprint)s"
 
 msgid "Devices"
 msgstr "デバイス"
@@ -1813,7 +1820,7 @@ msgid "Enable KeepassXC Integration"
 msgstr "KeepassXC の統合を有効にする"
 
 msgid "Enable PQ OMEMO2"
-msgstr ""
+msgstr "PQ OMEMO2 を有効にする"
 
 msgid "Enabled"
 msgstr "有効"
@@ -1853,13 +1860,12 @@ msgstr "暗号化 (OpenPGP)"
 msgid "Encryption (OpenPGP) – %(account)s"
 msgstr "暗号化 (OpenPGP) – %(account)s"
 
-#, fuzzy
 msgid "Encryption (PQ-OMEMO2)"
-msgstr "暗号化 (OMEMO)"
+msgstr "暗号化 (PQ-OMEMO2)"
 
-#, fuzzy, python-format
+#, python-format
 msgid "Encryption (PQ-OMEMO2) – %(account)s"
-msgstr "暗号化 (OMEMO) – %(account)s"
+msgstr "暗号化 (PQ-OMEMO2) – %(account)s"
 
 msgid "Encryption Error"
 msgstr "暗号化のエラー"
@@ -2840,6 +2846,22 @@ msgstr "既読としてマーク"
 msgid "Mark as read"
 msgstr "既読としてマーク"
 
+#, python-format
+msgid ""
+"Mark these PQ OMEMO2 devices of %(jid)s as verified?\n"
+"\n"
+"%(devices)s\n"
+"\n"
+"Only confirm if you received this link from %(jid)s in person, e.g. by "
+"scanning their QR code."
+msgstr ""
+"%(jid)s のこれらの PQ OMEMO2 デバイスを検証済みにしますか?\n"
+"\n"
+"%(devices)s\n"
+"\n"
+"このリンクを %(jid)s 本人から直接 (QR コードの読み取りなど) 受け取った場合に"
+"のみ確認してください。"
+
 msgid "Maximum file size for preview downloads"
 msgstr "プレビューをダウンロードする最大ファイルサイズ"
 
@@ -3395,8 +3417,19 @@ msgstr ""
 msgid "PNG files"
 msgstr "PNG ファイル"
 
-msgid "PQ OMEMO2"
+msgid ""
+"PQ OMEMO2 is disabled for this account. Enable it in the account settings or "
+"choose another encryption."
 msgstr ""
+"このアカウントでは PQ OMEMO2 が無効です。アカウント設定で有効にするか、別の暗"
+"号化を選択してください。"
+
+msgid ""
+"PQ OMEMO2 private messages need the real JID of this participant, which the "
+"group chat does not reveal."
+msgstr ""
+"PQ OMEMO2 のプライベートメッセージにはこの参加者の実 JID が必要ですが、このグ"
+"ループチャットでは公開されていません。"
 
 msgid "Packages"
 msgstr "パッケージ"
@@ -3609,15 +3642,12 @@ msgstr "ポート番号は0から65525のあいだの数値でなければなり
 msgid "Post Office Box"
 msgstr "私書箱"
 
-msgid ""
-"Post-quantum OMEMO2 (urn:monocles:omemo-pq:1). Independent of classic OMEMO."
-msgstr ""
+#, python-brace-format
+msgid "Post-quantum identity of device {device_id} verified."
+msgstr "デバイス {device_id} のポスト量子 ID を検証しました。"
 
 msgid "Postal Code"
 msgstr "郵便番号"
-
-msgid "Prefer PQ OMEMO2"
-msgstr ""
 
 msgid "Prefer direct messages in private group chats "
 msgstr "非公開談話室でダイレクトメッセージを優先します "
@@ -3737,7 +3767,7 @@ msgid "Public Information"
 msgstr "公開鍵情報"
 
 msgid "Publish PQ bundles and accept PQ OMEMO2 messages"
-msgstr ""
+msgstr "PQ 鍵バンドルを公開し、PQ OMEMO2 メッセージを受け入れます"
 
 #, python-format
 msgid "Pulse: %s"
@@ -4933,6 +4963,16 @@ msgstr "プロバイダーの証明書の検証中に次の警告が発生しま
 msgid "The last message was written on a mobile client"
 msgstr "最新のメッセージはモバイルクライアントで書かれました"
 
+#, python-brace-format
+msgid ""
+"The post-quantum identity of device {device_id} changed. New PQ OMEMO2 "
+"sessions with that device are blocked until you open its verification link "
+"(QR code) again."
+msgstr ""
+"デバイス {device_id} のポスト量子 ID が変更されました。検証リンク (QR コー"
+"ド) を再度開くまで、このデバイスとの新しい PQ OMEMO2 セッションはブロックされ"
+"ます。"
+
 msgid "The referenced message is not available."
 msgstr "参照されたメッセージは利用できません。"
 
@@ -5118,15 +5158,14 @@ msgid ""
 msgstr ""
 "このメッセージは OpenPGP で暗号化されており、復号することができません。"
 
-#, fuzzy
 msgid "This message was encrypted with PQ OMEMO2 and could not be decrypted."
-msgstr "このメッセージは OTR で暗号化されており、復号することができません。"
+msgstr ""
+"このメッセージは PQ OMEMO2 で暗号化されており、復号することができません。"
 
-#, fuzzy
 msgid "This message was encrypted with PQ OMEMO2, but not for your device."
 msgstr ""
-"このメッセージは OMEMO で暗号化されていましたが、お使いのデバイス用ではありま"
-"せんでした。"
+"このメッセージは PQ OMEMO2 で暗号化されていましたが、お使いのデバイス用ではあ"
+"りませんでした。"
 
 msgid ""
 "This participant will be removed and will be prevented from joining the chat "
@@ -5517,8 +5556,19 @@ msgctxt "Configuration"
 msgid "Value"
 msgstr "値"
 
+#, python-brace-format
+msgid ""
+"Verification FAILED: the post-quantum identity that device {device_id} "
+"publishes does not match the verification link. Nothing was verified."
+msgstr ""
+"検証に失敗しました: デバイス {device_id} が公開しているポスト量子 ID が検証リ"
+"ンクと一致しません。何も検証されていません。"
+
 msgid "Verified"
 msgstr "検証済"
+
+msgid "Verify Encryption Keys?"
+msgstr "暗号鍵を検証しますか?"
 
 msgid "Version"
 msgstr "バージョン"
@@ -6082,6 +6132,9 @@ msgstr "継読の取り消し (_U)"
 
 msgid "_Username"
 msgstr "ユーザー名 (_U)"
+
+msgid "_Verify"
+msgstr "検証 (_V)"
 
 msgid "_View Certificate"
 msgstr "証明書を表示 (_V)"

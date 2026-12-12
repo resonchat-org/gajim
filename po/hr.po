@@ -1029,11 +1029,6 @@ msgstr "<b>Rođendan:</b>"
 msgid "Blind Trust"
 msgstr ""
 
-msgid ""
-"Blindly trust new PQ devices until you verify them (stops after any device "
-"is verified)"
-msgstr ""
-
 msgid "Blindly trust new devices"
 msgstr ""
 
@@ -1294,6 +1289,10 @@ msgstr ""
 #, fuzzy
 msgid "Check which features are available"
 msgstr "Veza nije dostupna"
+
+#, python-brace-format
+msgid "Checking the post-quantum identity of device {device_id}…"
+msgstr ""
 
 #, fuzzy
 msgid "Choose Device"
@@ -1650,6 +1649,12 @@ msgstr "Nemogu učitati sliku"
 msgid "Could not update providers list"
 msgstr "Nemogu učitati sliku"
 
+#, python-brace-format
+msgid ""
+"Could not verify the post-quantum identity of device {device_id}: its keys "
+"could not be fetched. Nothing was verified."
+msgstr ""
+
 #, fuzzy
 msgid "Country"
 msgstr "Država:"
@@ -1778,9 +1783,6 @@ msgstr "Novi Grupni Razgovor"
 msgid "Default for new public group chats"
 msgstr "Novi Grupni Razgovor"
 
-msgid "Default new chats to PQ-OMEMO2 instead of classic OMEMO"
-msgstr ""
-
 msgid "Delete"
 msgstr "Obriši"
 
@@ -1842,6 +1844,10 @@ msgstr ""
 
 #, python-format
 msgid "Device \"%s\""
+msgstr ""
+
+#, python-format
+msgid "Device %(device_id)s: %(fingerprint)s"
 msgstr ""
 
 #, fuzzy
@@ -3205,6 +3211,16 @@ msgstr ""
 msgid "Mark as read"
 msgstr ""
 
+#, python-format
+msgid ""
+"Mark these PQ OMEMO2 devices of %(jid)s as verified?\n"
+"\n"
+"%(devices)s\n"
+"\n"
+"Only confirm if you received this link from %(jid)s in person, e.g. by "
+"scanning their QR code."
+msgstr ""
+
 msgid "Maximum file size for preview downloads"
 msgstr ""
 
@@ -3818,7 +3834,14 @@ msgstr "PEP čvor %(node)s nije obrisan: %(message)s"
 msgid "PNG files"
 msgstr "Sve datoteke"
 
-msgid "PQ OMEMO2"
+msgid ""
+"PQ OMEMO2 is disabled for this account. Enable it in the account settings or "
+"choose another encryption."
+msgstr ""
+
+msgid ""
+"PQ OMEMO2 private messages need the real JID of this participant, which the "
+"group chat does not reveal."
 msgstr ""
 
 msgid "Packages"
@@ -4057,16 +4080,13 @@ msgstr ""
 msgid "Post Office Box"
 msgstr ""
 
-msgid ""
-"Post-quantum OMEMO2 (urn:monocles:omemo-pq:1). Independent of classic OMEMO."
+#, python-brace-format
+msgid "Post-quantum identity of device {device_id} verified."
 msgstr ""
 
 #, fuzzy
 msgid "Postal Code"
 msgstr "<b>Poštanski broj:</b>"
-
-msgid "Prefer PQ OMEMO2"
-msgstr ""
 
 #, fuzzy
 msgid "Prefer direct messages in private group chats "
@@ -5595,6 +5615,13 @@ msgstr ""
 msgid "The last message was written on a mobile client"
 msgstr ""
 
+#, python-brace-format
+msgid ""
+"The post-quantum identity of device {device_id} changed. New PQ OMEMO2 "
+"sessions with that device are blocked until you open its verification link "
+"(QR code) again."
+msgstr ""
+
 #, fuzzy
 msgid "The referenced message is not available."
 msgstr "Veza nije dostupna"
@@ -6221,9 +6248,19 @@ msgctxt "Configuration"
 msgid "Value"
 msgstr ""
 
+#, python-brace-format
+msgid ""
+"Verification FAILED: the post-quantum identity that device {device_id} "
+"publishes does not match the verification link. Nothing was verified."
+msgstr ""
+
 #, fuzzy
 msgid "Verified"
 msgstr "_Provjeri"
+
+#, fuzzy
+msgid "Verify Encryption Keys?"
+msgstr "Enkripcija omogućena"
 
 #, fuzzy
 msgid "Version"
@@ -6861,6 +6898,10 @@ msgid "_Username"
 msgstr "_Korisničko ime:"
 
 #, fuzzy
+msgid "_Verify"
+msgstr "_Provjeri"
+
+#, fuzzy
 msgid "_View Certificate"
 msgstr "Osobno potpisan certifikat"
 
@@ -7047,8 +7088,8 @@ msgstr ""
 #, fuzzy, python-brace-format
 #~ msgid "** Your Affiliation has been set to {affiliation}{actor}{reason}"
 #~ msgstr ""
-#~ "** Pripadnost %(nick)s je postavljena na %(affiliation)s od strane %"
-#~ "(actor)s"
+#~ "** Pripadnost %(nick)s je postavljena na %(affiliation)s od strane "
+#~ "%(actor)s"
 
 #, fuzzy, python-brace-format
 #~ msgid "** Your Role has been set to {role}{actor}{reason}"

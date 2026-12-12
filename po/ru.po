@@ -927,12 +927,6 @@ msgstr "День рождения"
 msgid "Blind Trust"
 msgstr "Слепое доверие"
 
-#, fuzzy
-msgid ""
-"Blindly trust new PQ devices until you verify them (stops after any device "
-"is verified)"
-msgstr "Доверять новым устройствам до тех пор, пока вы их не проверите"
-
 msgid "Blindly trust new devices"
 msgstr "Слепо доверять новым устройствам"
 
@@ -1166,6 +1160,10 @@ msgstr "Периодически проверять обновления"
 
 msgid "Check which features are available"
 msgstr "Проверьте, какие функции доступны"
+
+#, python-brace-format
+msgid "Checking the post-quantum identity of device {device_id}…"
+msgstr "Проверка постквантовой идентичности устройства {device_id}…"
 
 msgid "Choose Device"
 msgstr "Выберите устройство"
@@ -1478,6 +1476,14 @@ msgstr "Не удалось выбрать файл или папку"
 msgid "Could not update providers list"
 msgstr "Не удалось обновить список серверов"
 
+#, python-brace-format
+msgid ""
+"Could not verify the post-quantum identity of device {device_id}: its keys "
+"could not be fetched. Nothing was verified."
+msgstr ""
+"Не удалось проверить постквантовую идентичность устройства {device_id}: не "
+"удалось получить его ключи. Ничего не подтверждено."
+
 msgid "Country"
 msgstr "Страна"
 
@@ -1580,9 +1586,6 @@ msgstr "По умолчанию для новых групповых чатов"
 msgid "Default for new public group chats"
 msgstr "По умолчанию для новых публичных групповых чатов"
 
-msgid "Default new chats to PQ-OMEMO2 instead of classic OMEMO"
-msgstr ""
-
 msgid "Delete"
 msgstr "Удалить"
 
@@ -1637,6 +1640,10 @@ msgstr "Подробности о сертификате, используемо
 #, python-format
 msgid "Device \"%s\""
 msgstr "Устройство «%s»"
+
+#, python-format
+msgid "Device %(device_id)s: %(fingerprint)s"
+msgstr "Устройство %(device_id)s: %(fingerprint)s"
 
 msgid "Devices"
 msgstr "Устройства"
@@ -1824,7 +1831,7 @@ msgid "Enable KeepassXC Integration"
 msgstr "Включить интеграцию с KeepassXC"
 
 msgid "Enable PQ OMEMO2"
-msgstr ""
+msgstr "Включить PQ OMEMO2"
 
 msgid "Enabled"
 msgstr "Включено"
@@ -1864,13 +1871,12 @@ msgstr "Шифрование (OpenPGP)"
 msgid "Encryption (OpenPGP) – %(account)s"
 msgstr "Шифрование (OpenPGP) - %(account)s"
 
-#, fuzzy
 msgid "Encryption (PQ-OMEMO2)"
-msgstr "Шифрование (OMEMO)"
+msgstr "Шифрование (PQ-OMEMO2)"
 
-#, fuzzy, python-format
+#, python-format
 msgid "Encryption (PQ-OMEMO2) – %(account)s"
-msgstr "Шифрование (OMEMO) - %(account)s"
+msgstr "Шифрование (PQ-OMEMO2) - %(account)s"
 
 msgid "Encryption Error"
 msgstr "Ошибка шифрования"
@@ -2854,6 +2860,22 @@ msgstr "Пометить, как прочитанное"
 msgid "Mark as read"
 msgstr "Пометить, как прочитанное"
 
+#, python-format
+msgid ""
+"Mark these PQ OMEMO2 devices of %(jid)s as verified?\n"
+"\n"
+"%(devices)s\n"
+"\n"
+"Only confirm if you received this link from %(jid)s in person, e.g. by "
+"scanning their QR code."
+msgstr ""
+"Отметить эти устройства PQ OMEMO2 пользователя %(jid)s как подтверждённые?\n"
+"\n"
+"%(devices)s\n"
+"\n"
+"Подтверждайте, только если вы получили эту ссылку от %(jid)s лично, например "
+"отсканировав его QR-код."
+
 msgid "Maximum file size for preview downloads"
 msgstr "Максимальный размер файла для предпросмотра"
 
@@ -3395,8 +3417,19 @@ msgstr ""
 msgid "PNG files"
 msgstr "PNG файлы"
 
-msgid "PQ OMEMO2"
+msgid ""
+"PQ OMEMO2 is disabled for this account. Enable it in the account settings or "
+"choose another encryption."
 msgstr ""
+"PQ OMEMO2 отключён для этой учётной записи. Включите его в настройках "
+"учётной записи или выберите другое шифрование."
+
+msgid ""
+"PQ OMEMO2 private messages need the real JID of this participant, which the "
+"group chat does not reveal."
+msgstr ""
+"Для личных сообщений PQ OMEMO2 нужен настоящий JID этого участника, который "
+"групповой чат не раскрывает."
 
 msgid "Packages"
 msgstr "Пакеты"
@@ -3613,15 +3646,12 @@ msgstr "Порт должен быть числом от 0 до 65535"
 msgid "Post Office Box"
 msgstr "Почтовый ящик"
 
-msgid ""
-"Post-quantum OMEMO2 (urn:monocles:omemo-pq:1). Independent of classic OMEMO."
-msgstr ""
+#, python-brace-format
+msgid "Post-quantum identity of device {device_id} verified."
+msgstr "Постквантовая идентичность устройства {device_id} подтверждена."
 
 msgid "Postal Code"
 msgstr "Индекс"
-
-msgid "Prefer PQ OMEMO2"
-msgstr ""
 
 msgid "Prefer direct messages in private group chats "
 msgstr "Отдавать предпочтение прямым сообщениям в приватных групповых чатах "
@@ -3741,7 +3771,7 @@ msgid "Public Information"
 msgstr "Открытая информация"
 
 msgid "Publish PQ bundles and accept PQ OMEMO2 messages"
-msgstr ""
+msgstr "Публиковать наборы ключей PQ и принимать сообщения PQ OMEMO2"
 
 #, python-format
 msgid "Pulse: %s"
@@ -4930,6 +4960,16 @@ msgstr ""
 msgid "The last message was written on a mobile client"
 msgstr "Последнее сообщение было написано на мобильном клиенте"
 
+#, python-brace-format
+msgid ""
+"The post-quantum identity of device {device_id} changed. New PQ OMEMO2 "
+"sessions with that device are blocked until you open its verification link "
+"(QR code) again."
+msgstr ""
+"Постквантовая идентичность устройства {device_id} изменилась. Новые сеансы "
+"PQ OMEMO2 с этим устройством заблокированы, пока вы снова не откроете его "
+"ссылку подтверждения (QR-код)."
+
 msgid "The referenced message is not available."
 msgstr "Указанное сообщение недоступно."
 
@@ -5118,15 +5158,15 @@ msgstr ""
 "Это сообщение было зашифровано с помощью OpenPGP для XMPP и не может быть "
 "расшифровано."
 
-#, fuzzy
 msgid "This message was encrypted with PQ OMEMO2 and could not be decrypted."
 msgstr ""
-"Это сообщение было зашифровано с помощью OTR и не может быть расшифровано."
+"Это сообщение было зашифровано с помощью PQ OMEMO2 и не может быть "
+"расшифровано."
 
-#, fuzzy
 msgid "This message was encrypted with PQ OMEMO2, but not for your device."
 msgstr ""
-"Это сообщение было зашифровано с помощью OMEMO, но не для вашего устройства."
+"Это сообщение было зашифровано с помощью PQ OMEMO2, но не для вашего "
+"устройства."
 
 msgid ""
 "This participant will be removed and will be prevented from joining the chat "
@@ -5520,8 +5560,19 @@ msgctxt "Configuration"
 msgid "Value"
 msgstr "Значение"
 
+#, python-brace-format
+msgid ""
+"Verification FAILED: the post-quantum identity that device {device_id} "
+"publishes does not match the verification link. Nothing was verified."
+msgstr ""
+"Проверка НЕ ПРОЙДЕНА: постквантовая идентичность, публикуемая устройством "
+"{device_id}, не совпадает со ссылкой подтверждения. Ничего не подтверждено."
+
 msgid "Verified"
 msgstr "Подтверждённый"
+
+msgid "Verify Encryption Keys?"
+msgstr "Подтвердить ключи шифрования?"
 
 msgid "Version"
 msgstr "Версия"
@@ -6082,6 +6133,9 @@ msgstr "_Отменить подписку"
 
 msgid "_Username"
 msgstr "_Имя пользователя"
+
+msgid "_Verify"
+msgstr "_Подтвердить"
 
 msgid "_View Certificate"
 msgstr "_Просмотреть сертификат"

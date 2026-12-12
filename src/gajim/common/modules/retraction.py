@@ -19,6 +19,7 @@ from gajim.common.events import MessageRetracted
 from gajim.common.modules.base import BaseModule
 from gajim.common.modules.contacts import GroupchatParticipant
 from gajim.common.modules.message import MessageState
+from gajim.common.modules.message_util import breaks_pq_binding
 from gajim.common.modules.message_util import get_chat_type_and_direction
 from gajim.common.modules.message_util import get_message_timestamp
 from gajim.common.modules.message_util import get_occupant_info
@@ -58,6 +59,16 @@ class Retraction(BaseModule):
             )
 
             self._client.send_message(message)
+            if (
+                contact.settings.get("encryption") == "OMEMOPQ"
+                and not message.is_encrypted
+            ):
+                self._log.warning(
+                    "Failed to send PQ OMEMO2 retraction for %s to %s",
+                    retraction_id,
+                    contact.jid,
+                )
+                continue
             self._log.info("Send retraction for %s to %s", retraction_id, contact.jid)
 
     def _process_retraction_message(
@@ -153,6 +164,23 @@ class Retraction(BaseModule):
             )
 
         else:
+            if breaks_pq_binding(
+                self._account,
+                remote_jid,
+                direction,
+                properties.retraction.id,
+                properties.encrypted,
+                id_type="stanza-id"
+                if m_type == MessageType.GROUPCHAT
+                else "message-id",
+                occupant_id=occupant.id if occupant is not None else None,
+            ):
+                self._log.warning(
+                    "Drop retraction of PQ-OMEMO2 message %s: encryption differs",
+                    properties.retraction.id,
+                )
+                raise NodeProcessed
+
             self._log.info(
                 "Received retraction from %s for %s",
                 remote_jid,

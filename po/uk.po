@@ -922,12 +922,6 @@ msgid "Blind Trust"
 msgstr "Сліпа довіра"
 
 #, fuzzy
-msgid ""
-"Blindly trust new PQ devices until you verify them (stops after any device "
-"is verified)"
-msgstr "Сліпо довіряйте новим пристроям, поки не перевірите їх"
-
-#, fuzzy
 msgid "Blindly trust new devices"
 msgstr "Сліпо довіряйте новим пристроям, поки не перевірите їх"
 
@@ -1163,6 +1157,10 @@ msgstr "Періодично перевіряти оновлення"
 
 msgid "Check which features are available"
 msgstr "Перевірте, які функції доступні"
+
+#, python-brace-format
+msgid "Checking the post-quantum identity of device {device_id}…"
+msgstr ""
 
 msgid "Choose Device"
 msgstr "Вибрати пристрій"
@@ -1474,6 +1472,12 @@ msgstr "Не вдалося вибрати файл або папку"
 msgid "Could not update providers list"
 msgstr "Не вдалося оновити список постачальників"
 
+#, python-brace-format
+msgid ""
+"Could not verify the post-quantum identity of device {device_id}: its keys "
+"could not be fetched. Nothing was verified."
+msgstr ""
+
 msgid "Country"
 msgstr "Країна"
 
@@ -1581,9 +1585,6 @@ msgstr "Типово для нових групових балачок"
 msgid "Default for new public group chats"
 msgstr "Типово для нових публічних групових балачок"
 
-msgid "Default new chats to PQ-OMEMO2 instead of classic OMEMO"
-msgstr ""
-
 msgid "Delete"
 msgstr "Вилучити"
 
@@ -1639,6 +1640,10 @@ msgstr "Інформація про сертифікат, який викори�
 #, python-format
 msgid "Device \"%s\""
 msgstr "Пристрій «%s»"
+
+#, python-format
+msgid "Device %(device_id)s: %(fingerprint)s"
+msgstr ""
 
 msgid "Devices"
 msgstr "Пристрої"
@@ -2853,6 +2858,16 @@ msgstr "Позначити як прочитане"
 msgid "Mark as read"
 msgstr "Позначити як прочитане"
 
+#, python-format
+msgid ""
+"Mark these PQ OMEMO2 devices of %(jid)s as verified?\n"
+"\n"
+"%(devices)s\n"
+"\n"
+"Only confirm if you received this link from %(jid)s in person, e.g. by "
+"scanning their QR code."
+msgstr ""
+
 msgid "Maximum file size for preview downloads"
 msgstr "Максимальний розмір файлу для попереднього завантаження"
 
@@ -3405,7 +3420,14 @@ msgstr ""
 msgid "PNG files"
 msgstr "PNG файли"
 
-msgid "PQ OMEMO2"
+msgid ""
+"PQ OMEMO2 is disabled for this account. Enable it in the account settings or "
+"choose another encryption."
+msgstr ""
+
+msgid ""
+"PQ OMEMO2 private messages need the real JID of this participant, which the "
+"group chat does not reveal."
 msgstr ""
 
 msgid "Packages"
@@ -3622,15 +3644,12 @@ msgstr "Порт повинен бути числом від 0 до 65535"
 msgid "Post Office Box"
 msgstr "Поштова скринька"
 
-msgid ""
-"Post-quantum OMEMO2 (urn:monocles:omemo-pq:1). Independent of classic OMEMO."
+#, python-brace-format
+msgid "Post-quantum identity of device {device_id} verified."
 msgstr ""
 
 msgid "Postal Code"
 msgstr "Поштовий індекс"
-
-msgid "Prefer PQ OMEMO2"
-msgstr ""
 
 msgid "Prefer direct messages in private group chats "
 msgstr "Надавати перевагу прямим повідомленням у приватних групових чатах "
@@ -4967,6 +4986,13 @@ msgstr ""
 msgid "The last message was written on a mobile client"
 msgstr "Останнє повідомлення було написано на мобільному клієнті"
 
+#, python-brace-format
+msgid ""
+"The post-quantum identity of device {device_id} changed. New PQ OMEMO2 "
+"sessions with that device are blocked until you open its verification link "
+"(QR code) again."
+msgstr ""
+
 msgid "The referenced message is not available."
 msgstr "Повідомлення, на яке є посилання, недоступне."
 
@@ -5561,8 +5587,18 @@ msgctxt "Configuration"
 msgid "Value"
 msgstr "Значення"
 
+#, python-brace-format
+msgid ""
+"Verification FAILED: the post-quantum identity that device {device_id} "
+"publishes does not match the verification link. Nothing was verified."
+msgstr ""
+
 msgid "Verified"
 msgstr "Перевірено"
+
+#, fuzzy
+msgid "Verify Encryption Keys?"
+msgstr "Відкритий ключ шифрування"
 
 msgid "Version"
 msgstr "Версія"
@@ -6130,6 +6166,10 @@ msgstr "_Скасувати підписку"
 
 msgid "_Username"
 msgstr "_ім'я користувача"
+
+#, fuzzy
+msgid "_Verify"
+msgstr "Перевірено"
 
 msgid "_View Certificate"
 msgstr "_Сертифікат перегляду"

@@ -922,12 +922,6 @@ msgstr "يوم الميلاد"
 msgid "Blind Trust"
 msgstr "الثقة العمياء"
 
-#, fuzzy
-msgid ""
-"Blindly trust new PQ devices until you verify them (stops after any device "
-"is verified)"
-msgstr "يثِق بالأجهزة الجديدة ثقة عمياء حتى تتحقق منها"
-
 msgid "Blindly trust new devices"
 msgstr "ثِق بالأجهزة الجديدة ثقة عمياء"
 
@@ -1159,6 +1153,10 @@ msgstr "يلتمس التَّحديثات دوريًا"
 
 msgid "Check which features are available"
 msgstr "تحقَّق من الميزات المتاحة"
+
+#, python-brace-format
+msgid "Checking the post-quantum identity of device {device_id}…"
+msgstr "جارٍ التحقق من الهوية ما بعد الكمومية للجهاز {device_id}…"
 
 msgid "Choose Device"
 msgstr "اختر جهازًا"
@@ -1466,6 +1464,14 @@ msgstr "تعذَّر تحديد الملف أو المجلد"
 msgid "Could not update providers list"
 msgstr "تعذَّر تحديث قائمة الموفرين"
 
+#, python-brace-format
+msgid ""
+"Could not verify the post-quantum identity of device {device_id}: its keys "
+"could not be fetched. Nothing was verified."
+msgstr ""
+"تعذّر التحقق من الهوية ما بعد الكمومية للجهاز {device_id}: تعذّر جلب مفاتيحه. "
+"لم يُتحقَّق من أي شيء."
+
 msgid "Country"
 msgstr "الدولة"
 
@@ -1569,9 +1575,6 @@ msgstr "الإعداد المبدئي لمجموعات الدردشة الجدي
 msgid "Default for new public group chats"
 msgstr "الإعداد المبدئي لمجموعات الدردشة العامة الجديدة"
 
-msgid "Default new chats to PQ-OMEMO2 instead of classic OMEMO"
-msgstr ""
-
 msgid "Delete"
 msgstr "احذف"
 
@@ -1627,6 +1630,10 @@ msgstr "تفاصيل الشهادة المستخدمة من قبل هذا الا
 #, python-format
 msgid "Device \"%s\""
 msgstr "الجهاز «%s»"
+
+#, python-format
+msgid "Device %(device_id)s: %(fingerprint)s"
+msgstr "الجهاز %(device_id)s: %(fingerprint)s"
 
 msgid "Devices"
 msgstr "الأجهزة"
@@ -1810,7 +1817,7 @@ msgid "Enable KeepassXC Integration"
 msgstr "التكامل مع KeepassXC"
 
 msgid "Enable PQ OMEMO2"
-msgstr ""
+msgstr "فعِّل PQ OMEMO2"
 
 msgid "Enabled"
 msgstr "مُفعَّل"
@@ -1849,13 +1856,12 @@ msgstr "التعمية (OpenPGP)"
 msgid "Encryption (OpenPGP) – %(account)s"
 msgstr "التعمية (OpenPGP) – %(account)s"
 
-#, fuzzy
 msgid "Encryption (PQ-OMEMO2)"
-msgstr "التعمية (OMEMO)"
+msgstr "التعمية (PQ-OMEMO2)"
 
-#, fuzzy, python-format
+#, python-format
 msgid "Encryption (PQ-OMEMO2) – %(account)s"
-msgstr "التعمية (OMEMO) – %(account)s"
+msgstr "التعمية (PQ-OMEMO2) – %(account)s"
 
 msgid "Encryption Error"
 msgstr "خطأ في التعمية"
@@ -2822,6 +2828,21 @@ msgstr "علِّم كمقروءة"
 msgid "Mark as read"
 msgstr "علِّم كمقروءة"
 
+#, python-format
+msgid ""
+"Mark these PQ OMEMO2 devices of %(jid)s as verified?\n"
+"\n"
+"%(devices)s\n"
+"\n"
+"Only confirm if you received this link from %(jid)s in person, e.g. by "
+"scanning their QR code."
+msgstr ""
+"أتريد وسم أجهزة PQ OMEMO2 هذه الخاصة بـ %(jid)s كمُتحقَّق منها؟\n"
+"\n"
+"%(devices)s\n"
+"\n"
+"لا تؤكد إلا إذا تلقيت هذا الرابط من %(jid)s شخصيًا، مثلًا بمسح رمز QR الخاص به."
+
 msgid "Maximum file size for preview downloads"
 msgstr "الحجم الأقصى للملفات لتنزيلات المعاينة"
 
@@ -3361,8 +3382,17 @@ msgstr ""
 msgid "PNG files"
 msgstr "ملفات PNG"
 
-msgid "PQ OMEMO2"
+msgid ""
+"PQ OMEMO2 is disabled for this account. Enable it in the account settings or "
+"choose another encryption."
+msgstr "PQ OMEMO2 معطّل لهذا الحساب. فعّله من إعدادات الحساب أو اختر تعمية أخرى."
+
+msgid ""
+"PQ OMEMO2 private messages need the real JID of this participant, which the "
+"group chat does not reveal."
 msgstr ""
+"تتطلب الرسائل الخاصة عبر PQ OMEMO2 معرّف JID الحقيقي لهذا المشارك، وهو ما لا "
+"تكشفه المحادثة الجماعية."
 
 msgid "Packages"
 msgstr "الحزم"
@@ -3576,15 +3606,12 @@ msgstr "يجب أن يكون المنفذ رقمًا بين 0 و 65535"
 msgid "Post Office Box"
 msgstr "صندوق البريد"
 
-msgid ""
-"Post-quantum OMEMO2 (urn:monocles:omemo-pq:1). Independent of classic OMEMO."
-msgstr ""
+#, python-brace-format
+msgid "Post-quantum identity of device {device_id} verified."
+msgstr "تم التحقق من الهوية ما بعد الكمومية للجهاز {device_id}."
 
 msgid "Postal Code"
 msgstr "الرمز البريدي"
-
-msgid "Prefer PQ OMEMO2"
-msgstr ""
 
 msgid "Prefer direct messages in private group chats "
 msgstr "يفضِّل الرسائل المباشرة في مجموعات الدردشة الخاصة "
@@ -3701,7 +3728,7 @@ msgid "Public Information"
 msgstr "معلومات عامة"
 
 msgid "Publish PQ bundles and accept PQ OMEMO2 messages"
-msgstr ""
+msgstr "انشر حِزم مفاتيح PQ واقبل رسائل PQ OMEMO2"
 
 #, python-format
 msgid "Pulse: %s"
@@ -4887,6 +4914,15 @@ msgstr "ظهرت التحذيرات التالية أثناء محاولة ال�
 msgid "The last message was written on a mobile client"
 msgstr "كُتبت آخر رسالة على عميل محمول"
 
+#, python-brace-format
+msgid ""
+"The post-quantum identity of device {device_id} changed. New PQ OMEMO2 "
+"sessions with that device are blocked until you open its verification link "
+"(QR code) again."
+msgstr ""
+"تغيّرت الهوية ما بعد الكمومية للجهاز {device_id}. ستُحظر جلسات PQ OMEMO2 "
+"الجديدة مع هذا الجهاز حتى تفتح رابط التحقق الخاص به (رمز QR) مجددًا."
+
 msgid "The referenced message is not available."
 msgstr "الرسالة المشار إليها غير متاحة."
 
@@ -5067,13 +5103,11 @@ msgid ""
 "This message was encrypted with OpenPGP for XMPP and could not be decrypted."
 msgstr "عميَّت هذه الرسالة باستخدام OpenPGP ل‍XMPP وتعذَّر فك تعميَّتها."
 
-#, fuzzy
 msgid "This message was encrypted with PQ OMEMO2 and could not be decrypted."
-msgstr "عميَّت هذه الرسالة باستخدام OTR وتعذَّر فك تعميَّتها."
+msgstr "عميَّت هذه الرسالة باستخدام PQ OMEMO2 وتعذَّر فك تعميَّتها."
 
-#, fuzzy
 msgid "This message was encrypted with PQ OMEMO2, but not for your device."
-msgstr "عميَّت هذه الرسالة باستخدام OMEMO، ولكن ليس لجهازك."
+msgstr "عميَّت هذه الرسالة باستخدام PQ OMEMO2، ولكن ليس لجهازك."
 
 msgid ""
 "This participant will be removed and will be prevented from joining the chat "
@@ -5457,8 +5491,19 @@ msgctxt "Configuration"
 msgid "Value"
 msgstr "القيمة"
 
+#, python-brace-format
+msgid ""
+"Verification FAILED: the post-quantum identity that device {device_id} "
+"publishes does not match the verification link. Nothing was verified."
+msgstr ""
+"فشل التحقق: الهوية ما بعد الكمومية التي ينشرها الجهاز {device_id} لا تطابق "
+"رابط التحقق. لم يُتحقَّق من أي شيء."
+
 msgid "Verified"
 msgstr "مُتحقَّق منه"
+
+msgid "Verify Encryption Keys?"
+msgstr "أتريد التحقق من مفاتيح التعمية؟"
 
 msgid "Version"
 msgstr "الإصدار"
@@ -6011,6 +6056,9 @@ msgstr "أ_لغِ الاشتراك"
 
 msgid "_Username"
 msgstr "ا_سم المستخدم"
+
+msgid "_Verify"
+msgstr "_تحقّق"
 
 msgid "_View Certificate"
 msgstr "ا_ستعرض الشهادة"

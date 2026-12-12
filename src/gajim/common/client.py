@@ -18,6 +18,7 @@ from nbxmpp.const import ConnectionType
 from nbxmpp.const import StreamError
 from nbxmpp.namespaces import Namespace
 from nbxmpp.protocol import JID
+from nbxmpp.protocol import Message
 
 from gajim.common import app
 from gajim.common import modules
@@ -58,7 +59,9 @@ from gajim.gtk.util.window import open_window
 
 log = logging.getLogger("gajim.c.client")
 
+
 IgnoredTlsErrorsT = set[Gio.TlsCertificateFlags] | None
+
 
 class Client(Observable, ClientModules):
     def __init__(self, account: str) -> None:
@@ -524,20 +527,21 @@ class Client(Observable, ClientModules):
         """
         return self._client.send_stanza(stanza)
 
-    def send_message(self, message: OutgoingMessage) -> bool:
-        """Send an outgoing message. Returns False if encryption/send aborted
-        so the UI can keep the composer text (classic OMEMO behavior)."""
+    def send_message(
+        self, message: OutgoingMessage, *, stanza: Message | None = None
+    ) -> None:
         if not self._state.is_available:
             self._log.warning("Trying to send message while offline")
-            return False
+            return
 
-        stanza = build_message_stanza(message, self._address)
+        if stanza is None:
+            stanza = build_message_stanza(message, self._address)
         message.set_stanza(stanza)
 
         method = message.contact.settings.get("encryption")
         if not method:
             self._send_message(message)
-            return True
+            return
 
         if method in ("OMEMO", "OMEMOPQ", "OpenPGP"):
             try:
@@ -555,16 +559,14 @@ class Client(Observable, ClientModules):
                             time=time.time(),
                         )
                     )
-                return False
+                return
 
-            # Classic OMEMO leaves reactions/markers/chatstates cleartext when
-            # encrypt_message returns False. PQ OMEMO2 must never fall through
-            # to cleartext for those — only send if SCE wrap succeeded.
+            # PQ OMEMO2 requires SCE for both message bodies and metadata.
             if method == "OMEMOPQ" and not did_encrypt:
-                return False
+                return
 
             self._send_message(message)
-            return True
+            return
 
         # TODO: Make extension point return encrypted message
         extension = "encrypt"
@@ -573,7 +575,6 @@ class Client(Observable, ClientModules):
         app.plugin_manager.extension_point(
             extension + method, self, message, self._send_message
         )
-        return True
 
     def _send_message(self, message: OutgoingMessage) -> None:
         self.send_stanza(message.get_stanza())

@@ -176,3 +176,7 @@ The Gajim Team
 We use original art and parts of sounds and other art from Psi, Gossip, Gnomebaker, Gaim
 and some icons from various gnome-icons (mostly Dropline Etiquette) we found at art.gnome.org.
 If you think we're violating a license please inform us. Thank you.
+
+## License
+
+Gajim remains GPL-3.0-only, while PQ OMEMO2 support is distributed under AGPL-3.0-only.

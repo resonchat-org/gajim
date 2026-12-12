@@ -210,4 +210,8 @@ class Reactions(BaseModule):
         )
 
         self._client.send_message(message)
+        if contact.settings.get("encryption") == "OMEMOPQ" and not message.is_encrypted:
+            self._log.warning("Failed to send PQ OMEMO2 reaction to %s", contact.jid)
+            return
+
         self._log.info("Send %s: %s", reactions, contact.jid)

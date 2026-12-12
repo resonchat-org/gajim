@@ -429,6 +429,12 @@ class Chatstate(BaseModule):
         )
 
         self._client.send_message(message)
+        if contact.settings.get("encryption") == "OMEMOPQ" and not message.is_encrypted:
+            self._log.warning(
+                "Failed to send PQ OMEMO2 chat state %s to %s",
+                chatstate.value,
+                contact.jid,
+            )
 
     @ensure_enabled
     def set_mouse_activity(self, contact: types.ChatContactT, was_paused: bool) -> None:

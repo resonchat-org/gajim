@@ -59,6 +59,16 @@ class MessagesTest(unittest.TestCase):
             text="message",
         )
 
+    def test_has_outgoing_message(self) -> None:
+        account, jid = self._account, self._remote_jid
+        self.assertFalse(self._archive.has_outgoing_message(account, jid))
+        self._archive.insert_object(self._create_base_message("incoming", None))
+        self.assertFalse(self._archive.has_outgoing_message(account, jid))
+        self._archive.insert_object(
+            self._create_base_message("outgoing", None, ChatDirection.OUTGOING)
+        )
+        self.assertTrue(self._archive.has_outgoing_message(account, jid))
+
 
 if __name__ == "__main__":
     unittest.main()

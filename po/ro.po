@@ -945,12 +945,6 @@ msgid "Blind Trust"
 msgstr "Încredere oarbă"
 
 #, fuzzy
-msgid ""
-"Blindly trust new PQ devices until you verify them (stops after any device "
-"is verified)"
-msgstr "Aveți încredere oarbă în noile dispozitive până când le verificați"
-
-#, fuzzy
 msgid "Blindly trust new devices"
 msgstr "Aveți încredere oarbă în noile dispozitive până când le verificați"
 
@@ -1195,6 +1189,10 @@ msgstr "Verificați dacă există actualizări"
 #, fuzzy
 msgid "Check which features are available"
 msgstr "Mesajele vocale nu sunt disponibile"
+
+#, python-brace-format
+msgid "Checking the post-quantum identity of device {device_id}…"
+msgstr ""
 
 msgid "Choose Device"
 msgstr "Alegeți dispozitivul"
@@ -1518,6 +1516,12 @@ msgstr "Nu s-a putut salva fișierul"
 msgid "Could not update providers list"
 msgstr "Datei konnte nicht geöffnet werden (%s)"
 
+#, python-brace-format
+msgid ""
+"Could not verify the post-quantum identity of device {device_id}: its keys "
+"could not be fetched. Nothing was verified."
+msgstr ""
+
 msgid "Country"
 msgstr "Țara"
 
@@ -1628,9 +1632,6 @@ msgstr "Implicit pentru noile chat-uri de grup"
 msgid "Default for new public group chats"
 msgstr "Implicit pentru noile chat-uri de grup publice"
 
-msgid "Default new chats to PQ-OMEMO2 instead of classic OMEMO"
-msgstr ""
-
 msgid "Delete"
 msgstr "Ștergeți"
 
@@ -1693,6 +1694,10 @@ msgstr ""
 #, python-format
 msgid "Device \"%s\""
 msgstr "Dispozitiv \"%s\""
+
+#, python-format
+msgid "Device %(device_id)s: %(fingerprint)s"
+msgstr ""
 
 msgid "Devices"
 msgstr "Dispozitive"
@@ -2963,6 +2968,16 @@ msgstr "Marcați ca fiind citit"
 msgid "Mark as read"
 msgstr "Marcați ca citit"
 
+#, python-format
+msgid ""
+"Mark these PQ OMEMO2 devices of %(jid)s as verified?\n"
+"\n"
+"%(devices)s\n"
+"\n"
+"Only confirm if you received this link from %(jid)s in person, e.g. by "
+"scanning their QR code."
+msgstr ""
+
 msgid "Maximum file size for preview downloads"
 msgstr "Dimensiunea maximă a fișierului pentru descărcările de previzualizare"
 
@@ -3531,7 +3546,14 @@ msgstr ""
 msgid "PNG files"
 msgstr "Fișiere PNG"
 
-msgid "PQ OMEMO2"
+msgid ""
+"PQ OMEMO2 is disabled for this account. Enable it in the account settings or "
+"choose another encryption."
+msgstr ""
+
+msgid ""
+"PQ OMEMO2 private messages need the real JID of this participant, which the "
+"group chat does not reveal."
 msgstr ""
 
 msgid "Packages"
@@ -3755,15 +3777,12 @@ msgstr "Portul trebuie să fie un număr între 0 și 65535"
 msgid "Post Office Box"
 msgstr "Căsuța poștală"
 
-msgid ""
-"Post-quantum OMEMO2 (urn:monocles:omemo-pq:1). Independent of classic OMEMO."
+#, python-brace-format
+msgid "Post-quantum identity of device {device_id} verified."
 msgstr ""
 
 msgid "Postal Code"
 msgstr "Cod poștal"
-
-msgid "Prefer PQ OMEMO2"
-msgstr ""
 
 msgid "Prefer direct messages in private group chats "
 msgstr "Preferați mesajele directe în discuțiile de grup private "
@@ -5169,6 +5188,13 @@ msgstr ""
 msgid "The last message was written on a mobile client"
 msgstr "Ultimul mesaj a fost scris pe un client mobil"
 
+#, python-brace-format
+msgid ""
+"The post-quantum identity of device {device_id} changed. New PQ OMEMO2 "
+"sessions with that device are blocked until you open its verification link "
+"(QR code) again."
+msgstr ""
+
 #, fuzzy
 msgid "The referenced message is not available."
 msgstr "Mesajele vocale nu sunt disponibile"
@@ -5771,8 +5797,18 @@ msgctxt "Configuration"
 msgid "Value"
 msgstr "Valoare"
 
+#, python-brace-format
+msgid ""
+"Verification FAILED: the post-quantum identity that device {device_id} "
+"publishes does not match the verification link. Nothing was verified."
+msgstr ""
+
 msgid "Verified"
 msgstr "Verificat"
+
+#, fuzzy
+msgid "Verify Encryption Keys?"
+msgstr "Cheia publică de criptare"
 
 msgid "Version"
 msgstr "Versiunea"
@@ -6352,6 +6388,10 @@ msgstr "_Dezabonare"
 #, fuzzy
 msgid "_Username"
 msgstr "_Utilizator"
+
+#, fuzzy
+msgid "_Verify"
+msgstr "Verificat"
 
 msgid "_View Certificate"
 msgstr "_Vezi certificat"

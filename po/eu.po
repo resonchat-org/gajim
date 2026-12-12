@@ -1009,11 +1009,6 @@ msgstr "Urtebetetzea:"
 msgid "Blind Trust"
 msgstr ""
 
-msgid ""
-"Blindly trust new PQ devices until you verify them (stops after any device "
-"is verified)"
-msgstr ""
-
 msgid "Blindly trust new devices"
 msgstr ""
 
@@ -1272,6 +1267,10 @@ msgstr ""
 #, fuzzy
 msgid "Check which features are available"
 msgstr "Konexioa ez erablgarri"
+
+#, python-brace-format
+msgid "Checking the post-quantum identity of device {device_id}…"
+msgstr ""
 
 #, fuzzy
 msgid "Choose Device"
@@ -1628,6 +1627,12 @@ msgstr "Ezin izan da irudia kargatu"
 msgid "Could not update providers list"
 msgstr "Ezin izan da irudia kargatu"
 
+#, python-brace-format
+msgid ""
+"Could not verify the post-quantum identity of device {device_id}: its keys "
+"could not be fetched. Nothing was verified."
+msgstr ""
+
 #, fuzzy
 msgid "Country"
 msgstr "Estatua:"
@@ -1757,9 +1762,6 @@ msgstr "Txat Taldea Berria"
 msgid "Default for new public group chats"
 msgstr "Txat Taldea Berria"
 
-msgid "Default new chats to PQ-OMEMO2 instead of classic OMEMO"
-msgstr ""
-
 msgid "Delete"
 msgstr "Ezabatu"
 
@@ -1821,6 +1823,10 @@ msgstr ""
 
 #, python-format
 msgid "Device \"%s\""
+msgstr ""
+
+#, python-format
+msgid "Device %(device_id)s: %(fingerprint)s"
 msgstr ""
 
 #, fuzzy
@@ -3183,6 +3189,16 @@ msgstr ""
 msgid "Mark as read"
 msgstr ""
 
+#, python-format
+msgid ""
+"Mark these PQ OMEMO2 devices of %(jid)s as verified?\n"
+"\n"
+"%(devices)s\n"
+"\n"
+"Only confirm if you received this link from %(jid)s in person, e.g. by "
+"scanning their QR code."
+msgstr ""
+
 msgid "Maximum file size for preview downloads"
 msgstr ""
 
@@ -3798,7 +3814,14 @@ msgstr ""
 msgid "PNG files"
 msgstr "Fitxategi guztiak"
 
-msgid "PQ OMEMO2"
+msgid ""
+"PQ OMEMO2 is disabled for this account. Enable it in the account settings or "
+"choose another encryption."
+msgstr ""
+
+msgid ""
+"PQ OMEMO2 private messages need the real JID of this participant, which the "
+"group chat does not reveal."
 msgstr ""
 
 msgid "Packages"
@@ -4036,16 +4059,13 @@ msgstr ""
 msgid "Post Office Box"
 msgstr ""
 
-msgid ""
-"Post-quantum OMEMO2 (urn:monocles:omemo-pq:1). Independent of classic OMEMO."
+#, python-brace-format
+msgid "Post-quantum identity of device {device_id} verified."
 msgstr ""
 
 #, fuzzy
 msgid "Postal Code"
 msgstr "Posta Kodea:"
-
-msgid "Prefer PQ OMEMO2"
-msgstr ""
 
 #, fuzzy
 msgid "Prefer direct messages in private group chats "
@@ -5571,6 +5591,13 @@ msgstr ""
 msgid "The last message was written on a mobile client"
 msgstr ""
 
+#, python-brace-format
+msgid ""
+"The post-quantum identity of device {device_id} changed. New PQ OMEMO2 "
+"sessions with that device are blocked until you open its verification link "
+"(QR code) again."
+msgstr ""
+
 #, fuzzy
 msgid "The referenced message is not available."
 msgstr "Konexioa ez erablgarri"
@@ -6190,8 +6217,18 @@ msgctxt "Configuration"
 msgid "Value"
 msgstr ""
 
+#, python-brace-format
+msgid ""
+"Verification FAILED: the post-quantum identity that device {device_id} "
+"publishes does not match the verification link. Nothing was verified."
+msgstr ""
+
 msgid "Verified"
 msgstr ""
+
+#, fuzzy
+msgid "Verify Encryption Keys?"
+msgstr "Enkriptazioa aktibatuta"
 
 #, fuzzy
 msgid "Version"
@@ -6823,6 +6860,9 @@ msgstr "Harpidetza ezabat_u"
 #, fuzzy
 msgid "_Username"
 msgstr "_Izena"
+
+msgid "_Verify"
+msgstr ""
 
 #, fuzzy
 msgid "_View Certificate"

@@ -646,16 +646,6 @@ class MessageActionsBox(Gtk.Grid, EventHelper, SignalManager):
             contact.settings.set("encryption", "")
             encryption = ""
 
-        # Account prefers PQ OMEMO2 for chats that have no encryption chosen yet
-        if (
-            not encryption
-            and encryption_available
-            and app.settings.get_account_setting(contact.account, "omemo_pq_enabled")
-            and app.settings.get_account_setting(contact.account, "omemo_pq_default")
-        ):
-            encryption = "OMEMOPQ"
-            contact.settings.set("encryption", encryption)
-
         action = app.window.get_action("set-encryption")
         action.set_state(GLib.Variant("s", encryption))
         self._update_encryption_button(encryption, is_available=encryption_available)
@@ -764,25 +754,24 @@ class MessageActionsBox(Gtk.Grid, EventHelper, SignalManager):
         contact = self.get_current_contact()
         encryption = contact.settings.get("encryption")
         if encryption in ("OMEMO", "OMEMOPQ", "OpenPGP"):
-            page_key = encryption.lower()
             if contact.is_groupchat:
                 open_window(
                     "GroupchatDetails",
                     contact=contact,
-                    page=f"encryption-{page_key}",
+                    page=f"encryption-{encryption.lower()}",
                 )
                 return
 
             if isinstance(contact, BareContact) and contact.is_self:
                 window = open_window("Preferences")
-                window.show_page(f"{contact.account}-encryption-{page_key}")
+                window.show_page(f"{contact.account}-encryption-{encryption.lower()}")
                 return
 
             open_window(
                 "ContactInfo",
                 account=contact.account,
                 contact=contact,
-                page=f"encryption-{page_key}",
+                page=f"encryption-{encryption.lower()}",
             )
             return
 

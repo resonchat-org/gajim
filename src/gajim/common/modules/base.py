@@ -50,6 +50,7 @@ from nbxmpp.modules.muc.muc import MUC
 from nbxmpp.modules.muclumbus import Muclumbus
 from nbxmpp.modules.nickname import Nickname
 from nbxmpp.modules.omemo import OMEMO
+from nbxmpp.modules.omemo_pq import OMEMOPQ
 from nbxmpp.modules.oob import OOB
 from nbxmpp.modules.openpgp import OpenPGP
 from nbxmpp.modules.pgplegacy import PGPLegacy
@@ -224,6 +225,8 @@ class BaseModule(EventHelper):
     def _nbxmpp(self, name: Literal["Nickname"]) -> Nickname: ...
     @overload
     def _nbxmpp(self, name: Literal["OMEMO"]) -> OMEMO: ...
+    @overload
+    def _nbxmpp(self, name: Literal["OMEMOPQ"]) -> OMEMOPQ: ...
     @overload
     def _nbxmpp(self, name: Literal["OOB"]) -> OOB: ...
     @overload

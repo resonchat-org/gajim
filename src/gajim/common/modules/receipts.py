@@ -11,6 +11,7 @@ import datetime as dt
 import nbxmpp
 from nbxmpp.modules.receipts import build_receipt
 from nbxmpp.namespaces import Namespace
+from nbxmpp.protocol import JID
 from nbxmpp.protocol import Message
 from nbxmpp.structs import MessageProperties
 from nbxmpp.structs import StanzaHandler
@@ -19,8 +20,10 @@ from gajim.common import app
 from gajim.common import types
 from gajim.common.events import ReceiptReceived
 from gajim.common.modules.base import BaseModule
+from gajim.common.modules.contacts import ResourceContact
 from gajim.common.modules.message_util import successfully_decrypted
 from gajim.common.storage.archive import models as mod
+from gajim.common.structs import OutgoingMessage
 
 
 class Receipts(BaseModule):
@@ -72,25 +75,8 @@ class Receipts(BaseModule):
             if not self._should_answer(properties):
                 return
             self._log.info("Send receipt: %s", properties.jid)
-            receipt = build_receipt(stanza)
-            # Monocles: delivery receipts go inside SCE under PQ OMEMO2.
             assert properties.remote_jid is not None
-            contact = self._con.get_module("Contacts").get_contact(
-                properties.remote_jid
-            )
-            if contact.settings.get("encryption") == "OMEMOPQ":
-                encrypted = self._con.get_module("OMEMOPQ").encrypt_outgoing_stanza(
-                    receipt,
-                    properties.remote_jid,
-                    groupchat=False,
-                )
-                if not encrypted:
-                    self._log.warning(
-                        "PQ encrypt of receipt to %s failed; not sending cleartext",
-                        properties.remote_jid,
-                    )
-                    return
-            self._con.connection.send(receipt)
+            self._send_receipt(build_receipt(stanza), properties.remote_jid)
             return
 
         if properties.receipt.is_received:
@@ -122,6 +108,22 @@ class Receipts(BaseModule):
             )
 
             raise nbxmpp.NodeProcessed
+
+    def _send_receipt(self, receipt: Message, remote_jid: JID) -> None:
+        contact = self._client.get_module("Contacts").get_contact(remote_jid)
+        assert not isinstance(contact, ResourceContact)
+        if contact.settings.get("encryption") == "OMEMOPQ":
+            message = OutgoingMessage(
+                account=self._account, contact=contact, play_sound=False
+            )
+            message_id = receipt.getID()
+            assert message_id is not None
+            message.message_id = message_id
+            self._client.send_message(message, stanza=receipt)
+            if not message.is_encrypted:
+                self._log.warning("Failed to send PQ OMEMO2 receipt to %s", remote_jid)
+        else:
+            self._con.connection.send(receipt)
 
     def _should_answer(self, properties: MessageProperties) -> bool:
         if not successfully_decrypted(properties):

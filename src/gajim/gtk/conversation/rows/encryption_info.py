@@ -58,8 +58,7 @@ class EncryptionInfoRow(BaseRow):
 
     def _on_manage_trust_clicked(self, _button: Gtk.Button) -> None:
         contact = self._client.get_module("Contacts").get_contact(self._event.jid)
-        enc = contact.settings.get("encryption")
-        page = "encryption-omemopq" if enc == "OMEMOPQ" else "encryption-omemo"
+        page = f"encryption-{contact.settings.get('encryption').lower()}"
         if contact.is_groupchat:
             open_window("GroupchatDetails", contact=contact, page=page)
             return

@@ -212,6 +212,12 @@ class ChatMarkers(BaseModule):
         )
 
         self._client.send_message(message)
+        if contact.settings.get("encryption") == "OMEMOPQ" and not message.is_encrypted:
+            # The caller publishes MDS when the PQ marker could not be encrypted.
+            self._log.warning(
+                "Failed to send PQ OMEMO2 displayed marker to %s", contact.jid
+            )
+            return False
         self._log.info(
             "Send displayed to %s, marker id: %s, mds id: %s",
             contact.jid,

@@ -193,6 +193,7 @@ class AccountPrivacyGroup(GajimPreferencesGroup):
         encryption_entries = {
             "": _("Unencrypted"),
             "OMEMO": "OMEMO",
+            "OMEMOPQ": "PQ-OMEMO2",
             "OpenPGP": "OpenPGP",
             "PGP": "PGP",
         }
@@ -414,16 +415,13 @@ class AccountOmemoTrustGroup(GajimPreferencesGroup):
         self.add(crypto_trust_manager)
 
 
-class AccountOmemoPqSettingsGroup(GajimPreferencesGroup):
+class AccountOmemoPqGeneralGroup(GajimPreferencesGroup):
     def __init__(self, account: str) -> None:
         GajimPreferencesGroup.__init__(
-            self, key="account-omemo-pq-settings", account=account
+            self, key="account-omemo-pq-general", account=account
         )
 
-        self.set_title(_("PQ OMEMO2"))
-        self.set_description(
-            _("Post-quantum OMEMO2 (urn:monocles:omemo-pq:1). Independent of classic OMEMO.")
-        )
+        self.set_title(_("General"))
 
         settings = [
             Setting(
@@ -433,22 +431,27 @@ class AccountOmemoPqSettingsGroup(GajimPreferencesGroup):
                 "omemo_pq_enabled",
                 desc=_("Publish PQ bundles and accept PQ OMEMO2 messages"),
             ),
-            Setting(
-                SettingKind.SWITCH,
-                _("Prefer PQ OMEMO2"),
-                SettingType.ACCOUNT_CONFIG,
-                "omemo_pq_default",
-                desc=_("Default new chats to PQ-OMEMO2 instead of classic OMEMO"),
-            ),
+        ]
+
+        for setting in settings:
+            self.add_setting(setting)
+
+
+class AccountOmemoPqSettingsGroup(GajimPreferencesGroup):
+    def __init__(self, account: str) -> None:
+        GajimPreferencesGroup.__init__(
+            self, key="account-omemo-pq-settings", account=account
+        )
+
+        self.set_title(_("Trust Management"))
+
+        settings = [
             Setting(
                 SettingKind.SWITCH,
                 _("Blind Trust"),
                 SettingType.ACCOUNT_CONFIG,
                 "omemo_pq_blind_trust",
-                desc=_(
-                    "Blindly trust new PQ devices until you verify them "
-                    "(stops after any device is verified)"
-                ),
+                desc=_("Blindly trust new devices until you verify them"),
             ),
         ]
 
@@ -980,11 +983,13 @@ class AccountOmemoPqPage(GajimPreferencePage):
     def __init__(self, account: str) -> None:
         GajimPreferencePage.__init__(
             self,
-            title=_("Encryption (PQ-OMEMO2) – %(account)s") % {"account": account},
+            title=_("Encryption (PQ-OMEMO2) – %(account)s")
+            % {"account": app.get_account_label(account)},
             groups=[],
             tag_prefix=f"{account}-",
         )
 
+        self.add(AccountOmemoPqGeneralGroup(account))
         self.add(AccountOmemoPqSettingsGroup(account))
         self.add(AccountOmemoPqTrustGroup(account))
 

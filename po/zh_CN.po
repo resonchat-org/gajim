@@ -18,8 +18,8 @@ msgstr ""
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-05 20:44+0800\n"
 "PO-Revision-Date: 2026-08-24 01:20+0000\n"
-"Last-Translator: Footboard3754 "
-"<Footboard3754@users.noreply.translate.gajim.org>\n"
+"Last-Translator: Footboard3754 <Footboard3754@users.noreply.translate.gajim."
+"org>\n"
 "Language-Team: Chinese (Simplified) <https://translate.gajim.org/projects/"
 "gajim/master/zh_Hans/>\n"
 "Language: zh_CN\n"
@@ -281,10 +281,10 @@ msgstr "1 年"
 msgid "1 hour"
 msgstr "1 小时"
 
-#, fuzzy, python-format
+#, python-format
 msgid "1 message will be deleted from you local chat history"
 msgid_plural "%(count)d messages will be deleted from your local chat history"
-msgstr[0] "此消息将从您的本地聊天记录中删除"
+msgstr[0] "%(count)d 条消息将从您的本地聊天记录中删除"
 
 msgid "2 Days"
 msgstr "2 天"
@@ -547,9 +547,8 @@ msgstr "为您的账号添加名称和颜色"
 msgid "Add a setting you would like to change"
 msgstr "添加要更改的设置"
 
-#, fuzzy
 msgid "Add affiliation"
-msgstr "从属关系"
+msgstr "添加从属关系"
 
 msgid "Add new Theme"
 msgstr "添加新主题"
@@ -869,9 +868,8 @@ msgstr "备份错误"
 msgid "Backup Now"
 msgstr "立即备份"
 
-#, fuzzy
 msgid "Backup Password"
-msgstr "您的备份密码"
+msgstr "备份密码"
 
 msgid "Backup Secret Key"
 msgstr "备份私钥"
@@ -903,11 +901,6 @@ msgstr "生日"
 
 msgid "Blind Trust"
 msgstr "盲目信任"
-
-msgid ""
-"Blindly trust new PQ devices until you verify them (stops after any device "
-"is verified)"
-msgstr "在您验证之前盲目信任新的 PQ 设备（任一设备验证后停止）"
 
 msgid "Blindly trust new devices"
 msgstr "盲目信任新设备"
@@ -1058,9 +1051,8 @@ msgstr "更改密码"
 msgid "Change Subject"
 msgstr "更改主题"
 
-#, fuzzy
 msgid "Change group chat’s picture"
-msgstr "更改头像"
+msgstr "更改群聊头像"
 
 msgid "Change your account’s password, etc."
 msgstr "更改您的账号密码等"
@@ -1139,6 +1131,10 @@ msgstr "定期检查更新"
 msgid "Check which features are available"
 msgstr "检查哪些功能可用"
 
+#, python-brace-format
+msgid "Checking the post-quantum identity of device {device_id}…"
+msgstr "正在检查设备 {device_id} 的后量子身份…"
+
 msgid "Choose Device"
 msgstr "选择设备"
 
@@ -1179,7 +1175,7 @@ msgid "Clear Sound"
 msgstr "清除声音"
 
 msgid "Click Gajim’s icon in the Dock to restore the window."
-msgstr ""
+msgstr "点击程序坞中的 Gajim 图标以恢复窗口。"
 
 msgid "Click on contacts you would like to invite to this group chat."
 msgstr "点击要邀请加入此群聊的联系人。"
@@ -1443,6 +1439,13 @@ msgstr "无法选择文件或文件夹"
 msgid "Could not update providers list"
 msgstr "无法更新提供者列表"
 
+#, python-brace-format
+msgid ""
+"Could not verify the post-quantum identity of device {device_id}: its keys "
+"could not be fetched. Nothing was verified."
+msgstr ""
+"无法验证设备 {device_id} 的后量子身份：无法获取其密钥。未验证任何内容。"
+
 msgid "Country"
 msgstr "国家/地区"
 
@@ -1545,9 +1548,6 @@ msgstr "新群聊的默认设置"
 msgid "Default for new public group chats"
 msgstr "新公开群聊的默认设置"
 
-msgid "Default new chats to PQ-OMEMO2 instead of classic OMEMO"
-msgstr "将新对话默认设为 PQ-OMEMO2，而非经典 OMEMO"
-
 msgid "Delete"
 msgstr "删除"
 
@@ -1557,10 +1557,9 @@ msgstr "删除指纹？"
 msgid "Delete Message Locally?"
 msgstr "删除本地消息？"
 
-#, fuzzy
 msgctxt "Message row action"
 msgid "Delete Messages Locally…"
-msgstr "删除本地消息…"
+msgstr "在本地删除消息…"
 
 msgid "Delete Node?"
 msgstr "删除节点？"
@@ -1568,9 +1567,8 @@ msgstr "删除节点？"
 msgid "Delete Theme?"
 msgstr "删除主题？"
 
-#, fuzzy
 msgid "Delete messages…"
-msgstr "选择消息…"
+msgstr "删除消息…"
 
 msgid "Deny"
 msgstr "拒绝"
@@ -1603,6 +1601,10 @@ msgstr "此连接使用的证书详情"
 #, python-format
 msgid "Device \"%s\""
 msgstr "设备“%s”"
+
+#, python-format
+msgid "Device %(device_id)s: %(fingerprint)s"
+msgstr "设备 %(device_id)s：%(fingerprint)s"
 
 msgid "Devices"
 msgstr "设备"
@@ -1984,10 +1986,10 @@ msgstr ""
 "状态更新，让您的表达更生动传神。"
 
 msgid "Extend selection one word left"
-msgstr ""
+msgstr "向左扩展选区一个单词"
 
 msgid "Extend selection one word right"
-msgstr ""
+msgstr "向右扩展选区一个单词"
 
 msgid "Extended Address"
 msgstr "扩展地址"
@@ -2345,9 +2347,8 @@ msgstr "HTTPS 验证"
 msgid "Hello, I am $name. %s"
 msgstr "您好，我是 $name。%s"
 
-#, fuzzy
 msgid "Help"
-msgstr "帮助(_H)"
+msgstr "帮助"
 
 msgid "Here you can add some feedback which helps reproducing this problem."
 msgstr "您可以在此处添加一些有助于重现此问题的反馈。"
@@ -2536,7 +2537,7 @@ msgstr "从归档文件安装"
 
 #, python-format
 msgid "Install the %s Plugin to use this encryption method."
-msgstr ""
+msgstr "安装 %s 插件以使用此加密方式。"
 
 msgid "Installation failed"
 msgstr "安装失败"
@@ -2787,6 +2788,21 @@ msgstr "标记为已读"
 msgid "Mark as read"
 msgstr "标记为已读"
 
+#, python-format
+msgid ""
+"Mark these PQ OMEMO2 devices of %(jid)s as verified?\n"
+"\n"
+"%(devices)s\n"
+"\n"
+"Only confirm if you received this link from %(jid)s in person, e.g. by "
+"scanning their QR code."
+msgstr ""
+"将 %(jid)s 的这些 PQ OMEMO2 设备标记为已验证？\n"
+"\n"
+"%(devices)s\n"
+"\n"
+"仅当您是从 %(jid)s 本人处当面获得此链接（例如扫描其二维码）时才确认。"
+
 msgid "Maximum file size for preview downloads"
 msgstr "预览下载的最大文件大小"
 
@@ -2811,9 +2827,8 @@ msgctxt "Group chat feature"
 msgid "Members Only"
 msgstr "仅成员"
 
-#, fuzzy
 msgid "Mention…"
-msgstr "添加回应…"
+msgstr "提及…"
 
 msgid "Message"
 msgstr "消息"
@@ -2868,7 +2883,7 @@ msgstr "杂项"
 
 #, python-format
 msgid "Missing %s Plugin"
-msgstr ""
+msgstr "缺少 %s 插件"
 
 msgid "Missing necessary encryption plugin"
 msgstr "缺少必要的加密插件"
@@ -2921,10 +2936,10 @@ msgid "Move Contact to New Group?"
 msgstr "将联系人移动到新分组？"
 
 msgid "Move cursor one word left"
-msgstr ""
+msgstr "光标向左移动一个单词"
 
 msgid "Move cursor one word right"
-msgstr ""
+msgstr "光标向右移动一个单词"
 
 msgid "Move to Group"
 msgstr "移动到分组"
@@ -3324,8 +3339,15 @@ msgstr ""
 msgid "PNG files"
 msgstr "PNG 文件"
 
-msgid "PQ OMEMO2"
-msgstr ""
+msgid ""
+"PQ OMEMO2 is disabled for this account. Enable it in the account settings or "
+"choose another encryption."
+msgstr "此账号已禁用 PQ OMEMO2。请在账号设置中启用它，或选择其他加密方式。"
+
+msgid ""
+"PQ OMEMO2 private messages need the real JID of this participant, which the "
+"group chat does not reveal."
+msgstr "PQ OMEMO2 私聊消息需要该参与者的真实 JID，但此群聊不公开真实 JID。"
 
 msgid "Packages"
 msgstr "软件包"
@@ -3536,15 +3558,12 @@ msgstr "端口必须是 0 到 65535 之间的数字"
 msgid "Post Office Box"
 msgstr "邮政信箱"
 
-msgid ""
-"Post-quantum OMEMO2 (urn:monocles:omemo-pq:1). Independent of classic OMEMO."
-msgstr "后量子 OMEMO2（urn:monocles:omemo-pq:1）。与经典 OMEMO 相互独立。"
+#, python-brace-format
+msgid "Post-quantum identity of device {device_id} verified."
+msgstr "设备 {device_id} 的后量子身份已验证。"
 
 msgid "Postal Code"
 msgstr "邮政编码"
-
-msgid "Prefer PQ OMEMO2"
-msgstr "优先使用 PQ OMEMO2"
 
 msgid "Prefer direct messages in private group chats "
 msgstr "在私人群聊中偏好直接通过 XMPP 地址私信 "
@@ -3837,9 +3856,8 @@ msgstr "移除主题"
 msgid "Remove Workspace?"
 msgstr "移除工作区？"
 
-#, fuzzy
 msgid "Remove affiliation"
-msgstr "移除通知"
+msgstr "移除从属关系"
 
 msgid "Remove from Contact List…"
 msgstr "从联系人列表移除…"
@@ -4417,7 +4435,7 @@ msgid ""
 msgstr "如果服务器支持 XEP-0258，则显示描述消息机密性的标签"
 
 msgid "Show matching rules for addresses"
-msgstr ""
+msgstr "显示地址的匹配规则"
 
 msgid ""
 "Show message meta data (avatar, nickname, timestamp) only once, if there are "
@@ -4641,14 +4659,13 @@ msgstr "已成功与设备 {device_id} 建立新会话。"
 msgid "Successfully imported key from server."
 msgstr "已成功从服务器导入密钥。"
 
-#, fuzzy
 msgid "Successfully imported key."
-msgstr "已成功从服务器导入密钥。"
+msgstr "已成功导入密钥。"
 
 msgid "Support"
 msgstr "支持"
 
-#, fuzzy, python-brace-format
+#, python-brace-format
 msgid ""
 "Sure you want to quit Gajim?\n"
 "You won’t be able to send and receive messages if you do.\n"
@@ -4659,8 +4676,7 @@ msgstr ""
 "确定要退出 Gajim？\n"
 "退出后，您将无法发送和接收消息。\n"
 "\n"
-"另外，您可以最小化或完全隐藏 Gajim 的窗口。使用 Gajim 的系统托盘图标恢复窗"
-"口。"
+"另外，您可以最小化或完全隐藏 Gajim 的窗口。{restore_hint}"
 
 msgid "Switch to Chat 1"
 msgstr "切换至聊天 1"
@@ -4827,6 +4843,15 @@ msgstr "尝试验证提供者的证书时出现以下警告"
 
 msgid "The last message was written on a mobile client"
 msgstr "最后一条消息是在移动客户端上写的"
+
+#, python-brace-format
+msgid ""
+"The post-quantum identity of device {device_id} changed. New PQ OMEMO2 "
+"sessions with that device are blocked until you open its verification link "
+"(QR code) again."
+msgstr ""
+"设备 {device_id} 的后量子身份已更改。在您再次打开其验证链接（二维码）之前，将"
+"阻止与该设备建立新的 PQ OMEMO2 会话。"
 
 msgid "The referenced message is not available."
 msgstr "引用的消息不存在。"
@@ -5012,12 +5037,12 @@ msgstr "此消息已使用 PQ OMEMO2 加密，但未针对您的设备进行加�
 msgid ""
 "This participant will be removed and will be prevented from joining the chat "
 "again. You can specify a reason (optional)."
-msgstr ""
+msgstr "该参与者将被移除，并被禁止再次加入此聊天。您可以填写原因（可选）。"
 
 msgid ""
 "This participant will be removed from the chat, but they can join again "
 "later. You can specify a reason (optional)."
-msgstr ""
+msgstr "该参与者将被移出聊天，但之后仍可再次加入。您可以填写原因（可选）。"
 
 msgid "This plugin is managed by your operating system"
 msgstr "此插件由您的操作系统管理"
@@ -5332,9 +5357,8 @@ msgstr "上传头像图片失败：%s"
 msgid "Uploading via HTTP File Upload…"
 msgstr "正在通过 HTTP 文件上传进行上传…"
 
-#, fuzzy
 msgid "Uptime"
-msgstr "服务器运行时间"
+msgstr "运行时间"
 
 msgid "Use \"//\" to start a message with a slash \"/\"."
 msgstr "使用“//”以斜杠“/”开始消息。"
@@ -5343,7 +5367,7 @@ msgid "Use GSSAPI"
 msgstr "使用 GSSAPI"
 
 msgid "Use Gajim’s system tray icon to restore the window."
-msgstr ""
+msgstr "使用 Gajim 的系统托盘图标恢复窗口。"
 
 msgid "Use HTTP2 for requests if there is server support"
 msgstr "如果服务器支持，为请求使用 HTTP2"
@@ -5390,8 +5414,18 @@ msgctxt "Configuration"
 msgid "Value"
 msgstr "值"
 
+#, python-brace-format
+msgid ""
+"Verification FAILED: the post-quantum identity that device {device_id} "
+"publishes does not match the verification link. Nothing was verified."
+msgstr ""
+"验证失败：设备 {device_id} 发布的后量子身份与验证链接不匹配。未验证任何内容。"
+
 msgid "Verified"
 msgstr "已验证"
+
+msgid "Verify Encryption Keys?"
+msgstr "验证加密密钥？"
 
 msgid "Version"
 msgstr "版本"
@@ -5655,7 +5689,7 @@ msgstr "您将对此联系人显示为离线，且不会继续接收其消息。
 msgid ""
 "You will not see further messages from %(name)s, but they can still see your "
 "messages."
-msgstr ""
+msgstr "您将不再看到 %(name)s 的消息，但对方仍能看到您的消息。"
 
 msgid "Your Backup Password"
 msgstr "您的备份密码"
@@ -5801,9 +5835,8 @@ msgctxt "User status"
 msgid "_Free for Chat"
 msgstr "有空聊天(_F)"
 
-#, fuzzy
 msgid "_Hide (Dock Icon)"
-msgstr "隐藏(托盘图标)(_H)"
+msgstr "隐藏(程序坞图标)(_H)"
 
 msgid "_Hide (Tray Icon)"
 msgstr "隐藏(托盘图标)(_H)"
@@ -5940,6 +5973,9 @@ msgstr "取消订阅(_U)"
 
 msgid "_Username"
 msgstr "用户名(_U)"
+
+msgid "_Verify"
+msgstr "验证(_V)"
 
 msgid "_View Certificate"
 msgstr "查看证书(_V)"

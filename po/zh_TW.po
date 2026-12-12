@@ -908,14 +908,8 @@ msgstr "日"
 msgid "Blind Trust"
 msgstr "盲目信任"
 
-msgid ""
-"Blindly trust new PQ devices until you verify them (stops after any device "
-"is verified)"
-msgstr "在您驗證之前盲目信任新的 PQ 裝置（任一裝置驗證後停止）"
-
-#, fuzzy
 msgid "Blindly trust new devices"
-msgstr "盲目信任新裝置，直到您驗證它們"
+msgstr "盲目信任新裝置"
 
 msgid "Blindly trust new devices until you verify them"
 msgstr "盲目信任新裝置，直到您驗證它們"
@@ -1149,6 +1143,10 @@ msgstr ""
 #, fuzzy
 msgid "Check which features are available"
 msgstr "連線無法使用"
+
+#, python-brace-format
+msgid "Checking the post-quantum identity of device {device_id}…"
+msgstr "正在檢查裝置 {device_id} 的後量子身分…"
 
 #, fuzzy
 msgid "Choose Device"
@@ -1503,6 +1501,13 @@ msgstr "無法讀取圖片"
 msgid "Could not update providers list"
 msgstr "無法讀取圖片"
 
+#, python-brace-format
+msgid ""
+"Could not verify the post-quantum identity of device {device_id}: its keys "
+"could not be fetched. Nothing was verified."
+msgstr ""
+"無法驗證裝置 {device_id} 的後量子身分：無法取得其金鑰。未驗證任何內容。"
+
 #, fuzzy
 msgid "Country"
 msgstr "帳號"
@@ -1631,9 +1636,6 @@ msgstr "離開聊天室"
 msgid "Default for new public group chats"
 msgstr "離開聊天室"
 
-msgid "Default new chats to PQ-OMEMO2 instead of classic OMEMO"
-msgstr "將新對話預設為 PQ-OMEMO2，而非經典 OMEMO"
-
 msgid "Delete"
 msgstr "刪除"
 
@@ -1696,6 +1698,10 @@ msgstr ""
 #, python-format
 msgid "Device \"%s\""
 msgstr ""
+
+#, python-format
+msgid "Device %(device_id)s: %(fingerprint)s"
+msgstr "裝置 %(device_id)s：%(fingerprint)s"
 
 #, fuzzy
 msgid "Devices"
@@ -1927,13 +1933,12 @@ msgstr ""
 msgid "Encrypting file…"
 msgstr "E2E 加密被停用"
 
-#, fuzzy
 msgid "Encryption (OMEMO)"
-msgstr "認證請求"
+msgstr "加密（OMEMO）"
 
-#, fuzzy, python-format
+#, python-format
 msgid "Encryption (OMEMO) – %(account)s"
-msgstr "認證請求"
+msgstr "加密（OMEMO）- %(account)s"
 
 #, fuzzy
 msgid "Encryption (OpenPGP)"
@@ -3034,9 +3039,8 @@ msgstr "管理聯絡人(_M)"
 msgid "Manage Sounds"
 msgstr "管理聯絡人(_M)"
 
-#, fuzzy
 msgid "Manage Trust"
-msgstr "管理聯絡人(_M)"
+msgstr "管理信任"
 
 msgid "Manage and configure Gajim plugins"
 msgstr ""
@@ -3056,6 +3060,21 @@ msgstr ""
 
 msgid "Mark as read"
 msgstr ""
+
+#, python-format
+msgid ""
+"Mark these PQ OMEMO2 devices of %(jid)s as verified?\n"
+"\n"
+"%(devices)s\n"
+"\n"
+"Only confirm if you received this link from %(jid)s in person, e.g. by "
+"scanning their QR code."
+msgstr ""
+"將 %(jid)s 的這些 PQ OMEMO2 裝置標記為已驗證？\n"
+"\n"
+"%(devices)s\n"
+"\n"
+"僅當您是從 %(jid)s 本人當面取得此連結（例如掃描其 QR 碼）時才確認。"
 
 msgid "Maximum file size for preview downloads"
 msgstr ""
@@ -3668,8 +3687,15 @@ msgstr "PEP 節點 %(node)s 沒有被移除: %(message)s"
 msgid "PNG files"
 msgstr "所有檔案"
 
-msgid "PQ OMEMO2"
-msgstr ""
+msgid ""
+"PQ OMEMO2 is disabled for this account. Enable it in the account settings or "
+"choose another encryption."
+msgstr "此帳號已停用 PQ OMEMO2。請在帳號設定中啟用，或選擇其他加密方式。"
+
+msgid ""
+"PQ OMEMO2 private messages need the real JID of this participant, which the "
+"group chat does not reveal."
+msgstr "PQ OMEMO2 私訊需要該參與者的真實 JID，但此群組聊天不公開真實 JID。"
 
 msgid "Packages"
 msgstr ""
@@ -3907,16 +3933,13 @@ msgstr "資源必須在 1 到 1023 個字元之間"
 msgid "Post Office Box"
 msgstr ""
 
-msgid ""
-"Post-quantum OMEMO2 (urn:monocles:omemo-pq:1). Independent of classic OMEMO."
-msgstr "後量子 OMEMO2（urn:monocles:omemo-pq:1）。與經典 OMEMO 相互獨立。"
+#, python-brace-format
+msgid "Post-quantum identity of device {device_id} verified."
+msgstr "裝置 {device_id} 的後量子身分已驗證。"
 
 #, fuzzy
 msgid "Postal Code"
 msgstr "<b>郵遞區號:</b>"
-
-msgid "Prefer PQ OMEMO2"
-msgstr "優先使用 PQ OMEMO2"
 
 #, fuzzy
 msgid "Prefer direct messages in private group chats "
@@ -4120,7 +4143,7 @@ msgid "Read _Wikipedia Article"
 msgstr "檢視 Wikipedia 文章(_W)"
 
 msgid "Read more about blind trust"
-msgstr ""
+msgstr "深入瞭解盲目信任"
 
 msgid "Reason"
 msgstr "原因"
@@ -4786,9 +4809,8 @@ msgstr "找不到該服務"
 msgid "Service Provider"
 msgstr "搜尋服務"
 
-#, fuzzy
 msgid "Set Trust"
-msgstr "管理聯絡人(_M)"
+msgstr "設定信任"
 
 #, fuzzy
 msgid "Set a subject for this chat"
@@ -5437,6 +5459,15 @@ msgstr ""
 msgid "The last message was written on a mobile client"
 msgstr ""
 
+#, python-brace-format
+msgid ""
+"The post-quantum identity of device {device_id} changed. New PQ OMEMO2 "
+"sessions with that device are blocked until you open its verification link "
+"(QR code) again."
+msgstr ""
+"裝置 {device_id} 的後量子身分已變更。在您再次開啟其驗證連結（QR 碼）之前，將"
+"阻止與該裝置建立新的 PQ OMEMO2 工作階段。"
+
 #, fuzzy
 msgid "The referenced message is not available."
 msgstr "連線無法使用"
@@ -5471,7 +5502,7 @@ msgid "There are connectivity issues"
 msgstr ""
 
 msgid "There are devices for which you have not made a trust decision yet."
-msgstr ""
+msgstr "有些裝置您尚未做出信任決定。"
 
 msgid ""
 "There are plenty of providers to choose from.\n"
@@ -5618,7 +5649,7 @@ msgid ""
 msgstr ""
 
 msgid "This message was encrypted with OMEMO, but not for your device."
-msgstr ""
+msgstr "此訊息已使用 OMEMO 加密，但並非針對您的裝置加密。"
 
 msgid "This message was encrypted with OTR and could not be decrypted."
 msgstr ""
@@ -5738,7 +5769,7 @@ msgstr ""
 msgid ""
 "To send an encrypted message, you have to decide whether to trust the device "
 "of your contact."
-msgstr ""
+msgstr "若要傳送加密訊息，您必須決定是否信任聯絡人的裝置。"
 
 msgid ""
 "To set up OpenPGP encryption you can either import an existing key or let "
@@ -5764,10 +5795,10 @@ msgid "Transports"
 msgstr "服務代理"
 
 msgid "Trust Management"
-msgstr ""
+msgstr "信任管理"
 
 msgid "Trust Not Decided"
-msgstr ""
+msgstr "尚未決定信任"
 
 #, fuzzy
 msgid "Try Again"
@@ -5936,9 +5967,8 @@ msgstr "不支援的證書用途"
 msgid "Until Gajim is Closed"
 msgstr "Gajim"
 
-#, fuzzy
 msgid "Untrusted"
-msgstr "感興趣"
+msgstr "不信任"
 
 #, fuzzy
 msgid "Update"
@@ -6060,9 +6090,19 @@ msgctxt "Configuration"
 msgid "Value"
 msgstr ""
 
+#, python-brace-format
+msgid ""
+"Verification FAILED: the post-quantum identity that device {device_id} "
+"publishes does not match the verification link. Nothing was verified."
+msgstr ""
+"驗證失敗：裝置 {device_id} 發佈的後量子身分與驗證連結不符。未驗證任何內容。"
+
 #, fuzzy
 msgid "Verified"
 msgstr "辨別(_V)"
+
+msgid "Verify Encryption Keys?"
+msgstr "驗證加密金鑰？"
 
 #, fuzzy
 msgid "Version"
@@ -6448,9 +6488,8 @@ msgstr "關於"
 msgid "_Accept"
 msgstr "帳號(_A)"
 
-#, fuzzy
 msgid "_Add to Trusted Certificates"
-msgstr "客戶端證書"
+msgstr "加入受信任的憑證(_A)"
 
 #, fuzzy
 msgid "_Address"
@@ -6699,6 +6738,9 @@ msgstr "退訂(_S)"
 #, fuzzy
 msgid "_Username"
 msgstr "使用者名稱(_U):"
+
+msgid "_Verify"
+msgstr "驗證(_V)"
 
 #, fuzzy
 msgid "_View Certificate"

@@ -55,6 +55,7 @@ from gajim.gtk.util.window import open_window
 
 log = logging.getLogger("gajim.gtk.chatstack")
 
+
 class ChatStack(Gtk.Stack, EventHelper, SignalManager):
     __gtype_name__ = "ChatStack"
 
@@ -978,7 +979,11 @@ class ChatStack(Gtk.Stack, EventHelper, SignalManager):
             open_graph_data=open_graph_data,
         )
 
-        if not client.send_message(message_):
+        client.send_message(message_)
+        if (
+            contact.settings.get("encryption") == "OMEMOPQ"
+            and not message_.is_encrypted
+        ):
             return
 
         self._message_action_box.reset_state_after_send()
@@ -1012,6 +1017,7 @@ class ChatStack(Gtk.Stack, EventHelper, SignalManager):
     ) -> None:
         is_error = signal_name != "command-result"
         self._chat_control.add_command_output(text, is_error)
+
 
 class ChatPlaceholderBox(Gtk.Box):
     def __init__(self):

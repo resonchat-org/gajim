@@ -292,7 +292,6 @@ BoolAccountSettings = Literal[
     "omemo_blind_trust",
     "omemo_pq_blind_trust",
     "omemo_pq_enabled",
-    "omemo_pq_default",
     "openpgp_blind_trust",
     "openpgp_backup_secret_key",
 ]
@@ -433,7 +432,6 @@ ACCOUNT_SETTINGS = {
         "omemo_blind_trust": True,
         "omemo_pq_blind_trust": True,
         "omemo_pq_enabled": True,
-        "omemo_pq_default": False,
         "openpgp_blind_trust": True,
         "openpgp_backup_secret_key": True,
     },
